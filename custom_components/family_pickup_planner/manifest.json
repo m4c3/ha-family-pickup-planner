@@ -1,18 +1,18 @@
 {
   "domain": "family_pickup_planner",
   "name": "Family Pickup Planner",
-  "version": "0.1.0",
-  "documentation": "https://github.com/m4c3/ha-family-pickup-planner",
-  "issue_tracker": "https://github.com/m4c3/ha-family-pickup-planner/issues",
   "codeowners": [
     "@m4c3"
   ],
   "config_flow": true,
-  "iot_class": "local_push",
-  "requirements": [],
   "dependencies": [
     "calendar",
     "websocket_api",
     "http"
-  ]
+  ],
+  "documentation": "https://github.com/m4c3/ha-family-pickup-planner",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/m4c3/ha-family-pickup-planner/issues",
+  "requirements": [],
+  "version": "0.1.0"
 }
