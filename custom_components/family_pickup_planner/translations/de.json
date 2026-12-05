@@ -44,14 +44,18 @@
         "title": "Kind hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Kalender"
+          "calendar": "Kalender",
+          "color": "Farbe (optional, #RRGGBB)",
+          "image": "Lokales Profilbild (optional, /local/...)"
         }
       },
       "caregiver_details": {
         "title": "Abholperson hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Kalender"
+          "calendar": "Kalender",
+          "color": "Farbe (optional, #RRGGBB)",
+          "image": "Lokales Profilbild (optional, /local/...)"
         }
       },
       "route_details": {
@@ -110,7 +114,9 @@
       "duplicate_name": "Name doppelt vergeben",
       "duplicate_calendar": "Kalender wird bereits für Abholungen verwendet",
       "duplicate_profile": "Gültigkeitsdatum doppelt vergeben",
-      "storage_failed": "Einstellungen konnten nicht gespeichert werden"
+      "storage_failed": "Einstellungen konnten nicht gespeichert werden",
+      "invalid_color": "Ungültige Farbe",
+      "invalid_image": "Ungültiger lokaler Bildpfad"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
@@ -162,14 +168,18 @@
         "title": "Kind hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Kalender"
+          "calendar": "Kalender",
+          "color": "Farbe (optional, #RRGGBB)",
+          "image": "Lokales Profilbild (optional, /local/...)"
         }
       },
       "caregiver_details": {
         "title": "Abholperson hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Kalender"
+          "calendar": "Kalender",
+          "color": "Farbe (optional, #RRGGBB)",
+          "image": "Lokales Profilbild (optional, /local/...)"
         }
       },
       "route_details": {
@@ -228,7 +238,9 @@
       "duplicate_name": "Name doppelt vergeben",
       "duplicate_calendar": "Kalender wird bereits für Abholungen verwendet",
       "duplicate_profile": "Gültigkeitsdatum doppelt vergeben",
-      "storage_failed": "Einstellungen konnten nicht gespeichert werden"
+      "storage_failed": "Einstellungen konnten nicht gespeichert werden",
+      "invalid_color": "Ungültige Farbe",
+      "invalid_image": "Ungültiger lokaler Bildpfad"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",

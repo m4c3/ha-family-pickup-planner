@@ -76,16 +76,16 @@ class PlannerForms:
     async def async_step_child_details(self, user_input=None):
         old = self._old()
         if user_input is not None:
-            self._put({**user_input, "profiles": old.get("profiles", [])})
+            self._put({**user_input, "color": user_input.get("color"), "image": user_input.get("image"), "profiles": old.get("profiles", [])})
             return await self.async_step_menu()
-        return self._form("child_details", {vol.Required("name"): str, vol.Required("calendar"): entity_selector("calendar")}, {k:v for k,v in old.items() if k in ("name","calendar")})
+        return self._form("child_details", {vol.Required("name"): str, vol.Required("calendar"): entity_selector("calendar"), vol.Optional("color"): str, vol.Optional("image"): str}, {k:v for k,v in old.items() if k in ("name","calendar","color","image") and v is not None})
 
     async def async_step_caregiver_details(self, user_input=None):
         old = self._old()
         if user_input is not None:
-            self._put({"name": user_input["name"], "calendar": user_input.get("calendar")})
+            self._put({"name": user_input["name"], "calendar": user_input.get("calendar"), "color": user_input.get("color"), "image": user_input.get("image")})
             return await self.async_step_menu()
-        return self._form("caregiver_details", {vol.Required("name"): str, vol.Optional("calendar"): entity_selector("calendar")}, {k:v for k,v in old.items() if k in ("name","calendar") and v is not None})
+        return self._form("caregiver_details", {vol.Required("name"): str, vol.Optional("calendar"): entity_selector("calendar"), vol.Optional("color"): str, vol.Optional("image"): str}, {k:v for k,v in old.items() if k in ("name","calendar","color","image") and v is not None})
 
     async def async_step_route_details(self, user_input=None):
         old = self._old()
