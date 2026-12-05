@@ -1,5 +1,7 @@
 """Family Pickup Planner integration."""
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.components.http import StaticPathConfig
+from pathlib import Path
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 from homeassistant.exceptions import ConfigEntryError
@@ -21,6 +23,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await repository.load(entry.data["settings"])
     entry.runtime_data = repository
     domain_data = hass.data.setdefault(DOMAIN, {"planners": {}})
+    if not domain_data.get("static_registered"):
+        await hass.http.async_register_static_paths([StaticPathConfig(
+            "/family_pickup_planner/pickup-planner-card.js",
+            str(Path(__file__).parent / "frontend" / "pickup-planner-card.js"), False)])
+        domain_data["static_registered"] = True
     if not domain_data.get("registered"):
         register(hass)
         domain_data["registered"] = True

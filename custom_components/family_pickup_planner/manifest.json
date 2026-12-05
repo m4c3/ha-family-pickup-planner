@@ -12,6 +12,7 @@
   "requirements": [],
   "dependencies": [
     "calendar",
-    "websocket_api"
+    "websocket_api",
+    "http"
   ]
 }

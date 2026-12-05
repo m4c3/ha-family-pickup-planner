@@ -48,7 +48,7 @@ def public_person(connection, item):
 
 
 def register(hass):
-    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts):
+    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_discover):
         websocket_api.async_register_command(hass, command)
 
 
@@ -220,3 +220,19 @@ async def ws_conflicts(hass, connection, msg):
     except Exception:
         _LOGGER.exception("Planner conflict check failed")
         connection.send_error(msg["id"], "read_failed", "Availability read failed")
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/discover",
+})
+@websocket_api.async_response
+async def ws_discover(hass, connection, msg):
+    """Discover only planners the caller can read."""
+    entries = []
+    for entry_id, planner in hass.data.get(DOMAIN, {}).get("planners", {}).items():
+        _, settings = planner.repository.snapshot()
+        try:
+            authorize(connection, settings)
+        except Unauthorized:
+            continue
+        entries.append(entry_id)
+    connection.send_result(msg["id"], entries)

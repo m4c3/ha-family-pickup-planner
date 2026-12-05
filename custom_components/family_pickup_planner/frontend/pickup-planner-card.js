@@ -12,17 +12,18 @@ const strings = {
 };
 class FamilyPickupPlannerCard extends HTMLElement {
  constructor(){super();this.attachShadow({mode:"open"});this._week=monday();this._split=new Set();this._seq=0;this._busy=false;this._notice="";this._checks={};}
- setConfig(config){if(!config.entry_id)throw Error("entry_id is required");this._config=config;this._data=null;this._seq++;if(this._hass&&this.isConnected)this.load();}
+ static getStubConfig(){return {}}
+ setConfig(config){this._config={...config};this._entryId=config.entry_id||null;this._data=null;this._seq++;if(this._hass&&this.isConnected)this.load();}
  set hass(value){const first=!this._hass;this._hass=value;if(first&&this._config&&this.isConnected)this.load();}
  connectedCallback(){if(this._config&&this._hass&&!this._data&&!this._busy)this.load();}
  disconnectedCallback(){this._seq++;this._busy=false;}
  getCardSize(){return 6}
  t(key){const lang=(this._hass?.language||"en").startsWith("de")?"de":"en";return strings[lang][key]||key}
- rpc(action,payload={}){return this._hass.callWS({type:DOMAIN+"/"+action,entry_id:this._config.entry_id,...payload})}
+ rpc(action,payload={}){return this._hass.callWS({type:DOMAIN+"/"+action,entry_id:this._entryId,...payload})}
  node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
  btn(label,fn,disabled=false){const b=this.node("button",label);b.type="button";b.disabled=disabled||this._busy;b.addEventListener("click",fn);return b}
  async load(preserve=false){const seq=++this._seq;this._busy=true;this._checks={};if(!preserve)this._notice="";this.render();
-  try{const data=await this.rpc("week",{monday:this._week});if(seq!==this._seq)return;this._data=data;this._loadedWeek=this._week;}
+  try{if(!this._entryId){const ids=await this._hass.callWS({type:DOMAIN+"/discover"});if(seq!==this._seq)return;if(ids.length!==1)throw Error("No unique accessible planner configured");this._entryId=ids[0];}const data=await this.rpc("week",{monday:this._week});if(seq!==this._seq)return;this._data=data;this._loadedWeek=this._week;}
   catch(e){if(seq!==this._seq)return;this._data=null;this._notice=this.t("error")+": "+(e.message||e.code||"");}
   finally{if(seq===this._seq){this._busy=false;this.render();}}
   if(seq===this._seq&&this._data)this.checkAll(seq);
@@ -36,13 +37,13 @@ class FamilyPickupPlannerCard extends HTMLElement {
   catch(e){this._notice=this.t("error")+": "+(e.message||e.code||"")+" — "+this.t("uncertain");}
   finally{this._busy=false;await this.load(true);}
  }
- navigate(s){this._week=s;this._data=null;this._split.clear();this.load();}
+ navigate(s){this._week=s;this._data=null;this._split.clear();this._forceShared=null;this.load();}
  assign(day,rows,person,time){return this.write("assign",{date:day.date,assignments:rows.map(r=>({child_id:r.child_id,caregiver_id:person,expected:r.fingerprint,...(person?{time:time||r.actual_time||r.regular_time}:{})}))})}
  avatar(person){const a=this.node("span",person.name.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase(),"avatar");
   if(/^#[0-9a-f]{6}$/i.test(person.color||""))a.style.background=person.color;
   const src=this._hass.states[person.person_entity]?.attributes?.entity_picture;
   // Only existing HA-hosted person pictures; never fetch an external URL.
-  if(typeof src==="string"&&src.startsWith("/")&&!src.startsWith("//")){const im=this.node("img");im.src=src;im.alt="";im.addEventListener("load",()=>{a.textContent="";a.append(im)},{once:true});}
+  if(typeof src==="string"&&src.startsWith("/")&&!src.startsWith("//")&&!src.includes("\\")){const im=this.node("img");im.src=src;im.alt="";im.addEventListener("load",()=>{a.textContent="";a.append(im)},{once:true});}
   return a;}
  picker(day,rows){const g=this.node("div",null,"people");for(const p of this._data.caregivers){const b=this.btn("",()=>this.assign(day,rows,p.id));b.append(this.avatar(p),this.node("span",p.name));const selected=rows.every(r=>r.caregiver_id===p.id);b.setAttribute("aria-pressed",String(selected));if(selected){b.classList.add("selected");if(/^#[0-9a-f]{6}$/i.test(p.color||""))b.style.borderColor=p.color;}g.append(b);}
   const open=this.btn(this.t("open"),()=>this.assign(day,rows,null));open.classList.add("open");g.append(open);return g;}
@@ -75,8 +76,8 @@ class FamilyPickupPlannerCard extends HTMLElement {
   if(!eligible.length)return box;
   const different=new Set(eligible.map(r=>r.actual_time||r.regular_time)).size>1;
   const mixed=new Set(eligible.map(r=>r.caregiver_id||null)).size>1;
-  const separate=different&&(this._split.has(day.date)||mixed);
-  if(different){const toggle=this.btn(separate?this.t("shared"):this.t("split"),()=>{if(separate){this._split.delete(day.date);if(mixed){this._notice=this.t("shared")+": "+this.t("open");this._forceShared=day.date;}}else{this._split.add(day.date);this._forceShared=null;}this.render()});box.append(toggle);}
+  const separate=different&&this._forceShared!==day.date&&(this._split.has(day.date)||mixed);
+  if(different){const toggle=this.btn(separate?this.t("shared"):this.t("split"),()=>{if(separate){this._split.delete(day.date);this._forceShared=day.date;}else{this._split.add(day.date);this._forceShared=null;}this.render()});box.append(toggle);}
   if(separate&&this._forceShared!==day.date){const groups=new Map();for(const r of eligible){const k=r.actual_time||r.regular_time;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}for(const [time,rows] of groups){box.append(this.node("p",time+" · "+rows.map(r=>this._data.children.find(c=>c.id===r.child_id).name).join(", ")));box.append(this.picker(day,rows));}}
   else box.append(this.picker(day,eligible));return box;}
  render(){if(!this.shadowRoot)return;const css=this.node("style");css.textContent=`
