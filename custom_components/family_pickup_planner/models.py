@@ -1,0 +1,108 @@
+"""Pure configuration validation and booking profile logic."""
+from datetime import date, time
+from copy import deepcopy
+from math import isfinite
+from uuid import uuid4
+
+DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday")
+
+
+class ValidationError(ValueError):
+    """Invalid planner configuration."""
+
+
+def name(value):
+    if not isinstance(value, str) or not value.strip() or len(value.strip()) > 100:
+        raise ValidationError("invalid_name")
+    return value.strip()
+
+
+def entity(value, domain):
+    if not isinstance(value, str) or not value.startswith(domain + ".") or not value.split(".", 1)[1]:
+        raise ValidationError("invalid_entity")
+    return value
+
+
+def minutes(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) or not 0 <= value <= 1440:
+        raise ValidationError("invalid_minutes")
+    return value
+
+
+def profile(start, times):
+    try:
+        start = date.fromisoformat(start).isoformat()
+        normalized = {}
+        for day in DAYS:
+            raw = times[day]
+            if raw in ("", None):
+                normalized[day] = None
+                continue
+            if len(raw) != 5 or raw[2] != ":":
+                raise ValueError
+            normalized[day] = time.fromisoformat(raw).strftime("%H:%M")
+        return {"from": start, "times": normalized}
+    except (ValueError, KeyError, TypeError) as err:
+        raise ValidationError("invalid_profile") from err
+
+
+def new_id():
+    return uuid4().hex
+
+
+def validate(settings):
+    """Return a normalized independent snapshot; reject ambiguous mappings."""
+    data = deepcopy(settings)
+    children, caregivers, routes = (data[key] for key in ("children", "caregivers", "routes"))
+    if not children or not caregivers:
+        raise ValidationError("missing_people")
+    for group in (children, caregivers, routes):
+        seen_names, seen_ids = set(), set()
+        for item in group:
+            item["name"] = name(item["name"])
+            key = item["name"].casefold()
+            if key in seen_names or item["id"] in seen_ids:
+                raise ValidationError("duplicate_name")
+            seen_names.add(key)
+            seen_ids.add(item["id"])
+    pickups = set()
+    for child in children:
+        cal = entity(child["calendar"], "calendar")
+        if cal in pickups:
+            raise ValidationError("duplicate_calendar")
+        pickups.add(cal)
+        if not child["profiles"]:
+            raise ValidationError("invalid_profile")
+        child["profiles"] = sorted([profile(p["from"], p["times"]) for p in child["profiles"]], key=lambda p: p["from"])
+        if len({p["from"] for p in child["profiles"]}) != len(child["profiles"]):
+            raise ValidationError("duplicate_profile")
+    for person in caregivers:
+        if person.get("calendar"):
+            if entity(person["calendar"], "calendar") in pickups:
+                raise ValidationError("duplicate_calendar")
+    if data.get("holiday_calendar"):
+        if entity(data["holiday_calendar"], "calendar") in pickups:
+            raise ValidationError("duplicate_calendar")
+    for route in routes:
+        entity(route["sensor"], "sensor")
+        route["offset"] = minutes(route["offset"])
+    data["home_minutes"] = minutes(data["home_minutes"])
+    data["home_location"] = name(data["home_location"])
+    if any(r["name"].casefold() == data["home_location"].casefold() for r in routes):
+        raise ValidationError("duplicate_name")
+    return data
+
+
+def pickup_time(child, day):
+    """Return the effective local pickup time, or None."""
+    if day.weekday() >= 5:
+        return None
+    profiles = [p for p in child["profiles"] if p["from"] <= day.isoformat()]
+    if not profiles:
+        return None
+    return max(profiles, key=lambda p: p["from"])["times"][DAYS[day.weekday()]]
+
+
+def defaults():
+    return {"children": [], "caregivers": [], "routes": [], "holiday_calendar": None,
+            "home_location": "Homeoffice", "home_minutes": 10}

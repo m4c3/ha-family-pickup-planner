@@ -1,13 +1,238 @@
 {
   "config": {
     "step": {
+      "general": {
+        "title": "Allgemeine Einstellungen",
+        "data": {
+          "home_location": "Bezeichnung Homeoffice",
+          "home_minutes": "Fahrtzeit von Zuhause (Minuten)",
+          "holiday_calendar": "Feiertagskalender (optional)"
+        }
+      },
+      "child": {
+        "title": "Kind hinzufügen oder bearbeiten",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen"
+        }
+      },
+      "caregiver": {
+        "title": "Abholperson hinzufügen oder bearbeiten",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen"
+        }
+      },
+      "route": {
+        "title": "Arbeitsort hinzufügen oder bearbeiten",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen"
+        }
+      },
+      "profile": {
+        "title": "Buchungszeiten",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen"
+        }
+      },
+      "remove": {
+        "title": "Eintrag entfernen",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen",
+          "confirm": "Entfernen bestätigen"
+        }
+      },
+      "child_details": {
+        "title": "Kind hinzufügen oder bearbeiten",
+        "data": {
+          "name": "Name",
+          "calendar": "Kalender"
+        }
+      },
+      "caregiver_details": {
+        "title": "Abholperson hinzufügen oder bearbeiten",
+        "data": {
+          "name": "Name",
+          "calendar": "Kalender"
+        }
+      },
+      "route_details": {
+        "title": "Arbeitsort hinzufügen oder bearbeiten",
+        "data": {
+          "name": "Name",
+          "sensor": "Fahrtzeitsensor (Minuten)",
+          "offset": "Fahrtzeitzuschlag (Minuten)"
+        }
+      },
+      "profile_details": {
+        "title": "Buchungszeiten",
+        "data": {
+          "from": "Gültig ab",
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag"
+        },
+        "description": "Leere Wochentage bedeuten keine reguläre Betreuung. Ein bestehendes Gültigkeitsdatum wird ersetzt."
+      },
+      "finish": {
+        "title": "Konfiguration speichern",
+        "data": {}
+      },
+      "invalid": {
+        "title": "Konfiguration korrigieren",
+        "data": {}
+      },
+      "menu": {
+        "title": "Konfigurationsmenü",
+        "menu_options": {
+          "general": "Allgemeine Einstellungen",
+          "child": "Kind hinzufügen oder bearbeiten",
+          "caregiver": "Abholperson hinzufügen oder bearbeiten",
+          "route": "Arbeitsort hinzufügen oder bearbeiten",
+          "profile": "Buchungszeiten",
+          "remove": "Eintrag entfernen",
+          "finish": "Konfiguration speichern"
+        }
+      },
+      "init": {
+        "title": "Abholplanung"
+      },
       "user": {
-        "title": "Abholplanung",
-        "description": "Abholplanung anlegen. Die Kalenderkonfiguration folgt in einer späteren Entwicklungsstufe."
+        "title": "Abholplanung"
       }
     },
+    "error": {
+      "invalid_name": "Ungültiger Name",
+      "invalid_entity": "Ungültige Entität",
+      "invalid_minutes": "Ungültige Fahrtzeit",
+      "invalid_profile": "Ungültiges Buchungsprofil",
+      "missing_people": "Mindestens ein Kind und eine Abholperson konfigurieren",
+      "duplicate_name": "Name doppelt vergeben",
+      "duplicate_calendar": "Kalender wird bereits für Abholungen verwendet",
+      "duplicate_profile": "Gültigkeitsdatum doppelt vergeben",
+      "storage_failed": "Einstellungen konnten nicht gespeichert werden"
+    },
     "abort": {
-      "already_configured": "Eine Abholplanung ist bereits eingerichtet."
+      "already_configured": "Eine Abholplanung existiert bereits",
+      "stale_settings": "Einstellungen wurden parallel geändert. Konfiguration erneut öffnen."
+    }
+  },
+  "options": {
+    "step": {
+      "general": {
+        "title": "Allgemeine Einstellungen",
+        "data": {
+          "home_location": "Bezeichnung Homeoffice",
+          "home_minutes": "Fahrtzeit von Zuhause (Minuten)",
+          "holiday_calendar": "Feiertagskalender (optional)"
+        }
+      },
+      "child": {
+        "title": "Kind hinzufügen oder bearbeiten",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen"
+        }
+      },
+      "caregiver": {
+        "title": "Abholperson hinzufügen oder bearbeiten",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen"
+        }
+      },
+      "route": {
+        "title": "Arbeitsort hinzufügen oder bearbeiten",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen"
+        }
+      },
+      "profile": {
+        "title": "Buchungszeiten",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen"
+        }
+      },
+      "remove": {
+        "title": "Eintrag entfernen",
+        "data": {
+          "item": "Eintrag auswählen oder + zum Hinzufügen",
+          "confirm": "Entfernen bestätigen"
+        }
+      },
+      "child_details": {
+        "title": "Kind hinzufügen oder bearbeiten",
+        "data": {
+          "name": "Name",
+          "calendar": "Kalender"
+        }
+      },
+      "caregiver_details": {
+        "title": "Abholperson hinzufügen oder bearbeiten",
+        "data": {
+          "name": "Name",
+          "calendar": "Kalender"
+        }
+      },
+      "route_details": {
+        "title": "Arbeitsort hinzufügen oder bearbeiten",
+        "data": {
+          "name": "Name",
+          "sensor": "Fahrtzeitsensor (Minuten)",
+          "offset": "Fahrtzeitzuschlag (Minuten)"
+        }
+      },
+      "profile_details": {
+        "title": "Buchungszeiten",
+        "data": {
+          "from": "Gültig ab",
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag"
+        },
+        "description": "Leere Wochentage bedeuten keine reguläre Betreuung. Ein bestehendes Gültigkeitsdatum wird ersetzt."
+      },
+      "finish": {
+        "title": "Konfiguration speichern",
+        "data": {}
+      },
+      "invalid": {
+        "title": "Konfiguration korrigieren",
+        "data": {}
+      },
+      "menu": {
+        "title": "Konfigurationsmenü",
+        "menu_options": {
+          "general": "Allgemeine Einstellungen",
+          "child": "Kind hinzufügen oder bearbeiten",
+          "caregiver": "Abholperson hinzufügen oder bearbeiten",
+          "route": "Arbeitsort hinzufügen oder bearbeiten",
+          "profile": "Buchungszeiten",
+          "remove": "Eintrag entfernen",
+          "finish": "Konfiguration speichern"
+        }
+      },
+      "init": {
+        "title": "Abholplanung"
+      },
+      "user": {
+        "title": "Abholplanung"
+      }
+    },
+    "error": {
+      "invalid_name": "Ungültiger Name",
+      "invalid_entity": "Ungültige Entität",
+      "invalid_minutes": "Ungültige Fahrtzeit",
+      "invalid_profile": "Ungültiges Buchungsprofil",
+      "missing_people": "Mindestens ein Kind und eine Abholperson konfigurieren",
+      "duplicate_name": "Name doppelt vergeben",
+      "duplicate_calendar": "Kalender wird bereits für Abholungen verwendet",
+      "duplicate_profile": "Gültigkeitsdatum doppelt vergeben",
+      "storage_failed": "Einstellungen konnten nicht gespeichert werden"
+    },
+    "abort": {
+      "already_configured": "Eine Abholplanung existiert bereits",
+      "stale_settings": "Einstellungen wurden parallel geändert. Konfiguration erneut öffnen."
     }
   }
 }

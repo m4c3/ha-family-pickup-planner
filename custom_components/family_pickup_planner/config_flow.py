@@ -1,17 +1,183 @@
-"""Initial config flow."""
+"""Initial setup and editable settings via Home Assistant forms."""
+from datetime import date
+
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.core import callback
+from homeassistant.helpers import selector
+
 from .const import DOMAIN
+from .models import DAYS, ValidationError, defaults, new_id, profile, validate
 
 
-class FamilyPickupPlannerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Create one planner instance."""
+def entity_selector(domain):
+    return selector.EntitySelector(selector.EntitySelectorConfig(domain=domain))
 
+
+def number():
+    return selector.NumberSelector(selector.NumberSelectorConfig(min=0, max=1440, step=1, mode=selector.NumberSelectorMode.BOX))
+
+
+class PlannerForms:
+    """Shared wizard for config and options flows."""
+
+    def _form(self, step, schema, suggested=None, error=None):
+        return self.async_show_form(
+            step_id=step,
+            data_schema=self.add_suggested_values_to_schema(vol.Schema(schema), suggested or {}),
+            errors={"base": error} if error else {},
+        )
+
+    async def async_step_general(self, user_input=None):
+        if user_input is not None:
+            self.draft.update(home_location=user_input["home_location"], home_minutes=user_input["home_minutes"],
+                              holiday_calendar=user_input.get("holiday_calendar"))
+            return await self.async_step_menu()
+        return self._form("general", {
+            vol.Required("home_location"): str, vol.Required("home_minutes"): number(),
+            vol.Optional("holiday_calendar"): entity_selector("calendar"),
+        }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar") and v is not None})
+
+    async def async_step_menu(self, user_input=None):
+        return self.async_show_menu(step_id="menu", menu_options=["general", "child", "caregiver", "route", "profile", "remove", "finish"])
+
+    def _choice(self, items, allow_new=True):
+        options = [selector.SelectOptionDict(value=x["id"], label=x["name"]) for x in items]
+        if allow_new:
+            options.insert(0, selector.SelectOptionDict(value="new", label="+"))
+        return selector.SelectSelector(selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.DROPDOWN))
+
+    async def _select_item(self, group, step, user_input):
+        if user_input is not None:
+            self.selected = user_input["item"]
+            self.group = group
+            return await getattr(self, "async_step_" + step + "_details")()
+        return self._form(step, {vol.Required("item", default="new"): self._choice(self.draft[group])})
+
+    async def async_step_child(self, user_input=None):
+        return await self._select_item("children", "child", user_input)
+
+    async def async_step_caregiver(self, user_input=None):
+        return await self._select_item("caregivers", "caregiver", user_input)
+
+    async def async_step_route(self, user_input=None):
+        return await self._select_item("routes", "route", user_input)
+
+    def _old(self):
+        return next((x for x in self.draft[self.group] if x["id"] == self.selected), {})
+
+    def _put(self, item):
+        items = self.draft[self.group]
+        if self.selected == "new":
+            items.append({"id": new_id(), **item})
+        else:
+            items[:] = [({**x, **item} if x["id"] == self.selected else x) for x in items]
+
+    async def async_step_child_details(self, user_input=None):
+        old = self._old()
+        if user_input is not None:
+            self._put({**user_input, "profiles": old.get("profiles", [])})
+            return await self.async_step_menu()
+        return self._form("child_details", {vol.Required("name"): str, vol.Required("calendar"): entity_selector("calendar")}, {k:v for k,v in old.items() if k in ("name","calendar")})
+
+    async def async_step_caregiver_details(self, user_input=None):
+        old = self._old()
+        if user_input is not None:
+            self._put({"name": user_input["name"], "calendar": user_input.get("calendar")})
+            return await self.async_step_menu()
+        return self._form("caregiver_details", {vol.Required("name"): str, vol.Optional("calendar"): entity_selector("calendar")}, {k:v for k,v in old.items() if k in ("name","calendar") and v is not None})
+
+    async def async_step_route_details(self, user_input=None):
+        old = self._old()
+        if user_input is not None:
+            self._put(user_input)
+            return await self.async_step_menu()
+        return self._form("route_details", {vol.Required("name"): str, vol.Required("sensor"): entity_selector("sensor"), vol.Required("offset", default=5): number()}, {k:v for k,v in old.items() if k in ("name","sensor","offset")})
+
+    async def async_step_profile(self, user_input=None):
+        if not self.draft["children"]:
+            return await self.async_step_child()
+        if user_input is not None:
+            self.profile_child = user_input["item"]
+            return await self.async_step_profile_details()
+        return self._form("profile", {vol.Required("item"): self._choice(self.draft["children"], False)})
+
+    async def async_step_profile_details(self, user_input=None):
+        child = next(x for x in self.draft["children"] if x["id"] == self.profile_child)
+        schema = {vol.Required("from", default=date.today().isoformat()): selector.DateSelector(),
+                  **{vol.Optional(day): selector.TimeSelector() for day in DAYS}}
+        suggested = {}
+        if child["profiles"]:
+            suggested = {k:v for k,v in max(child["profiles"], key=lambda p:p["from"])["times"].items() if v is not None}
+        if user_input is not None:
+            try:
+                times = {day: user_input.get(day) for day in DAYS}
+                # HA time selectors can emit HH:MM:SS; seconds must be zero.
+                for day, value in times.items():
+                    if value and len(value) == 8 and value.endswith(":00"):
+                        times[day] = value[:5]
+                p = profile(user_input["from"], times)
+                child["profiles"] = sorted([x for x in child["profiles"] if x["from"] != p["from"]] + [p], key=lambda x:x["from"])
+                return await self.async_step_menu()
+            except ValidationError as err:
+                return self._form("profile_details", schema, user_input, str(err))
+        return self._form("profile_details", schema, suggested)
+
+    async def async_step_remove(self, user_input=None):
+        items = [dict(id=group + ":" + x["id"], name=x["name"] + " (" + group + ")")
+                 for group in ("children", "caregivers", "routes") for x in self.draft[group]]
+        if not items:
+            return await self.async_step_menu()
+        if user_input is not None:
+            group, item = user_input["item"].split(":", 1)
+            self.draft[group] = [x for x in self.draft[group] if x["id"] != item]
+            return await self.async_step_menu()
+        return self._form("remove", {vol.Required("item"): self._choice(items, False), vol.Required("confirm"): vol.In([True])})
+
+    async def async_step_invalid(self, user_input=None):
+        return await self.async_step_menu()
+
+    async def async_step_finish(self, user_input=None):
+        try:
+            data = validate(self.draft)
+        except ValidationError as err:
+            return self.async_show_form(step_id="invalid", data_schema=vol.Schema({}), errors={"base": str(err)})
+        if user_input is None:
+            return self._form("finish", {})
+        return await self._persist(data)
+
+
+class FamilyPickupPlannerConfigFlow(PlannerForms, config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
         if self._async_current_entries():
             return self.async_abort(reason="already_configured")
-        if user_input is not None:
-            return self.async_create_entry(title="Family Pickup Planner", data={})
-        return self.async_show_form(step_id="user", data_schema=vol.Schema({}))
+        self.draft = defaults()
+        return await self.async_step_general(user_input)
+
+    async def _persist(self, data):
+        if self._async_current_entries():
+            return self.async_abort(reason="already_configured")
+        return self.async_create_entry(title="Family Pickup Planner", data={"settings": data})
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return PlannerOptionsFlow()
+
+
+class PlannerOptionsFlow(PlannerForms, config_entries.OptionsFlow):
+    async def async_step_init(self, user_input=None):
+        self.repository = self.config_entry.runtime_data
+        self.revision, self.draft = self.repository.snapshot()
+        return await self.async_step_menu()
+
+    async def _persist(self, data):
+        try:
+            await self.repository.save(data, self.revision)
+        except ValueError:
+            return self.async_abort(reason="stale_settings")
+        except OSError:
+            return self._form("finish", {}, error="storage_failed")
+        return self.async_create_entry(data={})
