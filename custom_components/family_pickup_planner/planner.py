@@ -64,6 +64,12 @@ class Planner:
                                         "end": current.end.isoformat()}
                         if row["status"] != "unrecognized":
                             row["status"] = "pickup" if isinstance(current.start, datetime) else "absence"
+                            if row["status"] == "pickup":
+                                row["caregiver_id"] = next((p["id"] for p in settings["caregivers"]
+                                    if current.summary == p["name"] + " holt ab"), None)
+                                actual = current.start.astimezone(self.calendar.tz).strftime("%H:%M")
+                                row["actual_time"] = actual
+                                row["differs_from_profile"] = actual != row["regular_time"]
                     elif len(events) == 1 and events[0].uid and not events[0].recurring:
                         e = events[0]
                         row["legacy"] = {"uid": e.uid, "fingerprint": e.fingerprint(),
@@ -138,3 +144,48 @@ class Planner:
             if seen != {(child_id, day) for child_id in {k[0] for k in seen} for day in eligible}:
                 raise CalendarConflict("incomplete_absence_range")
         return await self.calendar.change_group(changes)
+
+    async def copy_week(self, settings, monday, targets):
+        """Copy caregivers only; preserve target absences and use current profiles."""
+        previous = await self.week(settings, monday - timedelta(days=7))
+        current = await self.week(settings, monday)
+        tokens = {(t["date"], t["child_id"]): t["expected"] for t in targets}
+        if len(tokens) != len(targets):
+            raise CalendarConflict("duplicate_group_target")
+        required = {(d["date"], r["child_id"]) for d in current for r in d["children"]}
+        if tokens.keys() != required:
+            raise CalendarConflict("incomplete_copy_targets")
+        changes, skipped = [], []
+        for before, after in zip(previous, current, strict=True):
+            day = date.fromisoformat(after["date"])
+            if after["holidays"]:
+                continue
+            candidates = []
+            for old, new in zip(before["children"], after["children"], strict=True):
+                child_id = new["child_id"]
+                if tokens[(after["date"], child_id)] != new["fingerprint"]:
+                    raise CalendarConflict("stale_calendar")
+                if new["status"] == "absence" or not new["regular_time"]:
+                    continue
+                if new["status"] not in ("open", "pickup") or old["status"] not in ("open", "pickup", "absence"):
+                    raise CalendarConflict("copy_calendar_unavailable")
+                person = old.get("caregiver_id") if old["status"] == "pickup" and not before["holidays"] else None
+                if old["status"] == "pickup" and not person and not before["holidays"]:
+                    raise CalendarConflict("unknown_caregiver")
+                candidates.append((new, person))
+            # Equal pickup times require one shared assignment; do not guess.
+            by_time = {}
+            for row, person in candidates:
+                by_time.setdefault(row["regular_time"], set()).add(person)
+            for row, person in candidates:
+                child = lookup(settings["children"], row["child_id"])
+                if len(by_time[row["regular_time"]]) > 1:
+                    skipped.append({"date": after["date"], "child_id": child["id"], "reason": "incompatible_assignments"})
+                    continue
+                payload = None
+                if person:
+                    caregiver = lookup(settings["caregivers"], person)
+                    payload = pickup_payload(child["id"], day, caregiver["name"], row["regular_time"], self.calendar.tz)
+                changes.append(dict(calendar=child["calendar"], child_id=child["id"], day=day,
+                                    payload=payload, expected=row["fingerprint"]))
+        return {"results": await self.calendar.change_group(changes) if changes else [], "skipped": skipped}

@@ -63,13 +63,18 @@ class AbsenceTests(unittest.IsolatedAsyncioTestCase):
 class AppearanceTests(unittest.TestCase):
     def test_optional_appearance(self):
         cfg = fixture()
-        cfg["caregivers"][0].update(name="Alex", color="#123ABC", image="/local/avatars/alex.webp")
+        cfg["caregivers"][0].update(name="Alex", color="#123ABC", person_entity="person.alex")
         self.assertEqual(models.validate(cfg)["caregivers"][0]["name"], "Alex")
 
-    def test_reject_remote_image(self):
+    def test_ignore_legacy_image(self):
         cfg = fixture()
         cfg["caregivers"][0]["image"] = "https://example.com/avatar.png"
-        with self.assertRaisesRegex(models.ValidationError, "invalid_image"):
+        self.assertNotIn("image", models.validate(cfg)["caregivers"][0])
+
+    def test_invalid_person_domain(self):
+        cfg = fixture()
+        cfg["caregivers"][0]["person_entity"] = "sensor.test"
+        with self.assertRaisesRegex(models.ValidationError, "invalid_entity"):
             models.validate(cfg)
 
     def test_invalid_color(self):

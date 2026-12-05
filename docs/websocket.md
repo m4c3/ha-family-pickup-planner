@@ -8,3 +8,6 @@ Known limitations: HA runtime integration and actual CalDAV backend not tested; 
 
 ## Absence endpoint
 `family_pickup_planner/absence` accepts revision, inclusive from/to, reason (null to explicitly remove), optional note, confirmed=true, and targets with child_id, date, expected fingerprint. Setting a range requires all eligible weekdays for each selected child; skips holidays and weekends. Removal only affects explicitly selected existing absence events. Range limited to 366 calendar days and 1000 targets; results include day and child ID. Client must collect current fingerprints first. No atomic external transaction.
+
+## Copy week
+`family_pickup_planner/copy_week`: entry_id, revision, monday, confirmed=true, targets containing date, child_id and expected fingerprint for every row of target week. Source caregivers are resolved from known event titles; target absences and holidays are preserved, target regular times used. Incompatible same-time assignments are skipped and reported. Week rows expose actual_time, caregiver_id and differs_from_profile. This flag indicates a difference, not necessarily a changed profile (may be intentional override). Native person references are returned only if readable; frontend must resolve existing profile picture and fall back to initials.

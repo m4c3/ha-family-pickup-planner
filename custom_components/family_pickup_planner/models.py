@@ -70,10 +70,11 @@ def validate(settings):
         color = item.get("color") or None
         if color is not None and (not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color)):
             raise ValidationError("invalid_color")
-        image = item.get("image") or None
-        if image is not None and (not isinstance(image, str) or not re.fullmatch(r"/local/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:png|jpg|jpeg|webp)", image, re.IGNORECASE)):
-            raise ValidationError("invalid_image")
-        item.update(color=color, image=image)
+        person = item.get("person_entity") or None
+        if person is not None:
+            entity(person, "person")
+        item.pop("image", None)
+        item.update(color=color, person_entity=person)
     pickups = set()
     for child in children:
         cal = entity(child["calendar"], "calendar")

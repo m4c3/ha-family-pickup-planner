@@ -46,7 +46,7 @@
           "name": "Name",
           "calendar": "Calendar",
           "color": "Color (optional, #RRGGBB)",
-          "image": "Local profile image (optional, /local/...)"
+          "person_entity": "Home Assistant person (optional)"
         }
       },
       "caregiver_details": {
@@ -55,7 +55,7 @@
           "name": "Name",
           "calendar": "Calendar",
           "color": "Color (optional, #RRGGBB)",
-          "image": "Local profile image (optional, /local/...)"
+          "person_entity": "Home Assistant person (optional)"
         }
       },
       "route_details": {
@@ -115,8 +115,7 @@
       "duplicate_calendar": "Calendar is already used for pickup",
       "duplicate_profile": "Duplicate profile date",
       "storage_failed": "Settings could not be saved",
-      "invalid_color": "Invalid color",
-      "invalid_image": "Invalid local image path"
+      "invalid_color": "Invalid color"
     },
     "abort": {
       "already_configured": "A planner already exists",
@@ -170,7 +169,7 @@
           "name": "Name",
           "calendar": "Calendar",
           "color": "Color (optional, #RRGGBB)",
-          "image": "Local profile image (optional, /local/...)"
+          "person_entity": "Home Assistant person (optional)"
         }
       },
       "caregiver_details": {
@@ -179,7 +178,7 @@
           "name": "Name",
           "calendar": "Calendar",
           "color": "Color (optional, #RRGGBB)",
-          "image": "Local profile image (optional, /local/...)"
+          "person_entity": "Home Assistant person (optional)"
         }
       },
       "route_details": {
@@ -239,8 +238,7 @@
       "duplicate_calendar": "Calendar is already used for pickup",
       "duplicate_profile": "Duplicate profile date",
       "storage_failed": "Settings could not be saved",
-      "invalid_color": "Invalid color",
-      "invalid_image": "Invalid local image path"
+      "invalid_color": "Invalid color"
     },
     "abort": {
       "already_configured": "A planner already exists",

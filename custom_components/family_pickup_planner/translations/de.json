@@ -46,7 +46,7 @@
           "name": "Name",
           "calendar": "Kalender",
           "color": "Farbe (optional, #RRGGBB)",
-          "image": "Lokales Profilbild (optional, /local/...)"
+          "person_entity": "Home-Assistant-Person (optional)"
         }
       },
       "caregiver_details": {
@@ -55,7 +55,7 @@
           "name": "Name",
           "calendar": "Kalender",
           "color": "Farbe (optional, #RRGGBB)",
-          "image": "Lokales Profilbild (optional, /local/...)"
+          "person_entity": "Home-Assistant-Person (optional)"
         }
       },
       "route_details": {
@@ -115,8 +115,7 @@
       "duplicate_calendar": "Kalender wird bereits für Abholungen verwendet",
       "duplicate_profile": "Gültigkeitsdatum doppelt vergeben",
       "storage_failed": "Einstellungen konnten nicht gespeichert werden",
-      "invalid_color": "Ungültige Farbe",
-      "invalid_image": "Ungültiger lokaler Bildpfad"
+      "invalid_color": "Ungültige Farbe"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
@@ -170,7 +169,7 @@
           "name": "Name",
           "calendar": "Kalender",
           "color": "Farbe (optional, #RRGGBB)",
-          "image": "Lokales Profilbild (optional, /local/...)"
+          "person_entity": "Home-Assistant-Person (optional)"
         }
       },
       "caregiver_details": {
@@ -179,7 +178,7 @@
           "name": "Name",
           "calendar": "Kalender",
           "color": "Farbe (optional, #RRGGBB)",
-          "image": "Lokales Profilbild (optional, /local/...)"
+          "person_entity": "Home-Assistant-Person (optional)"
         }
       },
       "route_details": {
@@ -239,8 +238,7 @@
       "duplicate_calendar": "Kalender wird bereits für Abholungen verwendet",
       "duplicate_profile": "Gültigkeitsdatum doppelt vergeben",
       "storage_failed": "Einstellungen konnten nicht gespeichert werden",
-      "invalid_color": "Ungültige Farbe",
-      "invalid_image": "Ungültiger lokaler Bildpfad"
+      "invalid_color": "Ungültige Farbe"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
