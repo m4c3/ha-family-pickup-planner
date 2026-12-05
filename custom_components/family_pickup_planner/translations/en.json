@@ -5,38 +5,41 @@
         "title": "General settings",
         "data": {
           "home_location": "Home office location",
-          "home_minutes": "Home travel time (minutes)",
+          "home_minutes": "Travel time from home to pickup location (minutes)",
           "holiday_calendar": "Holiday calendar (optional)"
+        },
+        "data_description": {
+          "home_minutes": "One-way travel time used for pickups when working from home."
         }
       },
       "child": {
         "title": "Add or edit child",
         "data": {
-          "item": "Select existing item or + to add"
+          "item": "Select a child or add a new child"
         }
       },
       "caregiver": {
         "title": "Add or edit caregiver",
         "data": {
-          "item": "Select existing item or + to add"
+          "item": "Select a caregiver or add a new caregiver"
         }
       },
       "route": {
         "title": "Add or edit workplace route",
         "data": {
-          "item": "Select existing item or + to add"
+          "item": "Select a workplace or add a new workplace"
         }
       },
       "profile": {
         "title": "Booking profile",
         "data": {
-          "item": "Select existing item or + to add"
+          "item": "Select child for booking profile"
         }
       },
       "remove": {
         "title": "Remove configuration item",
         "data": {
-          "item": "Select existing item or + to add",
+          "item": "Select item to remove",
           "confirm": "Confirm removal"
         }
       },
@@ -44,18 +47,24 @@
         "title": "Add or edit child",
         "data": {
           "name": "Name",
-          "calendar": "Calendar",
-          "color": "Color (optional, #RRGGBB)",
+          "calendar": "Pickup calendar",
+          "color": "Color (optional)",
           "person_entity": "Home Assistant person (optional)"
+        },
+        "data_description": {
+          "calendar": "Dedicated calendar for pickup events and childcare absences, not the personal calendar."
         }
       },
       "caregiver_details": {
         "title": "Add or edit caregiver",
         "data": {
           "name": "Name",
-          "calendar": "Calendar",
-          "color": "Color (optional, #RRGGBB)",
+          "calendar": "Personal availability calendar (optional)",
+          "color": "Color (optional)",
           "person_entity": "Home Assistant person (optional)"
+        },
+        "data_description": {
+          "calendar": "Used to check working hours and appointment conflicts."
         }
       },
       "route_details": {
@@ -128,38 +137,41 @@
         "title": "General settings",
         "data": {
           "home_location": "Home office location",
-          "home_minutes": "Home travel time (minutes)",
+          "home_minutes": "Travel time from home to pickup location (minutes)",
           "holiday_calendar": "Holiday calendar (optional)"
+        },
+        "data_description": {
+          "home_minutes": "One-way travel time used for pickups when working from home."
         }
       },
       "child": {
         "title": "Add or edit child",
         "data": {
-          "item": "Select existing item or + to add"
+          "item": "Select a child or add a new child"
         }
       },
       "caregiver": {
         "title": "Add or edit caregiver",
         "data": {
-          "item": "Select existing item or + to add"
+          "item": "Select a caregiver or add a new caregiver"
         }
       },
       "route": {
         "title": "Add or edit workplace route",
         "data": {
-          "item": "Select existing item or + to add"
+          "item": "Select a workplace or add a new workplace"
         }
       },
       "profile": {
         "title": "Booking profile",
         "data": {
-          "item": "Select existing item or + to add"
+          "item": "Select child for booking profile"
         }
       },
       "remove": {
         "title": "Remove configuration item",
         "data": {
-          "item": "Select existing item or + to add",
+          "item": "Select item to remove",
           "confirm": "Confirm removal"
         }
       },
@@ -167,18 +179,24 @@
         "title": "Add or edit child",
         "data": {
           "name": "Name",
-          "calendar": "Calendar",
-          "color": "Color (optional, #RRGGBB)",
+          "calendar": "Pickup calendar",
+          "color": "Color (optional)",
           "person_entity": "Home Assistant person (optional)"
+        },
+        "data_description": {
+          "calendar": "Dedicated calendar for pickup events and childcare absences, not the personal calendar."
         }
       },
       "caregiver_details": {
         "title": "Add or edit caregiver",
         "data": {
           "name": "Name",
-          "calendar": "Calendar",
-          "color": "Color (optional, #RRGGBB)",
+          "calendar": "Personal availability calendar (optional)",
+          "color": "Color (optional)",
           "person_entity": "Home Assistant person (optional)"
+        },
+        "data_description": {
+          "calendar": "Used to check working hours and appointment conflicts."
         }
       },
       "route_details": {

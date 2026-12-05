@@ -116,3 +116,21 @@ def pickup_time(child, day):
 def defaults():
     return {"children": [], "caregivers": [], "routes": [], "holiday_calendar": None,
             "home_location": "Homeoffice", "home_minutes": 10}
+
+
+def color_hex(value):
+    """Convert native HA RGB selector output to the existing storage format."""
+    if value is None:
+        return None
+    if not isinstance(value, (list, tuple)) or len(value) != 3 or any(type(v) is not int or not 0 <= v <= 255 for v in value):
+        raise ValidationError("invalid_color")
+    return "#" + "".join(f"{v:02X}" for v in value)
+
+
+def color_rgb(value):
+    """Convert existing stored HEX colors for editing in native forms."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+        raise ValidationError("invalid_color")
+    return [int(value[i:i+2], 16) for i in (1, 3, 5)]
