@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Family Pickup Planner",
+        "description": "Create a planner. Calendar configuration will be added in a later development stage."
+      }
+    },
+    "abort": {
+      "already_configured": "A planner already exists."
+    }
+  }
+}
