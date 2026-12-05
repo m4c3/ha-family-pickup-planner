@@ -11,3 +11,6 @@ Known limitations: HA runtime integration and actual CalDAV backend not tested; 
 
 ## Copy week
 `family_pickup_planner/copy_week`: entry_id, revision, monday, confirmed=true, targets containing date, child_id and expected fingerprint for every row of target week. Source caregivers are resolved from known event titles; target absences and holidays are preserved, target regular times used. Incompatible same-time assignments are skipped and reported. Week rows expose actual_time, caregiver_id and differs_from_profile. This flag indicates a difference, not necessarily a changed profile (may be intentional override). Native person references are returned only if readable; frontend must resolve existing profile picture and fall back to initials.
+
+## Adoption and shared pickup validation
+The adopt command requires entry_id, revision, date, child_id, uid, expected fingerprint and confirmed=true. Only exact configured caregiver event titles qualify; five-minute, non-recurring events only. Assign checks existing sibling assignments at equal times and rejects differing caregiver names. This is a preflight check, not an atomic transaction against external calendar clients.
