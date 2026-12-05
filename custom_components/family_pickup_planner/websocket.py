@@ -1,0 +1,98 @@
+"""Authenticated, scoped planner API. No arbitrary calendar writes."""
+import logging
+from datetime import date
+
+import voluptuous as vol
+from homeassistant.components import websocket_api
+from homeassistant.auth.permissions.const import POLICY_READ, POLICY_CONTROL
+from homeassistant.exceptions import Unauthorized
+from homeassistant.helpers import config_validation as cv
+from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN
+from .calendar_adapter import CalendarConflict, PickupCalendar
+from .ha_calendar import HACalendarBackend
+from .models import ValidationError
+from .planner import Planner, parse_day, lookup
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def context(hass, msg):
+    entry = hass.config_entries.async_get_entry(msg["entry_id"])
+    if not entry or entry.domain != DOMAIN or entry.entry_id not in hass.data.get(DOMAIN, {}).get("planners", {}):
+        raise CalendarConflict("planner_unavailable")
+    planner = hass.data[DOMAIN]["planners"][entry.entry_id]
+    revision, settings = planner.repository.snapshot()
+    return planner, revision, settings
+
+
+def authorize(connection, settings, write_ids=()):
+    for child in settings["children"]:
+        if not connection.user.permissions.check_entity(child["calendar"], POLICY_READ):
+            raise Unauthorized(entity_id=child["calendar"])
+        if child["id"] in write_ids and not connection.user.permissions.check_entity(child["calendar"], POLICY_CONTROL):
+            raise Unauthorized(entity_id=child["calendar"])
+    holiday = settings.get("holiday_calendar")
+    if holiday and not connection.user.permissions.check_entity(holiday, POLICY_READ):
+        raise Unauthorized(entity_id=holiday)
+
+
+def register(hass):
+    for command in (ws_week, ws_assign):
+        websocket_api.async_register_command(hass, command)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/week",
+    vol.Required("entry_id"): cv.string,
+    vol.Required("monday"): cv.string,
+})
+@websocket_api.async_response
+async def ws_week(hass, connection, msg):
+    try:
+        planner, revision, settings = context(hass, msg)
+        authorize(connection, settings)
+        days = await planner.week(settings, parse_day(msg["monday"]))
+        connection.send_result(msg["id"], {"revision": revision, "days": days,
+            "children": [{"id": c["id"], "name": c["name"]} for c in settings["children"]],
+            "caregivers": [{"id": c["id"], "name": c["name"]} for c in settings["caregivers"]]})
+    except (CalendarConflict, ValidationError) as err:
+        connection.send_error(msg["id"], str(err), "Planner request rejected")
+    except Unauthorized:
+        raise
+    except Exception:
+        _LOGGER.exception("Planner week read failed")
+        connection.send_error(msg["id"], "read_failed", "Calendar read failed")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/assign",
+    vol.Required("entry_id"): cv.string,
+    vol.Required("date"): cv.string,
+    vol.Required("revision"): vol.All(int, vol.Range(min=1)),
+    vol.Required("assignments"): [{
+        vol.Required("child_id"): cv.string,
+        vol.Required("caregiver_id"): vol.Any(None, cv.string),
+        vol.Required("expected"): vol.Any(None, cv.string),
+        vol.Optional("time"): cv.string,
+    }],
+})
+@websocket_api.async_response
+async def ws_assign(hass, connection, msg):
+    try:
+        planner, revision, settings = context(hass, msg)
+        for item in msg["assignments"]:
+            lookup(settings["children"], item["child_id"])
+        authorize(connection, settings, {item["child_id"] for item in msg["assignments"]})
+        if revision != msg["revision"]:
+            raise CalendarConflict("stale_settings")
+        results = await planner.assign(settings, parse_day(msg["date"]), msg["assignments"])
+        connection.send_result(msg["id"], {"results": results})
+    except (CalendarConflict, ValidationError) as err:
+        connection.send_error(msg["id"], str(err), "Planner request rejected")
+    except Unauthorized:
+        raise
+    except Exception:
+        _LOGGER.exception("Planner write failed")
+        connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")

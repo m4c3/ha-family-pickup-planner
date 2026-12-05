@@ -6,6 +6,11 @@ from homeassistant.exceptions import ConfigEntryError
 
 from .const import DOMAIN, STORAGE_VERSION
 from .storage import SettingsRepository
+from .calendar_adapter import PickupCalendar
+from .ha_calendar import HACalendarBackend
+from .planner import Planner
+from .websocket import register
+from homeassistant.util import dt as dt_util
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -15,10 +20,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     repository = SettingsRepository(Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"))
     await repository.load(entry.data["settings"])
     entry.runtime_data = repository
+    domain_data = hass.data.setdefault(DOMAIN, {"planners": {}})
+    if not domain_data.get("registered"):
+        register(hass)
+        domain_data["registered"] = True
+    domain_data["planners"][entry.entry_id] = Planner(repository, PickupCalendar(HACalendarBackend(hass), dt_util.get_default_time_zone()))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    hass.data[DOMAIN]["planners"].pop(entry.entry_id, None)
     return True
 
 

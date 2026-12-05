@@ -1,0 +1,102 @@
+"""Server-side planner operations; client never supplies calendar IDs or payloads."""
+from datetime import date, datetime, timedelta
+from .calendar_adapter import CalendarConflict, pickup_payload, absence_payload
+from .models import pickup_time, profile, DAYS
+
+
+def lookup(items, key):
+    for item in items:
+        if item["id"] == key:
+            return item
+    raise CalendarConflict("unknown_id")
+
+
+def parse_day(value):
+    try:
+        day = date.fromisoformat(value)
+        if value != day.isoformat() or day.weekday() >= 5:
+            raise ValueError
+        return day
+    except (ValueError, TypeError) as err:
+        raise CalendarConflict("invalid_weekday") from err
+
+
+class Planner:
+    def __init__(self, repository, calendar):
+        self.repository = repository
+        self.calendar = calendar
+
+    async def holidays(self, settings, start, end):
+        from .calendar_adapter import day_bounds
+        entity = settings.get("holiday_calendar")
+        if not entity:
+            return {}
+        tz = self.calendar.tz
+        events = await self.calendar.backend.events(entity, day_bounds(start, tz)[0], day_bounds(end, tz)[0])
+        result = {}
+        for event in events:
+            if isinstance(event.start, datetime) or isinstance(event.end, datetime):
+                continue
+            day = max(start, event.start)
+            while day < min(end, event.end):
+                result.setdefault(day, []).append(event.summary)
+                day += timedelta(days=1)
+        return result
+
+    async def week(self, settings, monday):
+        if monday.weekday() != 0:
+            raise CalendarConflict("invalid_monday")
+        holidays = await self.holidays(settings, monday, monday + timedelta(days=5))
+        result = []
+        for offset in range(5):
+            day = monday + timedelta(days=offset)
+            children = []
+            for child in settings["children"]:
+                row = {"child_id": child["id"], "regular_time": pickup_time(child, day),
+                       "status": "open", "fingerprint": None, "event": None}
+                try:
+                    events, current = await self.calendar.read_day(child["calendar"], child["id"], day)
+                    if any(e is not current for e in events):
+                        row["status"] = "unrecognized"
+                    if current:
+                        row["fingerprint"] = current.fingerprint()
+                        row["event"] = {"summary": current.summary, "start": current.start.isoformat(),
+                                        "end": current.end.isoformat()}
+                        if row["status"] != "unrecognized":
+                            row["status"] = "pickup" if isinstance(current.start, datetime) else "absence"
+                    elif len(events) == 1 and events[0].uid and not events[0].recurring:
+                        e = events[0]
+                        row["legacy"] = {"uid": e.uid, "fingerprint": e.fingerprint(),
+                                         "summary": e.summary, "start": e.start.isoformat()}
+                except Exception:
+                    row["status"] = "unavailable"
+                children.append(row)
+            result.append({"date": day.isoformat(), "holidays": holidays.get(day, []), "children": children})
+        return result
+
+    async def assign(self, settings, day, assignments):
+        holidays = await self.holidays(settings, day, day + timedelta(days=1))
+        if holidays.get(day):
+            raise CalendarConflict("holiday")
+        if not assignments or len(assignments) > len(settings["children"]):
+            raise CalendarConflict("invalid_assignments")
+        changes = []
+        for item in assignments:
+            child = lookup(settings["children"], item["child_id"])
+            person_id = item.get("caregiver_id")
+            payload = None
+            if person_id is not None:
+                person = lookup(settings["caregivers"], person_id)
+                pickup = item.get("time") or pickup_time(child, day)
+                if not pickup:
+                    raise CalendarConflict("missing_pickup_time")
+                pickup = profile(day.isoformat(), dict.fromkeys(DAYS, pickup))["times"][DAYS[0]]
+                payload = pickup_payload(child["id"], day, person["name"], pickup, self.calendar.tz)
+            changes.append(dict(calendar=child["calendar"], child_id=child["id"], day=day,
+                                payload=payload, expected=item["expected"]))
+        # Replacing an absence is a distinct, explicit operation.
+        for change in changes:
+            _, current = await self.calendar.read_day(change["calendar"], change["child_id"], day)
+            if current and not isinstance(current.start, datetime):
+                raise CalendarConflict("absence_requires_explicit_removal")
+        return await self.calendar.change_group(changes)
