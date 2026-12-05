@@ -1,6 +1,7 @@
 """Versioned, serialized settings persistence."""
 import asyncio
 from copy import deepcopy
+from contextlib import asynccontextmanager
 
 from .models import validate
 
@@ -27,6 +28,14 @@ class SettingsRepository:
 
     def snapshot(self):
         return self._revision, deepcopy(self._data)
+
+    @asynccontextmanager
+    async def locked_snapshot(self, expected_revision):
+        """Keep settings stable while a planner mutation is in progress."""
+        async with self._lock:
+            if expected_revision != self._revision:
+                raise ValueError("stale_settings")
+            yield deepcopy(self._data)
 
     async def save(self, data, expected_revision):
         async with self._lock:

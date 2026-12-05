@@ -14,3 +14,5 @@ Known limitations: HA runtime integration and actual CalDAV backend not tested; 
 
 ## Adoption and shared pickup validation
 The adopt command requires entry_id, revision, date, child_id, uid, expected fingerprint and confirmed=true. Only exact configured caregiver event titles qualify; five-minute, non-recurring events only. Assign checks existing sibling assignments at equal times and rejects differing caregiver names. This is a preflight check, not an atomic transaction against external calendar clients.
+
+Planner mutations hold the settings repository lock for the entire operation, including permission checks and calendar writes. Concurrent configuration edits cannot change the active mappings during a mutation. External calendar clients are not covered by this lock.

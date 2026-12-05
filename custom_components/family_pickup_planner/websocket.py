@@ -66,7 +66,7 @@ async def ws_week(hass, connection, msg):
         connection.send_result(msg["id"], {"revision": revision, "days": days,
             "children": [public_person(connection, c) for c in settings["children"]],
             "caregivers": [public_person(connection, c) for c in settings["caregivers"]]})
-    except (CalendarConflict, ValidationError) as err:
+    except (CalendarConflict, ValidationError, ValueError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
     except Unauthorized:
         raise
@@ -91,14 +91,13 @@ async def ws_week(hass, connection, msg):
 async def ws_assign(hass, connection, msg):
     try:
         planner, revision, settings = context(hass, msg)
-        for item in msg["assignments"]:
-            lookup(settings["children"], item["child_id"])
-        authorize(connection, settings, {item["child_id"] for item in msg["assignments"]})
-        if revision != msg["revision"]:
-            raise CalendarConflict("stale_settings")
-        results = await planner.assign(settings, parse_day(msg["date"]), msg["assignments"])
+        async with planner.repository.locked_snapshot(msg["revision"]) as settings:
+            for item in msg["assignments"]:
+                lookup(settings["children"], item["child_id"])
+            authorize(connection, settings, {item["child_id"] for item in msg["assignments"]})
+            results = await planner.assign(settings, parse_day(msg["date"]), msg["assignments"])
         connection.send_result(msg["id"], {"results": results})
-    except (CalendarConflict, ValidationError) as err:
+    except (CalendarConflict, ValidationError, ValueError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
     except Unauthorized:
         raise
@@ -125,19 +124,18 @@ async def ws_assign(hass, connection, msg):
 async def ws_absence(hass, connection, msg):
     try:
         planner, revision, settings = context(hass, msg)
-        for target in msg["targets"]:
-            lookup(settings["children"], target["child_id"])
-        authorize(connection, settings, {t["child_id"] for t in msg["targets"]})
-        if revision != msg["revision"]:
-            raise CalendarConflict("stale_settings")
-        try:
-            start, end = date.fromisoformat(msg["from"]), date.fromisoformat(msg["to"])
-        except ValueError as err:
-            raise CalendarConflict("invalid_range") from err
-        results = await planner.absence_range(settings, start, end, msg["targets"],
-                                              msg["reason"], msg["note"])
+        async with planner.repository.locked_snapshot(msg["revision"]) as settings:
+            for target in msg["targets"]:
+                lookup(settings["children"], target["child_id"])
+            authorize(connection, settings, {t["child_id"] for t in msg["targets"]})
+            try:
+                start, end = date.fromisoformat(msg["from"]), date.fromisoformat(msg["to"])
+            except ValueError as err:
+                raise CalendarConflict("invalid_range") from err
+            results = await planner.absence_range(settings, start, end, msg["targets"],
+                                                  msg["reason"], msg["note"])
         connection.send_result(msg["id"], {"results": results})
-    except (CalendarConflict, ValidationError) as err:
+    except (CalendarConflict, ValidationError, ValueError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
     except Unauthorized:
         raise
@@ -161,12 +159,11 @@ async def ws_absence(hass, connection, msg):
 async def ws_copy_week(hass, connection, msg):
     try:
         planner, revision, settings = context(hass, msg)
-        authorize(connection, settings, {c["id"] for c in settings["children"]})
-        if revision != msg["revision"]:
-            raise CalendarConflict("stale_settings")
-        result = await planner.copy_week(settings, parse_day(msg["monday"]), msg["targets"])
+        async with planner.repository.locked_snapshot(msg["revision"]) as settings:
+            authorize(connection, settings, {c["id"] for c in settings["children"]})
+            result = await planner.copy_week(settings, parse_day(msg["monday"]), msg["targets"])
         connection.send_result(msg["id"], result)
-    except (CalendarConflict, ValidationError) as err:
+    except (CalendarConflict, ValidationError, ValueError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
     except Unauthorized:
         raise
@@ -213,7 +210,7 @@ async def ws_conflicts(hass, connection, msg):
         result = check(settings, caregiver, day, pickup, planner.calendar.tz, events, values,
                        msg.get("travel_override"))
         connection.send_result(msg["id"], result)
-    except (CalendarConflict, ValidationError) as err:
+    except (CalendarConflict, ValidationError, ValueError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
     except Unauthorized:
         raise
@@ -251,14 +248,13 @@ async def ws_discover(hass, connection, msg):
 async def ws_adopt(hass, connection, msg):
     try:
         planner, revision, settings = context(hass, msg)
-        lookup(settings["children"], msg["child_id"])
-        authorize(connection, settings, {msg["child_id"]})
-        if revision != msg["revision"]:
-            raise CalendarConflict("stale_settings")
-        result = await planner.adopt(settings, parse_day(msg["date"]), msg["child_id"],
-                                     msg["uid"], msg["expected"])
+        async with planner.repository.locked_snapshot(msg["revision"]) as settings:
+            lookup(settings["children"], msg["child_id"])
+            authorize(connection, settings, {msg["child_id"]})
+            result = await planner.adopt(settings, parse_day(msg["date"]), msg["child_id"],
+                                         msg["uid"], msg["expected"])
         connection.send_result(msg["id"], result)
-    except (CalendarConflict, ValidationError) as err:
+    except (CalendarConflict, ValidationError, ValueError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
     except Unauthorized:
         raise
