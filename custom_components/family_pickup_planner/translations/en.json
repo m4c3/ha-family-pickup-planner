@@ -1,13 +1,238 @@
 {
   "config": {
     "step": {
+      "general": {
+        "title": "General settings",
+        "data": {
+          "home_location": "Home office location",
+          "home_minutes": "Home travel time (minutes)",
+          "holiday_calendar": "Holiday calendar (optional)"
+        }
+      },
+      "child": {
+        "title": "Add or edit child",
+        "data": {
+          "item": "Select existing item or + to add"
+        }
+      },
+      "caregiver": {
+        "title": "Add or edit caregiver",
+        "data": {
+          "item": "Select existing item or + to add"
+        }
+      },
+      "route": {
+        "title": "Add or edit workplace route",
+        "data": {
+          "item": "Select existing item or + to add"
+        }
+      },
+      "profile": {
+        "title": "Booking profile",
+        "data": {
+          "item": "Select existing item or + to add"
+        }
+      },
+      "remove": {
+        "title": "Remove configuration item",
+        "data": {
+          "item": "Select existing item or + to add",
+          "confirm": "Confirm removal"
+        }
+      },
+      "child_details": {
+        "title": "Add or edit child",
+        "data": {
+          "name": "Name",
+          "calendar": "Calendar"
+        }
+      },
+      "caregiver_details": {
+        "title": "Add or edit caregiver",
+        "data": {
+          "name": "Name",
+          "calendar": "Calendar"
+        }
+      },
+      "route_details": {
+        "title": "Add or edit workplace route",
+        "data": {
+          "name": "Name",
+          "sensor": "Travel time sensor (minutes)",
+          "offset": "Additional travel time (minutes)"
+        }
+      },
+      "profile_details": {
+        "title": "Booking profile",
+        "data": {
+          "from": "Effective from",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday"
+        },
+        "description": "Empty weekdays mean no regular care. An existing effective date is replaced."
+      },
+      "finish": {
+        "title": "Save configuration",
+        "data": {}
+      },
+      "invalid": {
+        "title": "Correct configuration",
+        "data": {}
+      },
+      "menu": {
+        "title": "Configuration menu",
+        "menu_options": {
+          "general": "General settings",
+          "child": "Add or edit child",
+          "caregiver": "Add or edit caregiver",
+          "route": "Add or edit workplace route",
+          "profile": "Booking profile",
+          "remove": "Remove configuration item",
+          "finish": "Save configuration"
+        }
+      },
+      "init": {
+        "title": "Family Pickup Planner"
+      },
       "user": {
-        "title": "Family Pickup Planner",
-        "description": "Create a planner. Calendar configuration will be added in a later development stage."
+        "title": "Family Pickup Planner"
       }
     },
+    "error": {
+      "invalid_name": "Invalid name",
+      "invalid_entity": "Invalid entity",
+      "invalid_minutes": "Invalid travel time",
+      "invalid_profile": "Invalid booking profile",
+      "missing_people": "Configure at least one child and one caregiver",
+      "duplicate_name": "Duplicate name",
+      "duplicate_calendar": "Calendar is already used for pickup",
+      "duplicate_profile": "Duplicate profile date",
+      "storage_failed": "Settings could not be saved"
+    },
     "abort": {
-      "already_configured": "A planner already exists."
+      "already_configured": "A planner already exists",
+      "stale_settings": "Settings changed in another session. Reopen configuration."
+    }
+  },
+  "options": {
+    "step": {
+      "general": {
+        "title": "General settings",
+        "data": {
+          "home_location": "Home office location",
+          "home_minutes": "Home travel time (minutes)",
+          "holiday_calendar": "Holiday calendar (optional)"
+        }
+      },
+      "child": {
+        "title": "Add or edit child",
+        "data": {
+          "item": "Select existing item or + to add"
+        }
+      },
+      "caregiver": {
+        "title": "Add or edit caregiver",
+        "data": {
+          "item": "Select existing item or + to add"
+        }
+      },
+      "route": {
+        "title": "Add or edit workplace route",
+        "data": {
+          "item": "Select existing item or + to add"
+        }
+      },
+      "profile": {
+        "title": "Booking profile",
+        "data": {
+          "item": "Select existing item or + to add"
+        }
+      },
+      "remove": {
+        "title": "Remove configuration item",
+        "data": {
+          "item": "Select existing item or + to add",
+          "confirm": "Confirm removal"
+        }
+      },
+      "child_details": {
+        "title": "Add or edit child",
+        "data": {
+          "name": "Name",
+          "calendar": "Calendar"
+        }
+      },
+      "caregiver_details": {
+        "title": "Add or edit caregiver",
+        "data": {
+          "name": "Name",
+          "calendar": "Calendar"
+        }
+      },
+      "route_details": {
+        "title": "Add or edit workplace route",
+        "data": {
+          "name": "Name",
+          "sensor": "Travel time sensor (minutes)",
+          "offset": "Additional travel time (minutes)"
+        }
+      },
+      "profile_details": {
+        "title": "Booking profile",
+        "data": {
+          "from": "Effective from",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday"
+        },
+        "description": "Empty weekdays mean no regular care. An existing effective date is replaced."
+      },
+      "finish": {
+        "title": "Save configuration",
+        "data": {}
+      },
+      "invalid": {
+        "title": "Correct configuration",
+        "data": {}
+      },
+      "menu": {
+        "title": "Configuration menu",
+        "menu_options": {
+          "general": "General settings",
+          "child": "Add or edit child",
+          "caregiver": "Add or edit caregiver",
+          "route": "Add or edit workplace route",
+          "profile": "Booking profile",
+          "remove": "Remove configuration item",
+          "finish": "Save configuration"
+        }
+      },
+      "init": {
+        "title": "Family Pickup Planner"
+      },
+      "user": {
+        "title": "Family Pickup Planner"
+      }
+    },
+    "error": {
+      "invalid_name": "Invalid name",
+      "invalid_entity": "Invalid entity",
+      "invalid_minutes": "Invalid travel time",
+      "invalid_profile": "Invalid booking profile",
+      "missing_people": "Configure at least one child and one caregiver",
+      "duplicate_name": "Duplicate name",
+      "duplicate_calendar": "Calendar is already used for pickup",
+      "duplicate_profile": "Duplicate profile date",
+      "storage_failed": "Settings could not be saved"
+    },
+    "abort": {
+      "already_configured": "A planner already exists",
+      "stale_settings": "Settings changed in another session. Reopen configuration."
     }
   }
 }

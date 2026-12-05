@@ -1,19 +1,26 @@
-"""Family Pickup Planner integration foundation."""
+"""Family Pickup Planner integration."""
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
+from homeassistant.exceptions import ConfigEntryError
 
 from .const import DOMAIN, STORAGE_VERSION
+from .storage import SettingsRepository
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Load per-entry settings without touching external calendars."""
-    store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
-    settings = await store.async_load()
-    entry.runtime_data = {"store": store, "settings": settings if settings is not None else {"children": [], "caregivers": [], "routes": []}}
+    """Load settings without touching external calendars."""
+    if "settings" not in entry.data:
+        raise ConfigEntryError("Remove the unreleased placeholder entry and configure again")
+    repository = SettingsRepository(Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"))
+    await repository.load(entry.data["settings"])
+    entry.runtime_data = repository
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload the foundation (no listeners or platforms registered yet)."""
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()
