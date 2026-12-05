@@ -71,31 +71,93 @@ class PickupCalendar:
 
     async def change(self, calendar, child_id, day, payload, expected):
         async with self.lock:
+            return await self._change_locked(calendar, child_id, day, payload, expected)
+
+    async def _change_locked(self, calendar, child_id, day, payload, expected):
+        events, current = await self.read_day(calendar, child_id, day)
+        if (current.fingerprint() if current else None) != expected:
+            raise CalendarConflict("stale_calendar")
+        # A dedicated pickup calendar with unrecognized entries needs explicit
+        # adoption or manual resolution. Never silently replace those entries.
+        if any(e is not current for e in events):
+            raise CalendarConflict("unrecognized_calendar_events")
+        if payload is not None:
+            if marker(child_id, day) not in payload.get("description", "").splitlines():
+                raise CalendarConflict("missing_ownership_marker")
+            if current:
+                if (current.summary, current.start, current.end, current.description, current.location) != (
+                    payload["summary"], payload["dtstart"], payload["dtend"], payload["description"], payload.get("location", "")
+                ):
+                    await self.backend.update(calendar, current.uid, payload)
+            else:
+                await self.backend.create(calendar, payload)
+        elif current:
+            await self.backend.delete(calendar, current.uid)
+        _, verified = await self.read_day(calendar, child_id, day)
+        if payload is None:
+            if verified is not None:
+                raise CalendarConflict("write_not_verified")
+        elif verified is None or (verified.summary, verified.start, verified.end, verified.description, verified.location) != (
+            payload["summary"], payload["dtstart"], payload["dtend"], payload["description"], payload.get("location", "")
+        ):
+            raise CalendarConflict("write_not_verified")
+        return verified
+
+    async def adopt(self, calendar, child_id, day, uid, expected, allowed_summaries):
+        """Explicitly adopt a single recognized legacy event, retaining its text."""
+        async with self.lock:
             events, current = await self.read_day(calendar, child_id, day)
-            if (current.fingerprint() if current else None) != expected:
-                raise CalendarConflict("stale_calendar")
-            # A dedicated pickup calendar with unrecognized entries needs explicit
-            # adoption or manual resolution. Never silently replace those entries.
-            if any(e is not current for e in events):
-                raise CalendarConflict("unrecognized_calendar_events")
-            if payload is not None:
-                if marker(child_id, day) not in payload.get("description", "").splitlines():
-                    raise CalendarConflict("missing_ownership_marker")
-                if current:
-                    if (current.summary, current.start, current.end, current.description, current.location) != (
-                        payload["summary"], payload["dtstart"], payload["dtend"], payload["description"], payload.get("location", "")
-                    ):
-                        await self.backend.update(calendar, current.uid, payload)
-                else:
-                    await self.backend.create(calendar, payload)
-            elif current:
-                await self.backend.delete(calendar, current.uid)
+            if current or len(events) != 1:
+                raise CalendarConflict("ambiguous_legacy_event")
+            event = events[0]
+            if (not uid or event.uid != uid or event.fingerprint() != expected
+                    or event.recurring or event.summary not in allowed_summaries
+                    or "[family_pickup_planner:" in event.description):
+                raise CalendarConflict("invalid_legacy_event")
+            # Restrict adoption to timed five-minute pickup entries on this date.
+            if (not isinstance(event.start, datetime) or not isinstance(event.end, datetime)
+                    or event.start.tzinfo is None or event.end.tzinfo is None
+                    or event.start.astimezone(self.tz).date() != day
+                    or event.end - event.start != timedelta(minutes=5)):
+                raise CalendarConflict("invalid_legacy_event")
+            payload = dict(summary=event.summary, dtstart=event.start, dtend=event.end,
+                           description=(event.description + "\n" if event.description else "")
+                           + marker(child_id, day), location=event.location)
+            await self.backend.update(calendar, uid, payload)
             _, verified = await self.read_day(calendar, child_id, day)
-            if payload is None:
-                if verified is not None:
-                    raise CalendarConflict("write_not_verified")
-            elif verified is None or (verified.summary, verified.start, verified.end, verified.description, verified.location) != (
-                payload["summary"], payload["dtstart"], payload["dtend"], payload["description"], payload.get("location", "")
-            ):
+            if (verified is None or verified.uid != uid
+                    or (verified.summary, verified.start, verified.end, verified.description, verified.location)
+                    != (payload["summary"], payload["dtstart"], payload["dtend"], payload["description"], payload["location"])):
                 raise CalendarConflict("write_not_verified")
             return verified
+
+    async def change_group(self, changes):
+        """Preflight every calendar, then report partial/uncertain writes explicitly.
+
+        No automatic rollback: external changes may have happened in the meantime.
+        """
+        async with self.lock:
+            keys = [(c["calendar"], c["day"]) for c in changes]
+            if len(keys) != len(set(keys)):
+                raise CalendarConflict("duplicate_group_target")
+            for c in changes:
+                events, current = await self.read_day(c["calendar"], c["child_id"], c["day"])
+                if (current.fingerprint() if current else None) != c["expected"]:
+                    raise CalendarConflict("stale_calendar")
+                if any(e is not current for e in events):
+                    raise CalendarConflict("unrecognized_calendar_events")
+                if c["payload"] is not None and marker(c["child_id"], c["day"]) not in c["payload"].get("description", "").splitlines():
+                    raise CalendarConflict("missing_ownership_marker")
+            results = []
+            for index, c in enumerate(changes):
+                try:
+                    event = await self._change_locked(**c)
+                except Exception:
+                    # A failed request can have reached the server. Re-read before retry.
+                    results.append({"calendar": c["calendar"], "status": "uncertain"})
+                    results.extend({"calendar": rest["calendar"], "status": "not_attempted"}
+                                   for rest in changes[index + 1:])
+                    break
+                results.append({"calendar": c["calendar"], "status": "verified",
+                                "fingerprint": event.fingerprint() if event else None})
+            return results
