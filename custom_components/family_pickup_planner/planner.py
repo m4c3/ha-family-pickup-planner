@@ -105,6 +105,29 @@ class Planner:
             _, current = await self.calendar.read_day(change["calendar"], change["child_id"], day)
             if current and not isinstance(current.start, datetime):
                 raise CalendarConflict("absence_requires_explicit_removal")
+        # Validate the resulting day, including untouched siblings. Never silently
+        # change another child's assignment.
+        proposed = {c["child_id"]: c for c in changes}
+        by_time = {}
+        for child in settings["children"]:
+            change = proposed.get(child["id"])
+            if change is not None:
+                payload = change["payload"]
+                if payload is None:
+                    continue
+                start = payload["dtstart"]
+                summary = payload["summary"]
+            else:
+                events, current = await self.calendar.read_day(child["calendar"], child["id"], day)
+                if any(e is not current for e in events):
+                    raise CalendarConflict("unrecognized_calendar_events")
+                if current is None or not isinstance(current.start, datetime):
+                    continue
+                start, summary = current.start, current.summary
+            key = start.astimezone(self.calendar.tz).strftime("%H:%M")
+            by_time.setdefault(key, set()).add(summary)
+        if any(len(people) > 1 for people in by_time.values()):
+            raise CalendarConflict("incompatible_assignments")
         return await self.calendar.change_group(changes)
 
     async def absence_range(self, settings, start, end, targets, reason=None, note=""):
@@ -189,3 +212,12 @@ class Planner:
                 changes.append(dict(calendar=child["calendar"], child_id=child["id"], day=day,
                                     payload=payload, expected=row["fingerprint"]))
         return {"results": await self.calendar.change_group(changes) if changes else [], "skipped": skipped}
+
+    async def adopt(self, settings, day, child_id, uid, expected):
+        child = lookup(settings["children"], child_id)
+        if await self.holidays(settings, day, day + timedelta(days=1)):
+            raise CalendarConflict("holiday")
+        allowed = {p["name"] + " holt ab" for p in settings["caregivers"]}
+        event = await self.calendar.adopt(child["calendar"], child_id, day, uid, expected, allowed)
+        return {"results": [{"child_id": child_id, "date": day.isoformat(),
+                             "status": "verified", "fingerprint": event.fingerprint()}]}

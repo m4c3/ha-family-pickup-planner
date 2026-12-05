@@ -48,7 +48,7 @@ def public_person(connection, item):
 
 
 def register(hass):
-    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_discover):
+    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_discover, ws_adopt):
         websocket_api.async_register_command(hass, command)
 
 
@@ -236,3 +236,32 @@ async def ws_discover(hass, connection, msg):
             continue
         entries.append(entry_id)
     connection.send_result(msg["id"], entries)
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/adopt",
+    vol.Required("entry_id"): cv.string,
+    vol.Required("revision"): vol.All(int, vol.Range(min=1)),
+    vol.Required("date"): cv.string,
+    vol.Required("child_id"): cv.string,
+    vol.Required("uid"): cv.string,
+    vol.Required("expected"): cv.string,
+    vol.Required("confirmed"): True,
+})
+@websocket_api.async_response
+async def ws_adopt(hass, connection, msg):
+    try:
+        planner, revision, settings = context(hass, msg)
+        lookup(settings["children"], msg["child_id"])
+        authorize(connection, settings, {msg["child_id"]})
+        if revision != msg["revision"]:
+            raise CalendarConflict("stale_settings")
+        result = await planner.adopt(settings, parse_day(msg["date"]), msg["child_id"],
+                                     msg["uid"], msg["expected"])
+        connection.send_result(msg["id"], result)
+    except (CalendarConflict, ValidationError) as err:
+        connection.send_error(msg["id"], str(err), "Planner request rejected")
+    except Unauthorized:
+        raise
+    except Exception:
+        _LOGGER.exception("Planner adoption failed")
+        connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")
