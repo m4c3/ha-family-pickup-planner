@@ -1,6 +1,9 @@
 {
   "domain": "family_pickup_planner",
   "name": "Family Pickup Planner",
+  "categories": [
+    "productivity_information.calendars_todos"
+  ],
   "codeowners": [
     "@m4c3"
   ],
