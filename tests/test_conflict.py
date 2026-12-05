@@ -1,0 +1,64 @@
+"""Availability and travel tests."""
+from datetime import datetime, timezone, timedelta
+import unittest
+from test_settings import fixture, load
+from test_calendar_adapter import DAY, m
+
+c = load("conflict")
+
+
+class ConflictTests(unittest.TestCase):
+    def setUp(self):
+        self.settings = fixture()
+        self.settings["routes"] = [{"name": "Office", "sensor": "sensor.route", "offset": 5}]
+        self.person = self.settings["caregivers"][0]
+
+    def event(self, title="Work", start=7, end=14, location="Office", busy=None):
+        return m.Event("x", title, datetime.combine(DAY, datetime.min.time(), timezone.utc) + timedelta(hours=start),
+                       datetime.combine(DAY, datetime.min.time(), timezone.utc) + timedelta(hours=end),
+                       location=location, busy=busy)
+
+    def check(self, events, values=None, override=None):
+        return c.check(self.settings, self.person, DAY, "15:00", timezone.utc, events, values or {}, override)
+
+    def test_travel_conflict(self):
+        result = self.check([self.event()], {"sensor.route": 95})
+        self.assertEqual(result["status"], "conflict")
+        self.assertEqual(result["warnings"][0]["minutes"], 100)
+
+    def test_home_clear(self):
+        self.assertEqual(self.check([self.event(location="Homeoffice")])["status"], "clear")
+
+    def test_work_overlap(self):
+        self.assertEqual(self.check([self.event(end=16)])["warnings"][0]["code"], "work_overlap")
+
+    def test_missing_sensor(self):
+        self.assertEqual(self.check([self.event()])["status"], "unknown")
+
+    def test_unknown_location(self):
+        self.assertEqual(self.check([self.event(location="Elsewhere")])["status"], "unknown")
+
+    def test_override(self):
+        self.assertEqual(self.check([self.event(location="Elsewhere")], override=20)["status"], "clear")
+
+    def test_appointment(self):
+        result = self.check([self.event(location="Homeoffice"), self.event("Appointment", 14, 16)])
+        self.assertEqual(result["status"], "conflict")
+        self.assertNotIn("Appointment", str(result))
+
+    def test_transparent(self):
+        self.assertEqual(self.check([self.event(location="Homeoffice"), self.event("Appointment", 14, 16, busy=False)])["status"], "clear")
+
+    def test_missing_calendar_data(self):
+        self.assertEqual(self.check(None)["status"], "unknown")
+
+    def test_empty_calendar(self):
+        self.assertEqual(self.check([])["status"], "unknown")
+
+    def test_no_calendar_configured(self):
+        self.person["calendar"] = None
+        self.assertEqual(self.check([])["status"], "not_configured")
+
+    def test_invalid_sensor(self):
+        for value in ("unavailable", "nan", -1, "inf"):
+            self.assertEqual(self.check([self.event()], {"sensor.route": value})["status"], "unknown")

@@ -19,6 +19,7 @@ class Event:
     description: str = ""
     location: str = ""
     recurring: bool = False
+    busy: bool | None = None
 
     def fingerprint(self):
         return sha256(json.dumps([self.uid, self.summary, self.start.isoformat(),
