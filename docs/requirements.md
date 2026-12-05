@@ -27,4 +27,4 @@
 
 ## Inclusive design
 - No prescribed family roles, genders or relationship labels. Arbitrary names and number of caregivers and children, no required personal calendars for caregivers.
-- Optional independently configurable colors and local profile image paths for each child and caregiver; neutral fallback in frontend. No external image requests by default. Local /local files can be publicly accessible depending on HA setup; prefer non-sensitive avatars.
+- Optional independently configurable colors and association with an existing Home Assistant person entity for its native profile picture. No custom image paths or uploads. A caregiver does not require an HA login or person entity. Frontend uses initials when no readable native picture exists.

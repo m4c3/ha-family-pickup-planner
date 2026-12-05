@@ -38,8 +38,15 @@ def authorize(connection, settings, write_ids=()):
         raise Unauthorized(entity_id=holiday)
 
 
+def public_person(connection, item):
+    """Expose only readable person references; frontend resolves native picture."""
+    person = item.get("person_entity")
+    return {"id": item["id"], "name": item["name"], "color": item.get("color"),
+            "person_entity": person if person and connection.user.permissions.check_entity(person, POLICY_READ) else None}
+
+
 def register(hass):
-    for command in (ws_week, ws_assign, ws_absence):
+    for command in (ws_week, ws_assign, ws_absence, ws_copy_week):
         websocket_api.async_register_command(hass, command)
 
 
@@ -55,8 +62,8 @@ async def ws_week(hass, connection, msg):
         authorize(connection, settings)
         days = await planner.week(settings, parse_day(msg["monday"]))
         connection.send_result(msg["id"], {"revision": revision, "days": days,
-            "children": [{"id": c["id"], "name": c["name"], "color": c.get("color"), "image": c.get("image")} for c in settings["children"]],
-            "caregivers": [{"id": c["id"], "name": c["name"], "color": c.get("color"), "image": c.get("image")} for c in settings["caregivers"]]})
+            "children": [public_person(connection, c) for c in settings["children"]],
+            "caregivers": [public_person(connection, c) for c in settings["caregivers"]]})
     except (CalendarConflict, ValidationError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
     except Unauthorized:
@@ -134,4 +141,33 @@ async def ws_absence(hass, connection, msg):
         raise
     except Exception:
         _LOGGER.exception("Planner absence write failed")
+        connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/copy_week",
+    vol.Required("entry_id"): cv.string,
+    vol.Required("revision"): vol.All(int, vol.Range(min=1)),
+    vol.Required("monday"): cv.string,
+    vol.Required("confirmed"): True,
+    vol.Required("targets"): vol.All([{
+        vol.Required("child_id"): cv.string,
+        vol.Required("date"): cv.string,
+        vol.Required("expected"): vol.Any(None, cv.string),
+    }], vol.Length(max=1000)),
+})
+@websocket_api.async_response
+async def ws_copy_week(hass, connection, msg):
+    try:
+        planner, revision, settings = context(hass, msg)
+        authorize(connection, settings, {c["id"] for c in settings["children"]})
+        if revision != msg["revision"]:
+            raise CalendarConflict("stale_settings")
+        result = await planner.copy_week(settings, parse_day(msg["monday"]), msg["targets"])
+        connection.send_result(msg["id"], result)
+    except (CalendarConflict, ValidationError) as err:
+        connection.send_error(msg["id"], str(err), "Planner request rejected")
+    except Unauthorized:
+        raise
+    except Exception:
+        _LOGGER.exception("Planner week copy failed")
         connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")
