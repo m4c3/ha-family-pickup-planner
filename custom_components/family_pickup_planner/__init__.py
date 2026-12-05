@@ -26,7 +26,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not domain_data.get("static_registered"):
         await hass.http.async_register_static_paths([StaticPathConfig(
             "/family_pickup_planner/pickup-planner-card.js",
-            str(Path(__file__).parent / "frontend" / "pickup-planner-card.js"), False)])
+            str(Path(__file__).parent / "frontend" / "pickup-planner-card.js"), False), StaticPathConfig(
+            "/family_pickup_planner/icon.png",
+            str(Path(__file__).parent / "brand" / "icon.png"), False)])
         domain_data["static_registered"] = True
     if not domain_data.get("registered"):
         register(hass)
