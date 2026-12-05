@@ -1,0 +1,15 @@
+name: Home Assistant runtime
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check integration import in HA container
+        run: |
+          docker run --rm --entrypoint python -v "$PWD:/workspace:ro" -w /workspace ghcr.io/home-assistant/home-assistant:2026.3.0 -c 'import custom_components.family_pickup_planner; import custom_components.family_pickup_planner.config_flow; print("Integration imports successfully")'

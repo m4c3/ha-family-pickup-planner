@@ -13,10 +13,11 @@ const strings = {
 class FamilyPickupPlannerCard extends HTMLElement {
  constructor(){super();this.attachShadow({mode:"open"});this._week=monday();this._split=new Set();this._seq=0;this._busy=false;this._notice="";this._checks={};}
  static getStubConfig(){return {}}
+ static getConfigElement(){return document.createElement("family-pickup-planner-card-editor")}
  setConfig(config){this._config={...config};this._entryId=config.entry_id||null;this._data=null;this._seq++;if(this._hass&&this.isConnected)this.load();}
  set hass(value){const first=!this._hass;this._hass=value;if(first&&this._config&&this.isConnected)this.load();}
- connectedCallback(){if(this._config&&this._hass&&!this._data&&!this._busy)this.load();}
- disconnectedCallback(){this._seq++;this._busy=false;}
+ connectedCallback(){if(this._config&&this._hass&&!this._data&&!this._busy)this.load();this._refreshTimer=setInterval(()=>{if(this.isConnected&&!this._busy&&this._data&&!this.shadowRoot.querySelector("dialog[open]"))this.load(true)},60000);}
+ disconnectedCallback(){clearInterval(this._refreshTimer);this._seq++;this._busy=false;}
  getCardSize(){return 6}
  t(key){const lang=(this._hass?.language||"en").startsWith("de")?"de":"en";return strings[lang][key]||key}
  rpc(action,payload={}){return this._hass.callWS({type:DOMAIN+"/"+action,entry_id:this._entryId,...payload})}
@@ -88,6 +89,12 @@ class FamilyPickupPlannerCard extends HTMLElement {
  if(this._data&&this._loadedWeek===this._week){const days=this.node("div",null,"days");for(const day of this._data.days)days.append(this.dayCard(day));card.append(days);}
  card.append(this.node("p",this.t("settings"),"muted"));this.shadowRoot.replaceChildren(css,card);}
 }
+class FamilyPickupPlannerCardEditor extends HTMLElement {
+ setConfig(config){this._config={...config};this.render();}
+ set hass(value){this._hass=value;if(!this.firstChild)this.render();}
+ render(){this.replaceChildren();const info=document.createElement("p");info.textContent="Family Pickup Planner — "+((this._hass?.language||"").startsWith("de")?"Integration wird automatisch erkannt. Weitere Einstellungen unter Geräte & Dienste.":"Integration is discovered automatically. Configure it in Devices & services.");this.append(info);}
+}
+if(!customElements.get("family-pickup-planner-card-editor"))customElements.define("family-pickup-planner-card-editor",FamilyPickupPlannerCardEditor);
 if(!customElements.get("family-pickup-planner-card"))customElements.define("family-pickup-planner-card",FamilyPickupPlannerCard);
 window.customCards=window.customCards||[];
 window.customCards.push({type:"family-pickup-planner-card",name:"Family Pickup Planner",description:"Calendar-based childcare pickup planning"});

@@ -14,6 +14,8 @@ type: custom:family-pickup-planner-card
 
 The card discovers the single accessible planner. An explicit entry_id is still supported. No copy to www is required. Resource registration remains manual for now.
 
-The initial card supports navigation, explicit refresh, shared and split selection, verified writes, conflict warnings, existing HA person images, single-day and range absences, and previous-week copying. Range and time dialogs use browser prompts for now. Settings are available through native integration options.
+The initial card supports navigation, explicit refresh and automatic refresh every 60 seconds, shared and split selection, verified writes, conflict warnings, existing HA person images, single-day and range absences, and previous-week copying. Range and time dialogs use browser prompts for now. Settings are available through native integration options.
 
-Pending: polished dialogs, visual editor, booking profile editor within the card, persistent daily time/travel overrides for unassigned pickups, legacy adoption UI, and runtime integration testing. Do not use production calendars for the first test.
+Pending: polished dialogs, full visual editor, booking profile editor within the card, persistent daily time/travel overrides for unassigned pickups, legacy adoption UI, and runtime integration testing. Do not use production calendars for the first test.
+
+The minimal card editor requires no settings for a single accessible integration. Periodic refresh pauses during writes and open native dialogs. It does not subscribe to CalDAV push events.
