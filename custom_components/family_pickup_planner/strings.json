@@ -44,14 +44,18 @@
         "title": "Add or edit child",
         "data": {
           "name": "Name",
-          "calendar": "Calendar"
+          "calendar": "Calendar",
+          "color": "Color (optional, #RRGGBB)",
+          "image": "Local profile image (optional, /local/...)"
         }
       },
       "caregiver_details": {
         "title": "Add or edit caregiver",
         "data": {
           "name": "Name",
-          "calendar": "Calendar"
+          "calendar": "Calendar",
+          "color": "Color (optional, #RRGGBB)",
+          "image": "Local profile image (optional, /local/...)"
         }
       },
       "route_details": {
@@ -110,7 +114,9 @@
       "duplicate_name": "Duplicate name",
       "duplicate_calendar": "Calendar is already used for pickup",
       "duplicate_profile": "Duplicate profile date",
-      "storage_failed": "Settings could not be saved"
+      "storage_failed": "Settings could not be saved",
+      "invalid_color": "Invalid color",
+      "invalid_image": "Invalid local image path"
     },
     "abort": {
       "already_configured": "A planner already exists",
@@ -162,14 +168,18 @@
         "title": "Add or edit child",
         "data": {
           "name": "Name",
-          "calendar": "Calendar"
+          "calendar": "Calendar",
+          "color": "Color (optional, #RRGGBB)",
+          "image": "Local profile image (optional, /local/...)"
         }
       },
       "caregiver_details": {
         "title": "Add or edit caregiver",
         "data": {
           "name": "Name",
-          "calendar": "Calendar"
+          "calendar": "Calendar",
+          "color": "Color (optional, #RRGGBB)",
+          "image": "Local profile image (optional, /local/...)"
         }
       },
       "route_details": {
@@ -228,7 +238,9 @@
       "duplicate_name": "Duplicate name",
       "duplicate_calendar": "Calendar is already used for pickup",
       "duplicate_profile": "Duplicate profile date",
-      "storage_failed": "Settings could not be saved"
+      "storage_failed": "Settings could not be saved",
+      "invalid_color": "Invalid color",
+      "invalid_image": "Invalid local image path"
     },
     "abort": {
       "already_configured": "A planner already exists",

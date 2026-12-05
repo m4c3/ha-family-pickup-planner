@@ -100,3 +100,41 @@ class Planner:
             if current and not isinstance(current.start, datetime):
                 raise CalendarConflict("absence_requires_explicit_removal")
         return await self.calendar.change_group(changes)
+
+    async def absence_range(self, settings, start, end, targets, reason=None, note=""):
+        """Set or explicitly remove absences, with complete preflight tokens."""
+        if start > end or (end - start).days > 365:
+            raise CalendarConflict("invalid_range")
+        if reason is not None and (not reason.strip() or len(reason) > 100 or "\n" in reason or "\r" in reason):
+            raise CalendarConflict("invalid_reason")
+        if len(note) > 2000 or "[family_pickup_planner:" in note:
+            raise CalendarConflict("invalid_note")
+        holidays = await self.holidays(settings, start, end + timedelta(days=1))
+        changes = []
+        seen = set()
+        for target in targets:
+            child = lookup(settings["children"], target["child_id"])
+            day = parse_day(target["date"])
+            key = (child["id"], day)
+            if key in seen or not start <= day <= end or day in holidays:
+                raise CalendarConflict("invalid_absence_target")
+            seen.add(key)
+            _, current = await self.calendar.read_day(child["calendar"], child["id"], day)
+            if reason is None:
+                if not current or isinstance(current.start, datetime):
+                    raise CalendarConflict("not_an_absence")
+                payload = None
+            else:
+                payload = absence_payload(child["id"], day, reason.strip(), note)
+            changes.append(dict(calendar=child["calendar"], child_id=child["id"],
+                                day=day, payload=payload, expected=target["expected"]))
+        if not changes or len(changes) > 1000:
+            raise CalendarConflict("invalid_absence_target")
+        # For setting a range, require every eligible weekday for each selected child.
+        if reason is not None:
+            eligible = {start + timedelta(days=i) for i in range((end-start).days+1)
+                        if (start + timedelta(days=i)).weekday() < 5
+                        and start + timedelta(days=i) not in holidays}
+            if seen != {(child_id, day) for child_id in {k[0] for k in seen} for day in eligible}:
+                raise CalendarConflict("incomplete_absence_range")
+        return await self.calendar.change_group(changes)

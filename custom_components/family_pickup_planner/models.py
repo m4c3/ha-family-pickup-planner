@@ -3,6 +3,7 @@ from datetime import date, time
 from copy import deepcopy
 from math import isfinite
 from uuid import uuid4
+import re
 
 DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday")
 
@@ -65,6 +66,14 @@ def validate(settings):
                 raise ValidationError("duplicate_name")
             seen_names.add(key)
             seen_ids.add(item["id"])
+    for item in children + caregivers:
+        color = item.get("color") or None
+        if color is not None and (not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color)):
+            raise ValidationError("invalid_color")
+        image = item.get("image") or None
+        if image is not None and (not isinstance(image, str) or not re.fullmatch(r"/local/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:png|jpg|jpeg|webp)", image, re.IGNORECASE)):
+            raise ValidationError("invalid_image")
+        item.update(color=color, image=image)
     pickups = set()
     for child in children:
         cal = entity(child["calendar"], "calendar")

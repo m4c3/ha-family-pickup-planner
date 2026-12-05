@@ -154,10 +154,10 @@ class PickupCalendar:
                     event = await self._change_locked(**c)
                 except Exception:
                     # A failed request can have reached the server. Re-read before retry.
-                    results.append({"calendar": c["calendar"], "status": "uncertain"})
-                    results.extend({"calendar": rest["calendar"], "status": "not_attempted"}
+                    results.append({"calendar": c["calendar"], "date": c["day"].isoformat(), "child_id": c["child_id"], "status": "uncertain"})
+                    results.extend({"calendar": rest["calendar"], "date": rest["day"].isoformat(), "child_id": rest["child_id"], "status": "not_attempted"}
                                    for rest in changes[index + 1:])
                     break
-                results.append({"calendar": c["calendar"], "status": "verified",
+                results.append({"calendar": c["calendar"], "date": c["day"].isoformat(), "child_id": c["child_id"], "status": "verified",
                                 "fingerprint": event.fingerprint() if event else None})
             return results

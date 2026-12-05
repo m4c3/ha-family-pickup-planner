@@ -24,3 +24,7 @@
 - Stable event ownership markers, explicit adoption of recognized legacy events, UID-based updates/deletes, no mutation of unrecognized events. Read-before-write and per-planner locking; stale-write detection, verify after writes and expose partial failure. External clients are not protected by an in-process lock; investigate backend conditional writes.
 - Authenticated API with entity permission checks; settings changes admin-only. No unauthenticated write endpoint.
 - German and English UI. HACS packaging and tests before release.
+
+## Inclusive design
+- No prescribed family roles, genders or relationship labels. Arbitrary names and number of caregivers and children, no required personal calendars for caregivers.
+- Optional independently configurable colors and local profile image paths for each child and caregiver; neutral fallback in frontend. No external image requests by default. Local /local files can be publicly accessible depending on HA setup; prefer non-sensitive avatars.

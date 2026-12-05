@@ -39,7 +39,7 @@ def authorize(connection, settings, write_ids=()):
 
 
 def register(hass):
-    for command in (ws_week, ws_assign):
+    for command in (ws_week, ws_assign, ws_absence):
         websocket_api.async_register_command(hass, command)
 
 
@@ -55,8 +55,8 @@ async def ws_week(hass, connection, msg):
         authorize(connection, settings)
         days = await planner.week(settings, parse_day(msg["monday"]))
         connection.send_result(msg["id"], {"revision": revision, "days": days,
-            "children": [{"id": c["id"], "name": c["name"]} for c in settings["children"]],
-            "caregivers": [{"id": c["id"], "name": c["name"]} for c in settings["caregivers"]]})
+            "children": [{"id": c["id"], "name": c["name"], "color": c.get("color"), "image": c.get("image")} for c in settings["children"]],
+            "caregivers": [{"id": c["id"], "name": c["name"], "color": c.get("color"), "image": c.get("image")} for c in settings["caregivers"]]})
     except (CalendarConflict, ValidationError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
     except Unauthorized:
@@ -95,4 +95,43 @@ async def ws_assign(hass, connection, msg):
         raise
     except Exception:
         _LOGGER.exception("Planner write failed")
+        connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/absence",
+    vol.Required("entry_id"): cv.string,
+    vol.Required("revision"): vol.All(int, vol.Range(min=1)),
+    vol.Required("from"): cv.string,
+    vol.Required("to"): cv.string,
+    vol.Required("reason"): vol.Any(None, cv.string),
+    vol.Optional("note", default=""): cv.string,
+    vol.Required("confirmed"): True,
+    vol.Required("targets"): vol.All([{
+        vol.Required("child_id"): cv.string,
+        vol.Required("date"): cv.string,
+        vol.Required("expected"): vol.Any(None, cv.string),
+    }], vol.Length(min=1, max=1000)),
+})
+@websocket_api.async_response
+async def ws_absence(hass, connection, msg):
+    try:
+        planner, revision, settings = context(hass, msg)
+        for target in msg["targets"]:
+            lookup(settings["children"], target["child_id"])
+        authorize(connection, settings, {t["child_id"] for t in msg["targets"]})
+        if revision != msg["revision"]:
+            raise CalendarConflict("stale_settings")
+        try:
+            start, end = date.fromisoformat(msg["from"]), date.fromisoformat(msg["to"])
+        except ValueError as err:
+            raise CalendarConflict("invalid_range") from err
+        results = await planner.absence_range(settings, start, end, msg["targets"],
+                                              msg["reason"], msg["note"])
+        connection.send_result(msg["id"], {"results": results})
+    except (CalendarConflict, ValidationError) as err:
+        connection.send_error(msg["id"], str(err), "Planner request rejected")
+    except Unauthorized:
+        raise
+    except Exception:
+        _LOGGER.exception("Planner absence write failed")
         connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")
