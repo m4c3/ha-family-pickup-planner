@@ -2,7 +2,7 @@
 
 A Home Assistant integration and responsive dashboard for coordinating childcare pickups using existing calendars and travel-time sensors.
 
-**Development status:** foundation only; not ready for installation or production use.
+**Development status:** experimental alpha under development. Not production-ready. See [local alpha test checklist](docs/alpha-test.md) and [dashboard setup](docs/dashboard.md).
 
 ## Planned functionality
 
