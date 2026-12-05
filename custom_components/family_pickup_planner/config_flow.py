@@ -7,7 +7,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import DOMAIN
-from .models import DAYS, ValidationError, defaults, new_id, profile, validate
+from .models import DAYS, ValidationError, defaults, new_id, profile, validate, color_hex, color_rgb
 
 
 def entity_selector(domain):
@@ -41,10 +41,15 @@ class PlannerForms:
     async def async_step_menu(self, user_input=None):
         return self.async_show_menu(step_id="menu", menu_options=["general", "child", "caregiver", "route", "profile", "remove", "finish"])
 
-    def _choice(self, items, allow_new=True):
+    def _choice(self, items, allow_new=True, group=None):
         options = [selector.SelectOptionDict(value=x["id"], label=x["name"]) for x in items]
         if allow_new:
-            options.insert(0, selector.SelectOptionDict(value="new", label="+"))
+            lang = getattr(self.hass.config, "language", "en")
+            labels = {"children": ("Neues Kind hinzufügen", "Add new child"),
+                      "caregivers": ("Neue Abholperson hinzufügen", "Add new caregiver"),
+                      "routes": ("Neuen Arbeitsort hinzufügen", "Add new workplace")}
+            label = labels.get(group, ("Neuen Eintrag hinzufügen", "Add new item"))[0 if lang.startswith("de") else 1]
+            options.insert(0, selector.SelectOptionDict(value="new", label=label))
         return selector.SelectSelector(selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.DROPDOWN))
 
     async def _select_item(self, group, step, user_input):
@@ -52,7 +57,7 @@ class PlannerForms:
             self.selected = user_input["item"]
             self.group = group
             return await getattr(self, "async_step_" + step + "_details")()
-        return self._form(step, {vol.Required("item", default="new"): self._choice(self.draft[group])})
+        return self._form(step, {vol.Required("item", default="new"): self._choice(self.draft[group], group=group)})
 
     async def async_step_child(self, user_input=None):
         return await self._select_item("children", "child", user_input)
@@ -76,16 +81,16 @@ class PlannerForms:
     async def async_step_child_details(self, user_input=None):
         old = self._old()
         if user_input is not None:
-            self._put({**user_input, "color": user_input.get("color"), "person_entity": user_input.get("person_entity"), "profiles": old.get("profiles", [])})
+            self._put({**user_input, "color": color_hex(user_input.get("color")), "person_entity": user_input.get("person_entity"), "profiles": old.get("profiles", [])})
             return await self.async_step_menu()
-        return self._form("child_details", {vol.Required("name"): str, vol.Required("calendar"): entity_selector("calendar"), vol.Optional("color"): str, vol.Optional("person_entity"): entity_selector("person")}, {k:v for k,v in old.items() if k in ("name","calendar","color","person_entity") and v is not None})
+        return self._form("child_details", {vol.Required("name"): str, vol.Required("calendar"): entity_selector("calendar"), vol.Optional("color"): selector.ColorRGBSelector(), vol.Optional("person_entity"): entity_selector("person")}, {k:color_rgb(v) if k == "color" else v for k,v in old.items() if k in ("name","calendar","color","person_entity") and v is not None})
 
     async def async_step_caregiver_details(self, user_input=None):
         old = self._old()
         if user_input is not None:
-            self._put({"name": user_input["name"], "calendar": user_input.get("calendar"), "color": user_input.get("color"), "person_entity": user_input.get("person_entity")})
+            self._put({"name": user_input["name"], "calendar": user_input.get("calendar"), "color": color_hex(user_input.get("color")), "person_entity": user_input.get("person_entity")})
             return await self.async_step_menu()
-        return self._form("caregiver_details", {vol.Required("name"): str, vol.Optional("calendar"): entity_selector("calendar"), vol.Optional("color"): str, vol.Optional("person_entity"): entity_selector("person")}, {k:v for k,v in old.items() if k in ("name","calendar","color","person_entity") and v is not None})
+        return self._form("caregiver_details", {vol.Required("name"): str, vol.Optional("calendar"): entity_selector("calendar"), vol.Optional("color"): selector.ColorRGBSelector(), vol.Optional("person_entity"): entity_selector("person")}, {k:color_rgb(v) if k == "color" else v for k,v in old.items() if k in ("name","calendar","color","person_entity") and v is not None})
 
     async def async_step_route_details(self, user_input=None):
         old = self._old()

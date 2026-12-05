@@ -5,38 +5,41 @@
         "title": "Allgemeine Einstellungen",
         "data": {
           "home_location": "Bezeichnung Homeoffice",
-          "home_minutes": "Fahrtzeit von Zuhause (Minuten)",
+          "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
           "holiday_calendar": "Feiertagskalender (optional)"
+        },
+        "data_description": {
+          "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird."
         }
       },
       "child": {
         "title": "Kind hinzufügen oder bearbeiten",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen"
+          "item": "Kind auswählen oder neues Kind hinzufügen"
         }
       },
       "caregiver": {
         "title": "Abholperson hinzufügen oder bearbeiten",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen"
+          "item": "Abholperson auswählen oder neue Abholperson hinzufügen"
         }
       },
       "route": {
         "title": "Arbeitsort hinzufügen oder bearbeiten",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen"
+          "item": "Arbeitsort auswählen oder neuen Arbeitsort hinzufügen"
         }
       },
       "profile": {
         "title": "Buchungszeiten",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen"
+          "item": "Kind für Buchungszeiten auswählen"
         }
       },
       "remove": {
         "title": "Eintrag entfernen",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen",
+          "item": "Zu entfernenden Eintrag auswählen",
           "confirm": "Entfernen bestätigen"
         }
       },
@@ -44,18 +47,24 @@
         "title": "Kind hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Kalender",
-          "color": "Farbe (optional, #RRGGBB)",
+          "calendar": "Abholkalender",
+          "color": "Farbe (optional)",
           "person_entity": "Home-Assistant-Person (optional)"
+        },
+        "data_description": {
+          "calendar": "Separater Kalender für Abholtermine und Betreuungsausfälle, nicht der persönliche Terminkalender."
         }
       },
       "caregiver_details": {
         "title": "Abholperson hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Kalender",
-          "color": "Farbe (optional, #RRGGBB)",
+          "calendar": "Persönlicher Terminkalender (optional)",
+          "color": "Farbe (optional)",
           "person_entity": "Home-Assistant-Person (optional)"
+        },
+        "data_description": {
+          "calendar": "Für die Prüfung von Arbeitszeiten und Terminkonflikten."
         }
       },
       "route_details": {
@@ -128,38 +137,41 @@
         "title": "Allgemeine Einstellungen",
         "data": {
           "home_location": "Bezeichnung Homeoffice",
-          "home_minutes": "Fahrtzeit von Zuhause (Minuten)",
+          "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
           "holiday_calendar": "Feiertagskalender (optional)"
+        },
+        "data_description": {
+          "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird."
         }
       },
       "child": {
         "title": "Kind hinzufügen oder bearbeiten",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen"
+          "item": "Kind auswählen oder neues Kind hinzufügen"
         }
       },
       "caregiver": {
         "title": "Abholperson hinzufügen oder bearbeiten",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen"
+          "item": "Abholperson auswählen oder neue Abholperson hinzufügen"
         }
       },
       "route": {
         "title": "Arbeitsort hinzufügen oder bearbeiten",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen"
+          "item": "Arbeitsort auswählen oder neuen Arbeitsort hinzufügen"
         }
       },
       "profile": {
         "title": "Buchungszeiten",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen"
+          "item": "Kind für Buchungszeiten auswählen"
         }
       },
       "remove": {
         "title": "Eintrag entfernen",
         "data": {
-          "item": "Eintrag auswählen oder + zum Hinzufügen",
+          "item": "Zu entfernenden Eintrag auswählen",
           "confirm": "Entfernen bestätigen"
         }
       },
@@ -167,18 +179,24 @@
         "title": "Kind hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Kalender",
-          "color": "Farbe (optional, #RRGGBB)",
+          "calendar": "Abholkalender",
+          "color": "Farbe (optional)",
           "person_entity": "Home-Assistant-Person (optional)"
+        },
+        "data_description": {
+          "calendar": "Separater Kalender für Abholtermine und Betreuungsausfälle, nicht der persönliche Terminkalender."
         }
       },
       "caregiver_details": {
         "title": "Abholperson hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Kalender",
-          "color": "Farbe (optional, #RRGGBB)",
+          "calendar": "Persönlicher Terminkalender (optional)",
+          "color": "Farbe (optional)",
           "person_entity": "Home-Assistant-Person (optional)"
+        },
+        "data_description": {
+          "calendar": "Für die Prüfung von Arbeitszeiten und Terminkonflikten."
         }
       },
       "route_details": {
