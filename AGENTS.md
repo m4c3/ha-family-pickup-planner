@@ -44,7 +44,7 @@
 
 - Alpha.10: weekend default planning week; green thumb on caregiver button only. Optional live Waze estimates for departure notifications only, three-hour window, five-minute cache, explicit opt-in GPS disclosure, no location persistence; calendar-based planning stays unchanged.
 
-- Release numbering: next release v0.1.1-alpha.1; increment the patch component and restart at alpha.1 after alpha.9 to avoid Marketplace/HACS ordering issues. Preserve existing published tags.
+- Release numbering: v0.1.1-alpha.1 starts the new numbering convention; increment the patch component and restart at alpha.1 after alpha.9 to avoid Marketplace/HACS ordering issues. Preserve existing published tags.
 - Card appearance is per Lovelace card: show_title defaults to false, title is optional/localized, show_logo defaults to true when a title is shown. Preserve unrelated card configuration when emitting config-changed.
 
 - Per-card show_conflict_reasons defaults to true; false hides inline reason details only, retaining conflict summaries and button tooltips.
