@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-alpha.3
+
+- Normalize native HA date and time inputs, including single-digit hours and zero seconds.
+- Specific validation errors for effective date and individual weekdays.
+- Rename booking profiles to regular pickup times and clarify their meaning.
+- Copy Monday pickup time to all weekdays with a review step before saving.
+- Document the intentional exclusion of morning drop-off planning.
+
 ## 0.1.0-alpha.2
 
 - Clearer German and English configuration labels for adding children, caregivers and workplaces.

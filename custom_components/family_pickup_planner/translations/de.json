@@ -83,9 +83,10 @@
           "tuesday": "Dienstag – Abholzeit",
           "wednesday": "Mittwoch – Abholzeit",
           "thursday": "Donnerstag – Abholzeit",
-          "friday": "Freitag – Abholzeit"
+          "friday": "Freitag – Abholzeit",
+          "copy_monday": "Montagszeit auf alle Wochentage übernehmen"
         },
-        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt."
+        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt. Aktiviere die Montagsübernahme und bestätige mit OK. Anschließend kannst du die vorausgefüllten Zeiten anpassen und speichern."
       },
       "finish": {
         "title": "Konfiguration speichern",
@@ -221,9 +222,10 @@
           "tuesday": "Dienstag – Abholzeit",
           "wednesday": "Mittwoch – Abholzeit",
           "thursday": "Donnerstag – Abholzeit",
-          "friday": "Freitag – Abholzeit"
+          "friday": "Freitag – Abholzeit",
+          "copy_monday": "Montagszeit auf alle Wochentage übernehmen"
         },
-        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt."
+        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt. Aktiviere die Montagsübernahme und bestätige mit OK. Anschließend kannst du die vorausgefüllten Zeiten anpassen und speichern."
       },
       "finish": {
         "title": "Konfiguration speichern",
