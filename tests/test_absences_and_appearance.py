@@ -38,6 +38,11 @@ class AbsenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(result), 5)
         self.assertTrue(all(r["status"] == "verified" for r in result))
 
+    async def test_absence_without_reason(self):
+        result = await self.planner.absence_range(self.settings, DAY, DAY, [self.target()], "")
+        self.assertEqual(result[0]["status"], "verified")
+        self.assertEqual(self.backend.calendars["calendar.pickup"][0].summary, "Keine Betreuung")
+
     async def test_incomplete_range(self):
         with self.assertRaisesRegex(m.CalendarConflict, "incomplete"):
             await self.planner.absence_range(self.settings, DAY, DAY + timedelta(days=1), [self.target()], "Closed")

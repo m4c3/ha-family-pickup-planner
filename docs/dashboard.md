@@ -21,3 +21,5 @@ Pending: polished dialogs, full visual editor, booking profile editor within the
 The minimal card editor requires no settings for a single accessible integration. Periodic refresh pauses during writes and open native dialogs. It does not subscribe to CalDAV push events.
 
 The card recommends full width in Sections dashboards and adjusts its day columns to the actual card width (five above 760 px, two from 481–760 px, one up to 480 px). Existing manually configured grid sizes may need to be reset in the card editor.
+
+The compact weekly layout aligns caregiver buttons at the bottom of day cards; secondary actions live in an ellipsis menu. Existing assigned times are editable by tapping the time. Clear availability uses a checkmark; warnings remain explicit. Absence reasons and notes are optional; an unassigned pickup is distinct from an explicitly cancelled pickup.
