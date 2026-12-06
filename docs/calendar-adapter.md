@@ -1,3 +1,5 @@
+> Historical alpha documentation. External pickup calendar writing and adoption are obsolete. Current architecture: [local storage](local-storage.md), [acceptance tests](test-plan.md), and repository AGENTS.md. Do not follow old external pickup setup instructions.
+
 # Calendar adapter (0.2 development)
 
 The initial adapter is intentionally not exposed as a service or websocket endpoint. It uses existing HA calendar entities, not separate credentials. The HA entity API provides event UIDs and recurrence identifiers; the generic calendar.get_events action does not guarantee those fields.

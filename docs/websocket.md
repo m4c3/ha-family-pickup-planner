@@ -1,3 +1,5 @@
+> Historical alpha documentation. External pickup calendar writing and adoption are obsolete. Current architecture: [local storage](local-storage.md), [acceptance tests](test-plan.md), and repository AGENTS.md. Do not follow old external pickup setup instructions.
+
 # Planner WebSocket API (development)
 
 Authenticated commands: family_pickup_planner/week (entry_id, monday ISO date) and family_pickup_planner/assign (entry_id, date, revision, assignments with child_id, caregiver_id or null, expected fingerprint or null, optional HH:MM time).

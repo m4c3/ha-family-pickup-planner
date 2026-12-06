@@ -1,98 +1,59 @@
-# Acceptance test plan — next alpha / beta candidate
+# Local-storage acceptance test plan
 
-Use disposable calendars, not actual childcare appointments, for destructive and failure tests. Record build/tag, HA version, calendar backend, device, result (pass/fail/not tested), observed duration, and anonymized log excerpt. Previously reported manual successes are not proof for a new build.
+Record exact commit/tag, HA version, device, outcome and anonymized logs. Use disposable settings and calendars for destructive/failure tests. Do not uninstall the integration to upgrade.
 
-## A — Upgrade and setup
+| ID | Test | Expected |
+|---|---|---|
+| A01 | Upgrade alpha.8 and restart | Settings retained; local plan empty; old external calendars untouched |
+| A02 | Fresh setup | No pickup calendar selector; optional personal calendars and routes work |
+| A03 | Restart twice | One versioned dashboard resource, no duplicates |
+| A04 | YAML dashboard | No YAML changes; manual module URL works |
+| A05 | Invalid route unit/value | Warning, not zero travel |
+| A06 | Missing profile vs blank weekday | Distinct UI states |
+| B01 | Assign two children to one person | One local save, both assignments visible |
+| B02 | Change person, then set open | Update and removal persist |
+| B03 | Restart and restore HA backup | Local assignments, absences, settings restored |
+| B04 | Force storage save failure | No in-memory publication or partial group change |
+| B05 | Two sessions edit same record | Stale request rejected |
+| B06 | Two different caregivers at equal time | Rejected, no partial write |
+| B07 | Different times and caregivers | Both persist |
+| B08 | Rename caregiver | Stable ID remains assigned |
+| B09 | New future profile | Earlier profile unchanged; existing events not silently rewritten |
+| B10 | Edit/remove selected profile | Correct effective-date behavior |
+| B11 | Manual time then change caregiver | Override retained |
+| B12 | Adopt regular time | Intentional marker cleared |
+| B13 | Copy previous week | Target regular times, target absences preserved, holidays skipped |
+| C01 | Single absence with reason/note | All-day local entry; sibling unchanged |
+| C02 | Range spans weekend and holiday | Eligible weekdays only |
+| C03 | Upcoming absences | Next 180 days listed |
+| C04 | Remove one absence | Only chosen record deleted, pickup open |
+| C05 | Cancel or stale absence change | No unintended change |
+| D01 | Empty personal calendar | Available |
+| D02 | No personal calendar | Unchecked |
+| D03 | Personal calendar unavailable | Unknown |
+| D04 | Busy appointment overlaps pickup | Conflict; assignment remains allowed |
+| D05 | Work ends 14:40, home travel 10 min, pickup 15:00 | Arrival 14:50, clear |
+| D06 | Work ends 14:30, sensor 35 min + 5 offset | Arrival 15:10, conflict |
+| D07 | Unknown route or invalid sensor | Uncertainty |
+| D08 | Set manual 20 min override | Arrival 14:50; persists across restart |
+| D09 | Remove override | Automatic calculation restored |
+| D10 | Only earlier pickup conflicts | Correct child/time indicated |
+| D11 | Free vs busy all-day event | Correct advisory status |
+| D12 | Real Waze sensors | Debug reading, offset, arrival match |
+| E01 | HA restart while dashboard open | Automatic recovery |
+| E02 | Non-admin user attempts mutation | Server denies |
+| E03 | Restricted personal calendar/sensor | No private event content, unknown result |
+| E04 | Native calendar entity | Local assignments/absences visible; no write features |
+| E05 | Native calendar refresh after assignment | Correct upcoming/current event |
+| E06 | DST boundary | Local pickup time and all-day range correct |
+| E07 | Inspect external calendars before/after all operations | No external writes |
+| F01 | Desktop/mobile, light/dark | Compact, readable controls |
+| F02 | Five repeated assign/change/remove/copy operations | Capture median/max local_plan.save and websocket durations |
+| F03 | Weekly availability | One read per distinct personal calendar |
+| F04 | Local weekly view | No external pickup calendar reads |
+| F05 | Release update | Correct version, no duplicate tag in title |
 
-| ID | Procedure | Expected |
-| --- | --- | --- |
-| A01 | Upgrade an alpha.8 installation and restart HA | Existing children, people, routes, profiles and calendar events unchanged |
-| A02 | Open stored dashboard resources | One planner module URL with current version query; no duplicates |
-| A03 | Restart twice and upgrade again | Same resource ID; version query updated; no manual cache reset on a newly loaded dashboard |
-| A04 | Use YAML-managed resources | YAML untouched; manual versioned resource remains supported |
-| A05 | Configure read-only pickup calendar | Explicit technical warning; no test writes |
-| A06 | Configure unavailable or non-minute sensor | Explicit technical warning; no zero-minute fallback |
-| A07 | Select valid calendars/sensors | No technical warnings; settings save |
-| A08 | Setup without profiles | Works; missing schedule distinct from no care |
-| A09 | Rename caregiver | Existing old-name events still resolve; ambiguous reused name rejected |
-
-## B — Profiles and calendar operations
-
-| ID | Procedure | Expected |
-| --- | --- | --- |
-| B01 | Add future profile with Thursday exception and blank Friday | Earlier weeks unchanged; new schedule starts on date |
-| B02 | Select existing effective date, edit and save | Only selected profile replaced |
-| B03 | Remove future profile explicitly | Earlier effective profile applies; existing calendar events unchanged |
-| B04 | Copy Monday to week and adjust Thursday | Review before save; exceptions retained |
-| B05 | Assign shared pickup; change person; set open | Create/update/delete verified in HA and external calendar, no duplicate |
-| B06 | Assign two distinct times and caregivers | Both independent entries correct |
-| B07 | Try different caregivers at equal time | Rejected without partial change |
-| B08 | Change pickup time manually, then change caregiver | Intentional marker preserved; time unchanged |
-| B09 | Change regular profile, then adopt regular time | Existing appointment initially retained; explicit adoption updates time |
-| B10 | Copy previous week over existing assignments | Uses current profiles, retains target absences, skips holidays and incompatible assignments |
-| B11 | Create unrelated or recurring event in pickup calendar | No silent overwrite/delete |
-| B12 | Change event externally after dashboard read | Stale write refused, reload shows external change |
-
-## C — Absence management
-
-| ID | Procedure | Expected |
-| --- | --- | --- |
-| C01 | Record single-day absence with reason/note | All-day event, reason in title; sibling unchanged |
-| C02 | Record range spanning weekend and holiday | Eligible weekdays only |
-| C03 | Open upcoming absence overview | Owned absences listed for next 180 days; failed calendar clearly indicated |
-| C04 | Remove one absence from overview | Only selected event deleted; pickup open |
-| C05 | Cancel removal or use stale fingerprint | No unintended deletion |
-
-## D — Availability and travel
-
-Use controlled events titled Work/Arbeit and fixed test sensor values. Example pickup 15:00, work ends 14:30, sensor 35 min + offset 5 min = arrival 15:10 and conflict.
-
-| ID | Procedure | Expected |
-| --- | --- | --- |
-| D01 | Empty readable personal calendar | Available |
-| D02 | No personal calendar | Neutral unchecked status |
-| D03 | Personal calendar unavailable | Unknown, not available |
-| D04 | Busy appointment overlaps 15:00 | Red indicator; assignment still allowed |
-| D05 | Work without location ends 14:40, home travel 10 min | Arrival 14:50, clear |
-| D06 | Matching route sensor 35 min + 5 offset, work ends 14:30 | Arrival 15:10, conflict |
-| D07 | Unknown location or unavailable sensor | Orange uncertainty |
-| D08 | Set manual travel override 20 min for same day/person | Arrival 14:50; override persists after restart |
-| D09 | Remove override | Automatic route calculation restored |
-| D10 | Different pickup times, only earlier conflicts | Relevant child/time displayed; no duplicate warning |
-| D11 | Transparent/free appointment and all-day busy event | Free ignored, busy reported |
-| D12 | Verify both real Waze sensors | DEBUG source=sensor, actual reading, offset, arrival and slack match expected |
-
-## E — Reliability and security
-
-| ID | Procedure | Expected |
-| --- | --- | --- |
-| E01 | Open dashboard while HA restarts | Automatic recovery without reload |
-| E02 | Edit external calendar with dashboard open | Background refresh within normal polling interval |
-| E03 | Two sessions change same event | One stale request rejected; no duplicate |
-| E04 | Fail one independent calendar during group write | Per-target verified/uncertain/not_attempted, no false global success |
-| E05 | Read-only and restricted non-admin user | Only authorized data; write denied; travel settings admin-only |
-| E06 | Restart during operation | Reopen and verify external events before retrying |
-| E07 | Test week around DST transition | Correct local pickup times and exclusive all-day ends |
-
-## F — UI and performance
-
-| ID | Procedure | Expected |
-| --- | --- | --- |
-| F01 | Desktop, phone portrait, four caregivers, dark/light | Readable controls; no clipping; compact layout |
-| F02 | Switch week / assign / change / remove / copy / absence, five repetitions each | Capture [PERF] durations and report median/max; no normal save banners |
-| F03 | Inspect weekly availability logs | One read per distinct readable availability calendar per refresh |
-| F04 | Inspect independent writes | Overlap across calendars; no overlap within same calendar |
-| F05 | Compare against alpha.6 historical averages | assign 4.26 s, copy 8.54 s, week 0.40 s; compare like-for-like workloads |
-| F06 | Review release update dialog | Correct version, no duplicate tag in title, formatted notes |
-
-Enable diagnostics through Developer Tools → Actions:
-```yaml
-action: logger.set_level
-data:
-  custom_components.family_pickup_planner: debug
-```
-Disable with warning after testing. Redact personal entity IDs, timestamps and any unrelated private log content before public sharing. No raw production logs in GitHub.
+Enable DEBUG for custom_components.family_pickup_planner through logger.set_level. Disable after tests. Never publish raw private logs.
 
 ## Release gate
-
-All safety-critical tests (A01, B05–B07, B10–B12, C01–C05, D03, D07, E01–E07) must pass; no unresolved data-loss or authorization bug. Automated CI must pass on exact candidate. Browser/real HA/CalDAV tests are not replaced by import smoke tests. Notifications, logo revision, automated browser tests and ETag investigation remain separate backlog items until implemented.
+All safety, persistence and authorization tests must pass. CI must succeed on exact candidate. Live HA tests and storage failure behavior remain unverified. Push notification tests will be added when notifications are implemented.
