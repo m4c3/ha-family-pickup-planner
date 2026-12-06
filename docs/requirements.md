@@ -11,7 +11,7 @@
 - Optional booking profiles per child, effective date and weekday pickup times only. Setup without a profile is valid; show missing profiles separately from days without care. Preserve historical profiles. Warn about already-booked pickups affected by changes; never silently rewrite them.
 
 ## Conflict detection
-- Read personal calendars for work hours, location and other busy timed events; respect explicit free status when available. Unknown availability is not a clean result.
+- Read personal calendars for work hours, location and other busy timed events; respect explicit free status when available. A successfully read calendar without conflicting events is assumed available; failed reads remain unknown.
 - Default work location home office; calendar location overrides. No fixed office weekdays.
 - Configurable travel time from home; office routes via configured minute-valued HA sensors plus configurable offset. Current travel estimates are not future predictions. Unknown locations allow manual daily travel override. Invalid/unavailable sensors produce uncertainty, not zero.
 - Warnings only, never block valid assignments due to time conflicts. Check each child separately, including travel before pickup and overlapping busy appointments. No automatic check for caregivers without availability calendars.
