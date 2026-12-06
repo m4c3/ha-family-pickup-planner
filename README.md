@@ -34,3 +34,5 @@ show_title: true
 title: Pickup planner
 show_logo: true
 ```
+
+Set `show_conflict_reasons: false` (or disable it in the visual card editor) to hide detailed inline conflict reasons. Conflict indicators, summary labels and button tooltips remain available. Defaults to true.
