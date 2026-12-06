@@ -23,3 +23,5 @@ The minimal card editor requires no settings for a single accessible integration
 The card recommends full width in Sections dashboards and adjusts its day columns to the actual card width (five above 760 px, two from 481–760 px, one up to 480 px). Existing manually configured grid sizes may need to be reset in the card editor.
 
 The compact weekly layout aligns caregiver buttons at the bottom of day cards; secondary actions live in an ellipsis menu. Existing assigned times are editable by tapping the time. Clear availability uses a checkmark; warnings remain explicit. Absence reasons and notes are optional; an unassigned pickup is distinct from an explicitly cancelled pickup.
+
+Automatic refresh runs every 60 seconds without loading or success banners. Calendar mutations remain serialized; while saving a single day, other days retain their normal appearance but controls are temporarily disabled to avoid stale edits. Errors and partial writes remain visible. Manual week navigation also refreshes the data.
