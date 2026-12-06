@@ -83,3 +83,13 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 - H02: An open dashboard following the default advances on Saturday without interrupting a save or dialog.
 - H03: Manual navigation remains on the selected week until the default-week button is pressed.
 - H04: Absence range calculations retain ordinary Monday-of-date behavior.
+
+## I — Live travel and status icons
+
+- I01: Clear availability shows green thumb on person button only; no central check or empty status gap.
+- I02: Red/orange warnings remain visible.
+- I03: Configure child zone and caregiver person, enable live travel; manual override wins, home uses home minutes, away calls Waze.
+- I04: No calls outside three-hour window or when disabled; cache limits calls to every five minutes per route.
+- I05: Unavailable location, service or malformed response uses fallback; unknown estimate does not send guessed departure.
+- I06: Test actual Companion App departure alert and same-day change while route request is running.
+- I07: Different pickup zones produce separate reminders; no multi-stop estimate.

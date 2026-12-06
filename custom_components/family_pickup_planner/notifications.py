@@ -7,6 +7,7 @@ from homeassistant.util import dt as dt_util
 from .notification_logic import messages, assignments, departure_minutes, departure_due, changed_assignments
 from .calendar_adapter import day_bounds
 from .conflict import check
+from .live_travel import LiveTravel
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -18,6 +19,7 @@ class MorningNotifications:
         self.observed = {}
         self.observed_day = None
         self.next_check = None
+        self.live = LiveTravel(hass)
         self.lock = asyncio.Lock()
         self.cancel = None
 
@@ -83,6 +85,7 @@ class MorningNotifications:
         today = now.date().isoformat()
         de = self.hass.config.language.startswith("de")
         children = {c["id"]: c["name"] for c in settings["children"]}
+        child_settings = {c["id"]: c for c in settings["children"]}
         current = assignments(settings, day, now)
         # Compare today's full assignments for change detection, not a sliding
         # list of future pickups that would falsely report completed pickups.
@@ -135,8 +138,38 @@ class MorningNotifications:
                 result = check(settings, person, now.date(), pickup, self.planner.calendar.tz, events, values, override)
                 if person.get("notify_conflicts") and result["status"] == "conflict":
                     await self.send(f"conflict:{pid}:{pickup}", service, "Terminkonflikt bei Abholung" if de else "Pickup scheduling conflict", pickup + " · " + names, today, settings)
-                if person.get("notify_departure") and result["status"] != "conflict":
-                    minutes = departure_minutes(settings, person, target, events, values)
-                    if departure_due(now, target, minutes):
-                        body = f"{pickup} · {names} ({minutes:g} min)"
-                        await self.send(f"departure:{pid}:{pickup}", service, "Jetzt zur Abholung aufbrechen" if de else "Time to leave for pickup", body, today, settings)
+                if person.get("notify_departure"):
+                    # Calendar-based conflict alerts stay independent of live routing.
+                    # Never suppress a real overlapping appointment merely because
+                    # the GPS route is shorter than the planned work route.
+                    blocked = {"work_overlap", "appointment_overlap", "all_day_busy"}
+                    if any(w["code"] in blocked for w in result["warnings"]):
+                        continue
+                    groups = {}
+                    for cid, value in rows.items():
+                        if value == pickup:
+                            groups.setdefault(child_settings[cid].get("pickup_zone"), []).append(cid)
+                    for zone, ids in groups.items():
+                        key = f"departure:{pid}:{pickup}" + (f":{zone}" if zone else "")
+                        if self.sent.get(key) == today or self.sent.get(f"departure:{pid}:{pickup}") == today:
+                            continue
+                        minutes = await self.live.estimate(settings, person, child_settings[ids[0]], now, target)
+                        if minutes is None:
+                            if result["status"] == "conflict":
+                                continue
+                            minutes = departure_minutes(settings, person, target, events, values)
+                        if self.planner.repository.snapshot()[0] != revision:
+                            return
+                        # Allow a reminder immediately when traffic suddenly makes
+                        # the departure overdue; persistent keys prevent repeats.
+                        actual_now = dt_util.now()
+                        if minutes is not None and actual_now <= target and actual_now >= target - timedelta(minutes=minutes):
+                            # Re-read plan before sending after a potentially slow Waze request.
+                            _, fresh = self.planner.repository.snapshot()
+                            fresh_week = await self.planner.week(fresh, now.date() - timedelta(days=now.weekday()))
+                            fresh_rows = assignments(fresh, fresh_week[now.weekday()], actual_now).get(pid, {})
+                            if self.planner.repository.snapshot()[0] != revision or any(fresh_rows.get(cid) != pickup for cid in ids):
+                                continue
+                            names_for_zone = ", ".join(children[cid] for cid in ids)
+                            body = f"{pickup} · {names_for_zone} ({minutes:g} min)"
+                            await self.send(key, service, "Jetzt zur Abholung aufbrechen" if de else "Time to leave for pickup", body, today, settings)

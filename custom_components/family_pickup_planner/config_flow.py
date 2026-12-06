@@ -35,13 +35,14 @@ class PlannerForms:
     async def async_step_general(self, user_input=None):
         if user_input is not None:
             self.draft.update(home_location=user_input["home_location"], home_minutes=user_input["home_minutes"],
-                              holiday_calendar=user_input.get("holiday_calendar"), notify_dashboard=user_input.get("notify_dashboard", ""))
+                              holiday_calendar=user_input.get("holiday_calendar"), notify_dashboard=user_input.get("notify_dashboard", ""), waze_region=user_input.get("waze_region", "eu"))
             return await self.async_step_menu()
         return self._form("general", {
             vol.Required("home_location"): str, vol.Required("home_minutes"): number(),
             vol.Optional("holiday_calendar"): entity_selector("calendar"),
             vol.Optional("notify_dashboard"): str,
-        }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar", "notify_dashboard") and v is not None})
+            vol.Required("waze_region", default="eu"): selector.SelectSelector(selector.SelectSelectorConfig(options=["eu","us","na","il","au"], mode=selector.SelectSelectorMode.DROPDOWN)),
+        }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar", "notify_dashboard", "waze_region") and v is not None})
 
     async def async_step_menu(self, user_input=None):
         return self.async_show_menu(step_id="menu", menu_options=["general", "child", "caregiver", "route", "profile", "notifications", "remove", "finish"])
@@ -86,9 +87,9 @@ class PlannerForms:
     async def async_step_child_details(self, user_input=None):
         old = self._old()
         if user_input is not None:
-            self._put({**user_input, "color": color_hex(user_input.get("color")), "person_entity": user_input.get("person_entity"), "profiles": old.get("profiles", [])})
+            self._put({**user_input, "color": color_hex(user_input.get("color")), "person_entity": user_input.get("person_entity"), "pickup_zone": user_input.get("pickup_zone"), "profiles": old.get("profiles", [])})
             return await self.async_step_menu()
-        return self._form("child_details", {vol.Required("name"): str, vol.Optional("color"): selector.ColorRGBSelector(), vol.Optional("person_entity"): entity_selector("person")}, {k:color_rgb(v) if k == "color" else v for k,v in old.items() if k in ("name","color","person_entity") and v is not None})
+        return self._form("child_details", {vol.Required("name"): str, vol.Optional("color"): selector.ColorRGBSelector(), vol.Optional("person_entity"): entity_selector("person"), vol.Optional("pickup_zone"): entity_selector("zone")}, {k:color_rgb(v) if k == "color" else v for k,v in old.items() if k in ("name","color","person_entity","pickup_zone") and v is not None})
 
     async def async_step_caregiver_details(self, user_input=None):
         old = self._old()
@@ -126,7 +127,7 @@ class PlannerForms:
                   vol.Required("notify_time", default="07:00:00"): selector.TimeSelector()}
         suggested = {"notify_time": when + ":00"}
         if person is not None:
-            for flag in ("notify_departure", "notify_changes", "notify_conflicts"):
+            for flag in ("notify_departure", "notify_changes", "notify_conflicts", "live_travel"):
                 schema[vol.Optional(flag, default=False)] = selector.BooleanSelector()
                 suggested[flag] = person.get(flag, False)
         if service:
@@ -140,7 +141,7 @@ class PlannerForms:
             if is_open:
                 self.draft.update(open_notify_service=service, open_notify_time=when)
             else:
-                person.update(notify_service=service, notify_time=when, **{flag: user_input.get(flag, False) for flag in ("notify_departure", "notify_changes", "notify_conflicts")})
+                person.update(notify_service=service, notify_time=when, **{flag: user_input.get(flag, False) for flag in ("notify_departure", "notify_changes", "notify_conflicts", "live_travel")})
             return await self.async_step_menu()
         return self._form("notification_details", schema, suggested)
 
