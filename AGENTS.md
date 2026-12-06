@@ -128,3 +128,5 @@ node --check custom_components/family_pickup_planner/frontend/pickup-planner-car
 Keep this file current when architecture, safety rules, workflows or scope change. Do not include real family names, personal calendar identifiers, addresses, tokens or local configuration in this public repository.
 
 Performance: bounded concurrent read-only requests, sequential verified mutations. No-op assignments may return the fresh matching read without another verification request. Absence protection is enforced in preflight and immediate mutation checks. Deduplicate identical caregiver/date/time advisory requests within one refresh, never across refreshes.
+
+For travel debugging, use opt-in DEBUG logging in conflict.py; log source, numeric sensor reading, offset, total, end/pickup/arrival/slack and status, never private event titles or raw locations. Absence calendar title includes the reason when present; dashboard remains compact.

@@ -76,6 +76,10 @@ class CalendarTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(m.CalendarConflict, "write_not_verified"):
             await self.change(self.payload)
 
+    def test_absence_title_includes_optional_reason(self):
+        self.assertEqual(m.absence_payload("child", DAY, "Krankheit")["summary"], "Keine Betreuung – Krankheit")
+        self.assertEqual(m.absence_payload("child", DAY, "")["summary"], "Keine Betreuung")
+
     async def test_absence(self):
         p = m.absence_payload("child", DAY, "Holiday")
         self.assertEqual((p["dtend"] - p["dtstart"]).days, 1)
