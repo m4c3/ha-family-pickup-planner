@@ -1,6 +1,6 @@
 """Server-side planner operations; client never supplies calendar IDs or payloads."""
 from datetime import date, datetime, timedelta
-from .calendar_adapter import CalendarConflict, pickup_payload, absence_payload
+from .calendar_adapter import CalendarConflict, pickup_payload, absence_payload, day_bounds, find_owned
 from .models import pickup_time, profile, DAYS
 
 
@@ -19,6 +19,17 @@ def parse_day(value):
         return day
     except (ValueError, TypeError) as err:
         raise CalendarConflict("invalid_weekday") from err
+
+
+def overlaps_day(event, start, end):
+    """Match calendar range semantics, including exclusive all-day ends."""
+    if isinstance(event.start, datetime) and isinstance(event.end, datetime):
+        if event.start.tzinfo is None or event.end.tzinfo is None:
+            raise CalendarConflict("invalid_event_timezone")
+        return event.start < end and event.end > start
+    if not isinstance(event.start, datetime) and not isinstance(event.end, datetime):
+        return event.start < end.date() and event.end > start.date()
+    raise CalendarConflict("invalid_event_dates")
 
 
 class Planner:
@@ -47,6 +58,16 @@ class Planner:
         if monday.weekday() != 0:
             raise CalendarConflict("invalid_monday")
         holidays = await self.holidays(settings, monday, monday + timedelta(days=5))
+        # Read each dedicated calendar once per week. Keep snapshots local to
+        # this request; mutation preflight and verification still read fresh.
+        snapshots = {}
+        for child in settings["children"]:
+            try:
+                snapshots[child["id"]] = await self.calendar.backend.events(
+                    child["calendar"], day_bounds(monday, self.calendar.tz)[0],
+                    day_bounds(monday + timedelta(days=5), self.calendar.tz)[0])
+            except Exception:
+                snapshots[child["id"]] = None
         result = []
         for offset in range(5):
             day = monday + timedelta(days=offset)
@@ -56,7 +77,12 @@ class Planner:
                        "status": "open", "fingerprint": None, "event": None,
                        "profile_configured": any(p["from"] <= day.isoformat() for p in child["profiles"])}
                 try:
-                    events, current = await self.calendar.read_day(child["calendar"], child["id"], day)
+                    snapshot = snapshots[child["id"]]
+                    if snapshot is None:
+                        raise CalendarConflict("calendar_unavailable")
+                    start, end = day_bounds(day, self.calendar.tz)
+                    events = [event for event in snapshot if overlaps_day(event, start, end)]
+                    current = find_owned(events, child["id"], day)
                     if any(e is not current for e in events):
                         row["status"] = "unrecognized"
                     if current:

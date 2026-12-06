@@ -65,6 +65,8 @@ Tests are under `tests/`; documentation under `docs/`. See README, CHANGELOG and
 
 ## API and frontend
 
+- Week reads fetch each pickup calendar once across the five-day range and partition events by overlap (exclusive end). Do not reuse these snapshots for write preflight or verification.
+
 - Authenticated WebSocket namespace `family_pickup_planner/`: discover, week, assign, absence, copy_week, adopt, conflicts. Inspect websocket.py and docs/websocket.md for exact schemas.
 - Resolve child/caregiver IDs and entity mappings server-side; never accept arbitrary calendar IDs or raw event payloads from clients. Check read permission for configured pickup/holiday calendars and control permission for mutated targets. Recheck revision under settings lock. Settings are managed through native HA config/options flow. Verify permission behavior in real HA tests.
 - Lovelace resource `/family_pickup_planner/pickup-planner-card.js`, local header icon `/family_pickup_planner/icon.png`. Card discovers a single readable planner or accepts explicit entry_id. Resource registration is currently manual.

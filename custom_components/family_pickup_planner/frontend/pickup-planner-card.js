@@ -112,7 +112,7 @@ class FamilyPickupPlannerCard extends HTMLElement {
  const controls=this.node("div",null,"toolbar");controls.append(this.btn(this.t("today"),()=>this.navigate(monday())),this.btn(this.t("reload"),()=>this.load()),this.btn(this.t("copy"),async()=>{if(await this.confirm(this.t("confirm")))this.write("copy_week",{monday:this._week,confirmed:true,targets:this._data.days.flatMap(d=>d.children.map(r=>({date:d.date,child_id:r.child_id,expected:r.fingerprint})))})},!this._data),this.btn(this.t("range"),()=>this.range(),!this._data));card.append(controls);
  if(this._notice)card.append(this.node("p",this._notice,"muted"));if(this._busy)card.append(this.node("p",this.t("loading")));
  if(this._data&&this._loadedWeek===this._week){const days=this.node("div",null,"days");for(const day of this._data.days)days.append(this.dayCard(day));card.append(days);}
- card.append(this.node("p",this.t("settings"),"muted"));this.shadowRoot.replaceChildren(css,card);}
+ this.shadowRoot.replaceChildren(css,card);}
 }
 class FamilyPickupPlannerCardEditor extends HTMLElement {
  setConfig(config){this._config={...config};this.render();}
