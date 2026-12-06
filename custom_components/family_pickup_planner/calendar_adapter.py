@@ -4,6 +4,7 @@ from datetime import date, datetime, time, timedelta
 from hashlib import sha256
 import json
 import asyncio
+from .diagnostics import measure
 
 
 class CalendarConflict(ValueError):
@@ -99,7 +100,8 @@ class PickupCalendar:
             await self.backend.delete(calendar, current.uid)
         else:
             return None  # Fresh read already confirms the desired empty state.
-        _, verified = await self.read_day(calendar, child_id, day)
+        with measure('calendar.verify'):
+            _, verified = await self.read_day(calendar, child_id, day)
         if payload is None:
             if verified is not None:
                 raise CalendarConflict("write_not_verified")
@@ -160,7 +162,8 @@ class PickupCalendar:
                     raise CalendarConflict("unrecognized_calendar_events")
                 if c["payload"] is not None and marker(c["child_id"], c["day"]) not in c["payload"].get("description", "").splitlines():
                     raise CalendarConflict("missing_ownership_marker")
-            checks = await asyncio.gather(*(preflight(c) for c in changes), return_exceptions=True)
+            with measure('calendar.preflight', targets=len(changes)):
+                checks = await asyncio.gather(*(preflight(c) for c in changes), return_exceptions=True)
             for outcome in checks:
                 if isinstance(outcome, BaseException):
                     raise outcome

@@ -4,6 +4,10 @@ from copy import deepcopy
 from contextlib import asynccontextmanager
 
 from .models import validate
+from .diagnostics import measure
+import logging
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class SettingsRepository:
@@ -32,10 +36,14 @@ class SettingsRepository:
     @asynccontextmanager
     async def locked_snapshot(self, expected_revision):
         """Keep settings stable while a planner mutation is in progress."""
-        async with self._lock:
+        with measure('settings.lock_wait'):
+            await self._lock.acquire()
+        try:
             if expected_revision != self._revision:
                 raise ValueError("stale_settings")
             yield deepcopy(self._data)
+        finally:
+            self._lock.release()
 
     async def save(self, data, expected_revision):
         async with self._lock:
@@ -43,6 +51,8 @@ class SettingsRepository:
                 raise ValueError("stale_settings")
             normalized = validate(data)
             revision = self._revision + 1
-            await self._store.async_save({"revision": revision, "settings": normalized})
+            with measure('settings.save'):
+                await self._store.async_save({"revision": revision, "settings": normalized})
             self._data, self._revision = normalized, revision
+            _LOGGER.info('Planner settings saved revision=%s children=%s caregivers=%s routes=%s', revision, len(normalized['children']), len(normalized['caregivers']), len(normalized['routes']))
             return revision
