@@ -7,7 +7,8 @@
           "home_location": "Bezeichnung Homeoffice",
           "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
           "holiday_calendar": "Feiertagskalender (optional)",
-          "notify_dashboard": "Dashboard-Pfad für Push (optional)"
+          "notify_dashboard": "Dashboard-Pfad für Push (optional)",
+          "waze_region": "Waze-Region"
         },
         "data_description": {
           "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird."
@@ -50,7 +51,8 @@
         "data": {
           "name": "Name",
           "color": "Farbe (optional)",
-          "person_entity": "Home-Assistant-Person (optional)"
+          "person_entity": "Home-Assistant-Person (optional)",
+          "pickup_zone": "Abholort (HA-Zone, optional)"
         }
       },
       "caregiver_details": {
@@ -138,7 +140,8 @@
           "notify_time": "Uhrzeit",
           "notify_departure": "Erinnerung vor Abfahrt",
           "notify_changes": "Heutige Änderungen melden",
-          "notify_conflicts": "Heutige Terminkonflikte melden"
+          "notify_conflicts": "Heutige Terminkonflikte melden",
+          "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
         }
       }
     },
@@ -162,7 +165,8 @@
       "removal_not_confirmed": "Bitte bestätige das Entfernen ausdrücklich.",
       "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden.",
       "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit",
-      "invalid_notification_path": "Ungültiger lokaler Dashboard-Pfad (z. B. /lovelace/familie)"
+      "invalid_notification_path": "Ungültiger lokaler Dashboard-Pfad (z. B. /lovelace/familie)",
+      "invalid_waze_region": "Ungültige Waze-Region"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
@@ -177,7 +181,8 @@
           "home_location": "Bezeichnung Homeoffice",
           "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
           "holiday_calendar": "Feiertagskalender (optional)",
-          "notify_dashboard": "Dashboard-Pfad für Push (optional)"
+          "notify_dashboard": "Dashboard-Pfad für Push (optional)",
+          "waze_region": "Waze-Region"
         },
         "data_description": {
           "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird."
@@ -220,7 +225,8 @@
         "data": {
           "name": "Name",
           "color": "Farbe (optional)",
-          "person_entity": "Home-Assistant-Person (optional)"
+          "person_entity": "Home-Assistant-Person (optional)",
+          "pickup_zone": "Abholort (HA-Zone, optional)"
         }
       },
       "caregiver_details": {
@@ -308,7 +314,8 @@
           "notify_time": "Uhrzeit",
           "notify_departure": "Erinnerung vor Abfahrt",
           "notify_changes": "Heutige Änderungen melden",
-          "notify_conflicts": "Heutige Terminkonflikte melden"
+          "notify_conflicts": "Heutige Terminkonflikte melden",
+          "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
         }
       }
     },
@@ -332,7 +339,8 @@
       "removal_not_confirmed": "Bitte bestätige das Entfernen ausdrücklich.",
       "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden.",
       "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit",
-      "invalid_notification_path": "Ungültiger lokaler Dashboard-Pfad (z. B. /lovelace/familie)"
+      "invalid_notification_path": "Ungültiger lokaler Dashboard-Pfad (z. B. /lovelace/familie)",
+      "invalid_waze_region": "Ungültige Waze-Region"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",

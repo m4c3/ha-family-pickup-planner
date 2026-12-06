@@ -98,6 +98,7 @@ def validate(settings):
         # Legacy external pickup calendar IDs are intentionally discarded.
         child["calendar"] = "local_pickup:" + child["id"]
         pickups.add(child["calendar"])
+        child["pickup_zone"] = entity(child["pickup_zone"], "zone") if child.get("pickup_zone") else None
         if not isinstance(child.get("profiles"), list):
             raise ValidationError("invalid_profile")
         child["profiles"] = sorted([profile(p["from"], p["times"]) for p in child["profiles"]], key=lambda p:p["from"])
@@ -107,7 +108,7 @@ def validate(settings):
     for person in caregivers:
         person["notify_service"] = notification_service(person.get("notify_service"))
         person["notify_time"] = notification_time(person.get("notify_time", "07:00"))
-        for flag in ("notify_departure", "notify_changes", "notify_conflicts"):
+        for flag in ("notify_departure", "notify_changes", "notify_conflicts", "live_travel"):
             person[flag] = person.get(flag, False) is True
         old = person.get("aliases", [])
         if not isinstance(old, list):
@@ -151,6 +152,10 @@ def validate(settings):
     if not isinstance(path, str) or (path and not re.fullmatch(r"/[a-zA-Z0-9_/-]+", path)):
         raise ValidationError("invalid_notification_path")
     data["notify_dashboard"] = path
+    region = data.get("waze_region", "eu")
+    if region not in ("eu", "us", "na", "il", "au"):
+        raise ValidationError("invalid_waze_region")
+    data["waze_region"] = region
     return data
 
 

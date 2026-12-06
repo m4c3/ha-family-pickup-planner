@@ -41,3 +41,5 @@
 - Keep current HA administrator-only write policy; no custom permission model requested.
 - Validate native calendar projection refresh, HA Store persistence error behavior, actual Waze sensors and startup recovery in live HA.
 - Expand automated HA and browser tests, performance measurements, refresh screenshots.
+
+- Alpha.10: weekend default planning week; green thumb on caregiver button only. Optional live Waze estimates for departure notifications only, three-hour window, five-minute cache, explicit opt-in GPS disclosure, no location persistence; calendar-based planning stays unchanged.
