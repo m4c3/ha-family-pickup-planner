@@ -6,7 +6,8 @@
         "data": {
           "home_location": "Home office location",
           "home_minutes": "Travel time from home to pickup location (minutes)",
-          "holiday_calendar": "Holiday calendar (optional)"
+          "holiday_calendar": "Holiday calendar (optional)",
+          "notify_dashboard": "Dashboard path for push (optional)"
         },
         "data_description": {
           "home_minutes": "One-way travel time used for pickups when working from home."
@@ -134,7 +135,10 @@
         "description": "Select the notification action (e.g. Companion App) and time. Leave the action empty to disable notifications.",
         "data": {
           "notify_service": "Notification action (optional)",
-          "notify_time": "Time"
+          "notify_time": "Time",
+          "notify_departure": "Departure reminder",
+          "notify_changes": "Notify about today's changes",
+          "notify_conflicts": "Notify about today's conflicts"
         }
       }
     },
@@ -157,7 +161,8 @@
       "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00.",
       "removal_not_confirmed": "Please explicitly confirm removal.",
       "invalid_remove_item": "The selected item no longer exists.",
-      "invalid_notification_service": "Invalid notification action or time"
+      "invalid_notification_service": "Invalid notification action or time",
+      "invalid_notification_path": "Invalid local dashboard path (e.g. /lovelace/family)"
     },
     "abort": {
       "already_configured": "A planner already exists",
@@ -171,7 +176,8 @@
         "data": {
           "home_location": "Home office location",
           "home_minutes": "Travel time from home to pickup location (minutes)",
-          "holiday_calendar": "Holiday calendar (optional)"
+          "holiday_calendar": "Holiday calendar (optional)",
+          "notify_dashboard": "Dashboard path for push (optional)"
         },
         "data_description": {
           "home_minutes": "One-way travel time used for pickups when working from home."
@@ -299,7 +305,10 @@
         "description": "Select the notification action (e.g. Companion App) and time. Leave the action empty to disable notifications.",
         "data": {
           "notify_service": "Notification action (optional)",
-          "notify_time": "Time"
+          "notify_time": "Time",
+          "notify_departure": "Departure reminder",
+          "notify_changes": "Notify about today's changes",
+          "notify_conflicts": "Notify about today's conflicts"
         }
       }
     },
@@ -322,7 +331,8 @@
       "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00.",
       "removal_not_confirmed": "Please explicitly confirm removal.",
       "invalid_remove_item": "The selected item no longer exists.",
-      "invalid_notification_service": "Invalid notification action or time"
+      "invalid_notification_service": "Invalid notification action or time",
+      "invalid_notification_path": "Invalid local dashboard path (e.g. /lovelace/family)"
     },
     "abort": {
       "already_configured": "A planner already exists",

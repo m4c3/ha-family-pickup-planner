@@ -70,3 +70,9 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 | G06 | Invalid/missing action | Rejected or logged, no arbitrary service call |
 | G07 | Disable action | No further pushes |
 | G08 | HA offline during scheduled minute | No automatic catch-up; documented |
+
+| G09 | Enable departure reminder, manual travel 10 min, pickup 15:00 | One reminder around 14:50, no guessed route |
+| G10 | Change today's caregiver while HA runs | Configured old/new recipients notified, no startup false positive |
+| G11 | Add overlapping appointment | Optional confirmed conflict notification; no duplicate for same person/time |
+| G12 | Configure local dashboard path | Push opens selected dashboard on Android/iOS |
+| G13 | Leave advanced toggles off | Only configured morning messages sent |

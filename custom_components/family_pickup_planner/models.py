@@ -107,6 +107,8 @@ def validate(settings):
     for person in caregivers:
         person["notify_service"] = notification_service(person.get("notify_service"))
         person["notify_time"] = notification_time(person.get("notify_time", "07:00"))
+        for flag in ("notify_departure", "notify_changes", "notify_conflicts"):
+            person[flag] = person.get(flag, False) is True
         old = person.get("aliases", [])
         if not isinstance(old, list):
             raise ValidationError("invalid_name")
@@ -145,6 +147,10 @@ def validate(settings):
     data["travel_overrides"] = normalized
     data["open_notify_service"] = notification_service(data.get("open_notify_service"))
     data["open_notify_time"] = notification_time(data.get("open_notify_time", "07:00"))
+    path = data.get("notify_dashboard", "") or ""
+    if not isinstance(path, str) or (path and not re.fullmatch(r"/[a-zA-Z0-9_/-]+", path)):
+        raise ValidationError("invalid_notification_path")
+    data["notify_dashboard"] = path
     return data
 
 
