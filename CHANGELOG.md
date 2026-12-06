@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.0-alpha.6
+
+### Improvements
+
+- Silent 60-second refresh and post-write refresh; remove routine save banners and refresh button.
+- Move daily actions into the date header.
+- Reduce duplicate calendar reads and no-op verification requests; bounded concurrent read-only preflight and week reads.
+- Deduplicate identical caregiver/date/time availability checks.
+- Add opt-in travel calculation and performance diagnostics, including calendar operations, write verification, WebSocket duration and settings lock wait.
+- Warn about calendar operations taking at least two seconds.
+- Preserve optional absence reasons in calendar titles.
+
+### Upgrade notes
+
+Existing configuration and calendar events are retained. Restart Home Assistant and refresh the browser if necessary. Enable DEBUG for custom_components.family_pickup_planner to diagnose performance. Logs can contain local entity IDs and schedule times; redact before sharing publicly. This remains an experimental alpha; practical latency and browser tests are pending.
+
 ## 0.1.0-alpha.5
 
 ### Improvements

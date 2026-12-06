@@ -15,7 +15,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TARGET: ${{ github.sha }}
-      TAG: v0.1.0-alpha.5
+      TAG: v0.1.0-alpha.6
     steps:
       - uses: actions/checkout@v6
       - name: Verify final commit and publish prerelease
@@ -47,7 +47,7 @@ jobs:
             found { print }
           ' CHANGELOG.md > "$notes"
           test -s "$notes"
-          gh release create "$TAG" --target "$TARGET" --prerelease --title "$TAG - Compact planner and faster calendar reads" --notes-file "$notes"
+          gh release create "$TAG" --target "$TARGET" --prerelease --title "$TAG - Silent refresh and performance diagnostics" --notes-file "$notes"
           # Promote the exact tested commit without forcing or overwriting diverged history.
           main=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
           if [ "$main" != "$TARGET" ]; then

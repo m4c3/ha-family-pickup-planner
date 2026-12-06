@@ -9,3 +9,5 @@ Limitations: only same-day queries, no historical sensor forecasts, no persisten
 ## Diagnostic logging
 
 Temporarily enable DEBUG for `custom_components.family_pickup_planner.conflict` using HA's logger.set_level action. Logs show travel source, configured sensor entity, numeric minutes, offset, event end, pickup, estimated arrival, remaining slack and warning codes. A negative slack indicates insufficient travel time. Logs include dates, times and opaque caregiver IDs; do not share unredacted logs publicly. No private event titles, raw locations or notes are logged. Disable DEBUG when done.
+
+Performance diagnostics: enable DEBUG for `custom_components.family_pickup_planner.diagnostics` for monotonic `[PERF]` durations, counts and outcomes, or the integration logger for all diagnostic categories. Calendar operations at least 2 seconds emit warnings. WebSocket duration includes handled rejections; an `ok` timing outcome means no exception escaped the handler, not that a write succeeded. Calendar entity IDs may be present; redact before public sharing.

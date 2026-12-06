@@ -1,6 +1,7 @@
 """Server-side planner operations; client never supplies calendar IDs or payloads."""
 from datetime import date, datetime, timedelta
 import asyncio
+from .diagnostics import measure
 from .calendar_adapter import CalendarConflict, pickup_payload, absence_payload, day_bounds, find_owned
 from .models import pickup_time, profile, DAYS
 
@@ -112,7 +113,8 @@ class Planner:
         return result
 
     async def assign(self, settings, day, assignments):
-        holidays = await self.holidays(settings, day, day + timedelta(days=1))
+        with measure("planner.holidays"):
+            holidays = await self.holidays(settings, day, day + timedelta(days=1))
         if holidays.get(day):
             raise CalendarConflict("holiday")
         if not assignments or len(assignments) > len(settings["children"]):
@@ -238,7 +240,9 @@ class Planner:
                     payload = pickup_payload(child["id"], day, caregiver["name"], row["regular_time"], self.calendar.tz)
                 changes.append(dict(calendar=child["calendar"], child_id=child["id"], day=day,
                                     payload=payload, expected=row["fingerprint"]))
-        return {"results": await self.calendar.change_group(changes) if changes else [], "skipped": skipped}
+        with measure("planner.copy_week.write", targets=len(changes), skipped=len(skipped)):
+            results = await self.calendar.change_group(changes) if changes else []
+        return {"results": results, "skipped": skipped}
 
     async def adopt(self, settings, day, child_id, uid, expected):
         child = lookup(settings["children"], child_id)

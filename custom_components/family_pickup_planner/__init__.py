@@ -1,4 +1,5 @@
 """Family Pickup Planner integration."""
+import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.components.http import StaticPathConfig
 from pathlib import Path
@@ -13,6 +14,8 @@ from .ha_calendar import HACalendarBackend
 from .planner import Planner
 from .websocket import register
 from homeassistant.util import dt as dt_util
+
+_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -34,6 +37,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         register(hass)
         domain_data["registered"] = True
     domain_data["planners"][entry.entry_id] = Planner(repository, PickupCalendar(HACalendarBackend(hass), dt_util.get_default_time_zone()))
+    _LOGGER.info('Family Pickup Planner initialized')
     return True
 
 
