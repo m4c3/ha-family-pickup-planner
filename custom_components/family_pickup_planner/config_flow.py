@@ -93,7 +93,10 @@ class PlannerForms:
     async def async_step_caregiver_details(self, user_input=None):
         old = self._old()
         if user_input is not None:
-            self._put({"name": user_input["name"], "calendar": user_input.get("calendar"), "color": color_hex(user_input.get("color")), "person_entity": user_input.get("person_entity")})
+            aliases = list(old.get("aliases", []))
+            if old.get("name") and old["name"] != user_input["name"].strip():
+                aliases.append(old["name"])
+            self._put({"name": user_input["name"], "aliases": aliases, "calendar": user_input.get("calendar"), "color": color_hex(user_input.get("color")), "person_entity": user_input.get("person_entity")})
             return await self.async_step_menu()
         return self._form("caregiver_details", {vol.Required("name"): str, vol.Optional("calendar"): entity_selector("calendar"), vol.Optional("color"): selector.ColorRGBSelector(), vol.Optional("person_entity"): entity_selector("person")}, {k:color_rgb(v) if k == "color" else v for k,v in old.items() if k in ("name","calendar","color","person_entity") and v is not None})
 

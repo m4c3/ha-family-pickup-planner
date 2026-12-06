@@ -1,7 +1,7 @@
 """Authenticated, scoped planner API. No arbitrary calendar writes."""
 import logging
 import asyncio
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -13,7 +13,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .calendar_adapter import CalendarConflict, PickupCalendar
 from .ha_calendar import HACalendarBackend
-from .models import ValidationError
+from .models import ValidationError, minutes
 from .planner import Planner, parse_day, lookup, overlaps_day
 from .calendar_adapter import day_bounds
 from .conflict import check
@@ -50,7 +50,7 @@ def public_person(connection, item):
 
 
 def register(hass):
-    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_availability, ws_discover, ws_adopt):
+    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_availability, ws_travel_override, ws_absence_overview, ws_discover, ws_adopt):
         websocket_api.async_register_command(hass, command)
 
 
@@ -87,6 +87,7 @@ async def ws_week(hass, connection, msg):
         vol.Required("caregiver_id"): vol.Any(None, cv.string),
         vol.Required("expected"): vol.Any(None, cv.string),
         vol.Optional("time"): cv.string,
+        vol.Optional("intentional_override", default=False): bool,
     }],
 })
 @websocket_api.async_response
@@ -214,7 +215,7 @@ async def ws_conflicts(hass, connection, msg):
                 except Exception:
                     _LOGGER.debug("Availability calendar read failed", exc_info=True)
             result = check(settings, caregiver, day, pickup, planner.calendar.tz, events, values,
-                           msg.get("travel_override"))
+                           msg.get("travel_override", settings.get("travel_overrides", {}).get(day.isoformat(), {}).get(caregiver["id"])))
             connection.send_result(msg["id"], result)
         except (CalendarConflict, ValidationError, ValueError) as err:
             connection.send_error(msg["id"], str(err), "Planner request rejected")
@@ -333,7 +334,9 @@ async def ws_availability(hass, connection, msg):
                             selected = [event for event in events if overlaps_day(event, *day_bounds(day, tz))]
                         except CalendarConflict:
                             pass
-                    result = check(settings, person, day, pickup, tz, selected, values)
+                    result = check(settings, person, day, pickup, tz, selected, values,
+                                   settings.get("travel_overrides", {}).get(day.isoformat(), {}).get(person["id"]))
+                    result["travel_override"] = settings.get("travel_overrides", {}).get(day.isoformat(), {}).get(person["id"])
                     results.append({"date": day.isoformat(), "time": pickup,
                                     "caregiver_id": person["id"], **result})
             if planner.repository.snapshot()[0] != revision:
@@ -346,3 +349,75 @@ async def ws_availability(hass, connection, msg):
         except Exception:
             _LOGGER.exception("Planner availability read failed")
             connection.send_error(msg["id"], "read_failed", "Availability read failed")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/travel_override",
+    vol.Required("entry_id"): cv.string,
+    vol.Required("revision"): vol.All(int, vol.Range(min=1)),
+    vol.Required("date"): cv.string,
+    vol.Required("caregiver_id"): cv.string,
+    vol.Required("minutes"): vol.Any(None, int, float),
+})
+@websocket_api.async_response
+async def ws_travel_override(hass, connection, msg):
+    try:
+        # This changes persistent settings, not calendar data.
+        connection.require_admin()
+        planner, revision, settings = context(hass, msg)
+        authorize(connection, settings)
+        day = parse_day(msg["date"]).isoformat()
+        person = lookup(settings["caregivers"], msg["caregiver_id"])
+        overrides = settings.setdefault("travel_overrides", {})
+        if msg["minutes"] is None:
+            overrides.get(day, {}).pop(person["id"], None)
+        else:
+            overrides.setdefault(day, {})[person["id"]] = minutes(msg["minutes"])
+        revision = await planner.repository.save(settings, msg["revision"])
+        connection.send_result(msg["id"], {"revision": revision})
+    except (CalendarConflict, ValidationError, ValueError) as err:
+        connection.send_error(msg["id"], str(err), "Planner request rejected")
+    except Unauthorized:
+        raise
+    except Exception:
+        _LOGGER.exception("Travel override save failed")
+        connection.send_error(msg["id"], "storage_failed", "Settings save failed")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/absence_overview",
+    vol.Required("entry_id"): cv.string,
+    vol.Required("from"): cv.string,
+    vol.Required("to"): cv.string,
+})
+@websocket_api.async_response
+async def ws_absence_overview(hass, connection, msg):
+    try:
+        from .calendar_adapter import find_owned
+        planner, revision, settings = context(hass, msg)
+        authorize(connection, settings)
+        start, end = date.fromisoformat(msg["from"]), date.fromisoformat(msg["to"])
+        if not start <= end or (end-start).days > 365:
+            raise CalendarConflict("invalid_range")
+        tz = planner.calendar.tz
+        results, unavailable = [], []
+        for child in settings["children"]:
+            try:
+                events = await planner.calendar.backend.events(child["calendar"], day_bounds(start, tz)[0], day_bounds(end + timedelta(days=1), tz)[0])
+                for event in events:
+                    if isinstance(event.start, datetime) or not start <= event.start <= end or event.start.weekday() >= 5:
+                        continue
+                    same_day = [e for e in events if overlaps_day(e, *day_bounds(event.start, tz))]
+                    if len(same_day) == 1 and find_owned(same_day, child["id"], event.start) == event:
+                        results.append({"child_id": child["id"], "date": event.start.isoformat(), "summary": event.summary,
+                                        "fingerprint": event.fingerprint()})
+            except Exception:
+                unavailable.append(child["id"])
+        connection.send_result(msg["id"], {"revision": revision, "results": results, "unavailable": unavailable})
+    except (CalendarConflict, ValidationError, ValueError) as err:
+        connection.send_error(msg["id"], str(err), "Planner request rejected")
+    except Unauthorized:
+        raise
+    except Exception:
+        _LOGGER.exception("Absence overview failed")
+        connection.send_error(msg["id"], "read_failed", "Calendar read failed")
