@@ -8,3 +8,7 @@
 6. If any verification fails, stop writing and inspect both calendars before retrying. Remove the card and unload the integration if necessary.
 
 HACS CI is enabled on public repositories; Hassfest and existing unit tests run on private repositories too. Local brand images are provided in the integration directory. HACS/Marketplace validation includes branding. No claims of official HACS inclusion or live HA compatibility are made.
+
+## Reported manual tests (alpha.4)
+
+Maintainer reports successful setup/settings workflow, saving pickup profiles, removing a workplace and saving settings, loading the dashboard, creating pickup and absence events, and viewing those events in HA's calendar. Direct SOGo verification, external synchronization, and broader conflict/assignment tests remain pending. Alpha.5 layout and read performance require fresh browser testing.

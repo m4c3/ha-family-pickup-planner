@@ -15,8 +15,9 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TARGET: ${{ github.sha }}
-      TAG: v0.1.0-alpha.4
+      TAG: v0.1.0-alpha.5
     steps:
+      - uses: actions/checkout@v6
       - name: Verify final commit and publish prerelease
         shell: bash
         run: |
@@ -39,7 +40,14 @@ jobs:
           fi
           manifest=$(gh api "repos/$GH_REPO/contents/custom_components/family_pickup_planner/manifest.json?ref=$TARGET" --jq .content | base64 -d)
           test "v$(jq -r .version <<<"$manifest")" = "$TAG"
-          gh release create "$TAG" --target "$TARGET" --prerelease --title "v0.1.0-alpha.4 - Setup and dashboard improvements" --notes "Optional pickup profiles, clearer setup and removal dialogs, responsive full-width dashboard, empty calendar availability assumption and themed in-card dialogs. Existing logo and settings retained. Experimental alpha: use test calendars first."
+          notes=$(mktemp)
+          awk -v version="${TAG#v}" '
+            $0 == "## " version { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > "$notes"
+          test -s "$notes"
+          gh release create "$TAG" --target "$TARGET" --prerelease --title "$TAG - Compact planner and faster calendar reads" --notes-file "$notes"
           # Promote the exact tested commit without forcing or overwriting diverged history.
           main=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
           if [ "$main" != "$TARGET" ]; then
