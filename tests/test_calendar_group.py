@@ -56,6 +56,21 @@ class GroupTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(m.CalendarConflict, "absence_requires"):
             await self.planner.change_group([{**c, "expected": current.fingerprint(), "protect_absence": True}])
 
+    async def test_independent_calendars_write_concurrently(self):
+        import asyncio
+        original = self.backend.create
+        both = asyncio.Event()
+        started = set()
+        async def create(calendar, payload):
+            started.add(calendar)
+            if len(started) == 2:
+                both.set()
+            await asyncio.wait_for(both.wait(), 1)
+            await original(calendar, payload)
+        self.backend.create = create
+        result = await self.planner.change_group(self.changes)
+        self.assertEqual([r["status"] for r in result], ["verified", "verified"])
+
     async def test_partial_failure(self):
         self.backend.fail_calendar = "calendar.b"
         results = await self.planner.change_group(self.changes)

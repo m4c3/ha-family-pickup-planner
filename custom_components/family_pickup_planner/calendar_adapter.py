@@ -149,7 +149,7 @@ class PickupCalendar:
             if len(keys) != len(set(keys)):
                 raise CalendarConflict("duplicate_group_target")
             # Bounded parallel reads of independent calendars/days; no writes
-            # start until every preflight succeeds. Keep actual writes sequential.
+            # start until every preflight succeeds. Write only after the complete preflight.
             limit = asyncio.Semaphore(4)
             async def preflight(c):
                 async with limit:
@@ -167,16 +167,33 @@ class PickupCalendar:
             for outcome in checks:
                 if isinstance(outcome, BaseException):
                     raise outcome
-            results = []
-            for index, c in enumerate(changes):
-                try:
-                    event = await self._change_locked(**c)
-                except Exception:
-                    # A failed request can have reached the server. Re-read before retry.
-                    results.append({"calendar": c["calendar"], "date": c["day"].isoformat(), "child_id": c["child_id"], "status": "uncertain"})
-                    results.extend({"calendar": rest["calendar"], "date": rest["day"].isoformat(), "child_id": rest["child_id"], "status": "not_attempted"}
-                                   for rest in changes[index + 1:])
-                    break
-                results.append({"calendar": c["calendar"], "date": c["day"].isoformat(), "child_id": c["child_id"], "status": "verified",
-                                "fingerprint": event.fingerprint() if event else None})
+            # Independent calendars may progress concurrently. Within one
+            # calendar, stop on the first uncertain result. Already running
+            # independent groups cannot be rolled back safely.
+            groups = {}
+            for index, change in enumerate(changes):
+                groups.setdefault(change["calendar"], []).append((index, change))
+            results = [None] * len(changes)
+
+            async def write_calendar(group):
+                failed = False
+                async with limit:
+                    for index, change in group:
+                        result = {"calendar": change["calendar"],
+                                  "date": change["day"].isoformat(),
+                                  "child_id": change["child_id"]}
+                        if failed:
+                            result["status"] = "not_attempted"
+                        else:
+                            try:
+                                event = await self._change_locked(**change)
+                                result.update(status="verified",
+                                              fingerprint=event.fingerprint() if event else None)
+                            except Exception:
+                                failed = True
+                                result["status"] = "uncertain"
+                        results[index] = result
+
+            with measure("calendar.group_write", targets=len(changes), calendars=len(groups)):
+                await asyncio.gather(*(write_calendar(group) for group in groups.values()))
             return results

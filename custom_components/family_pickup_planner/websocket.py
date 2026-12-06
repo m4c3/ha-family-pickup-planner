@@ -1,5 +1,6 @@
 """Authenticated, scoped planner API. No arbitrary calendar writes."""
 import logging
+import asyncio
 from datetime import date, timedelta
 
 import voluptuous as vol
@@ -13,7 +14,7 @@ from .const import DOMAIN
 from .calendar_adapter import CalendarConflict, PickupCalendar
 from .ha_calendar import HACalendarBackend
 from .models import ValidationError
-from .planner import Planner, parse_day, lookup
+from .planner import Planner, parse_day, lookup, overlaps_day
 from .calendar_adapter import day_bounds
 from .conflict import check
 from .diagnostics import measure
@@ -49,7 +50,7 @@ def public_person(connection, item):
 
 
 def register(hass):
-    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_discover, ws_adopt):
+    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_availability, ws_discover, ws_adopt):
         websocket_api.async_register_command(hass, command)
 
 
@@ -268,3 +269,80 @@ async def ws_adopt(hass, connection, msg):
             _LOGGER.exception("Planner adoption failed")
             connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")
 
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/availability",
+    vol.Required("entry_id"): cv.string,
+    vol.Required("monday"): cv.string,
+    vol.Required("revision"): vol.All(int, vol.Range(min=1)),
+    vol.Required("slots"): vol.All([{
+        vol.Required("date"): cv.string,
+        vol.Required("time"): cv.string,
+    }], vol.Length(max=1000)),
+})
+@websocket_api.async_response
+async def ws_availability(hass, connection, msg):
+    """Read each readable availability calendar once, return advisory results only."""
+    from .models import profile, DAYS
+    with measure("websocket.availability", slots=len(msg["slots"])):
+        try:
+            planner, revision, settings = context(hass, msg)
+            authorize(connection, settings)
+            if revision != msg["revision"]:
+                raise CalendarConflict("stale_settings")
+            monday = parse_day(msg["monday"])
+            if monday.weekday() != 0:
+                raise CalendarConflict("invalid_monday")
+            end = monday + timedelta(days=5)
+            tz = planner.calendar.tz
+            slots = set()
+            for slot in msg["slots"]:
+                day = parse_day(slot["date"])
+                if not monday <= day < end:
+                    raise CalendarConflict("invalid_weekday")
+                pickup = profile(day.isoformat(), dict.fromkeys(DAYS, slot["time"]))["times"][DAYS[0]]
+                if not pickup:
+                    raise CalendarConflict("missing_pickup_time")
+                slots.add((day, pickup))
+            values = {}
+            for route in settings["routes"]:
+                entity = route["sensor"]
+                if connection.user.permissions.check_entity(entity, POLICY_READ):
+                    state = hass.states.get(entity)
+                    if state and state.attributes.get("unit_of_measurement") in ("min", "minutes"):
+                        values[entity] = state.state
+            calendars = {p["calendar"] for p in settings["caregivers"] if p.get("calendar")
+                         and connection.user.permissions.check_entity(p["calendar"], POLICY_READ)}
+            limit = asyncio.Semaphore(4)
+            async def read(entity):
+                try:
+                    async with limit:
+                        return entity, await planner.calendar.backend.events(
+                            entity, day_bounds(monday, tz)[0], day_bounds(end, tz)[0])
+                except Exception:
+                    return entity, None
+            snapshots = dict(await asyncio.gather(*(read(entity) for entity in calendars)))
+            results = []
+            for person in settings["caregivers"]:
+                events = snapshots.get(person.get("calendar"))
+                for day, pickup in sorted(slots):
+                    selected = None
+                    if events is not None:
+                        try:
+                            selected = [event for event in events if overlaps_day(event, *day_bounds(day, tz))]
+                        except CalendarConflict:
+                            pass
+                    result = check(settings, person, day, pickup, tz, selected, values)
+                    results.append({"date": day.isoformat(), "time": pickup,
+                                    "caregiver_id": person["id"], **result})
+            if planner.repository.snapshot()[0] != revision:
+                raise CalendarConflict("stale_settings")
+            connection.send_result(msg["id"], {"results": results})
+        except (CalendarConflict, ValidationError, ValueError) as err:
+            connection.send_error(msg["id"], str(err), "Planner request rejected")
+        except Unauthorized:
+            raise
+        except Exception:
+            _LOGGER.exception("Planner availability read failed")
+            connection.send_error(msg["id"], "read_failed", "Availability read failed")
