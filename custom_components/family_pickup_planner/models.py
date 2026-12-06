@@ -39,9 +39,12 @@ def profile(start, times):
             if raw in ("", None):
                 normalized[day] = None
                 continue
-            if len(raw) != 5 or raw[2] != ":":
+            if not isinstance(raw, str):
                 raise ValueError
-            normalized[day] = time.fromisoformat(raw).strftime("%H:%M")
+            match = re.fullmatch(r"([0-9]{1,2}):([0-9]{2})(?::00)?", raw)
+            if not match:
+                raise ValueError
+            normalized[day] = time(int(match[1]), int(match[2])).strftime("%H:%M")
         return {"from": start, "times": normalized}
     except (ValueError, KeyError, TypeError) as err:
         raise ValidationError("invalid_profile") from err
