@@ -15,7 +15,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TARGET: ${{ github.sha }}
-      TAG: v0.1.0-alpha.2
+      TAG: v0.1.0-alpha.3
     steps:
       - name: Verify final commit and publish prerelease
         shell: bash
@@ -39,5 +39,11 @@ jobs:
           fi
           manifest=$(gh api "repos/$GH_REPO/contents/custom_components/family_pickup_planner/manifest.json?ref=$TARGET" --jq .content | base64 -d)
           test "v$(jq -r .version <<<"$manifest")" = "$TAG"
-          gh release create "$TAG" --target "$TARGET" --prerelease --title "v0.1.0-alpha.2 - Setup and branding" --notes "Improved configuration labels and descriptions, native color picker, local 256/512px icons, dashboard branding, README and complete HACS branding validation. Existing settings remain compatible. All CI checks on the release commit must pass before publishing. Experimental alpha: use test calendars first; live CalDAV/SOGo and browser interactions remain unverified. Minimum HA version: 2026.3.0."
-          echo "Published $TAG at $TARGET"
+          gh release create "$TAG" --target "$TARGET" --prerelease --title "v0.1.0-alpha.3 - Pickup time fixes" --notes "Fix native date/time input normalization, improve field-specific errors and regular pickup time descriptions, add Monday-to-week copying with review, and document the morning drop-off scope. Existing settings remain compatible. Experimental alpha: use test calendars first."
+          # Promote the exact tested commit without forcing or overwriting diverged history.
+          main=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+          if [ "$main" != "$TARGET" ]; then
+            gh api "repos/$GH_REPO/compare/$main...$TARGET" | jq -e '.behind_by == 0 and .ahead_by > 0' >/dev/null
+            gh api --method PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$TARGET" -F force=false >/dev/null
+          fi
+          echo "Published $TAG at $TARGET and promoted main"

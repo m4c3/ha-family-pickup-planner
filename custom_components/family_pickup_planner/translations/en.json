@@ -83,9 +83,10 @@
           "tuesday": "Tuesday – pickup time",
           "wednesday": "Wednesday – pickup time",
           "thursday": "Thursday – pickup time",
-          "friday": "Friday – pickup time"
+          "friday": "Friday – pickup time",
+          "copy_monday": "Copy Monday time to all weekdays"
         },
-        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced."
+        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced.Enable Monday copying and confirm with OK. You can then adjust the prefilled times and save."
       },
       "finish": {
         "title": "Save configuration",
@@ -221,9 +222,10 @@
           "tuesday": "Tuesday – pickup time",
           "wednesday": "Wednesday – pickup time",
           "thursday": "Thursday – pickup time",
-          "friday": "Friday – pickup time"
+          "friday": "Friday – pickup time",
+          "copy_monday": "Copy Monday time to all weekdays"
         },
-        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced."
+        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced.Enable Monday copying and confirm with OK. You can then adjust the prefilled times and save."
       },
       "finish": {
         "title": "Save configuration",

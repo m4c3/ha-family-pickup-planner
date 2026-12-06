@@ -113,6 +113,7 @@ class PlannerForms:
     async def async_step_profile_details(self, user_input=None):
         child = next(x for x in self.draft["children"] if x["id"] == self.profile_child)
         schema = {vol.Required("from", default=date.today().isoformat()): selector.DateSelector(),
+                  vol.Optional("copy_monday", default=False): selector.BooleanSelector(),
                   **{vol.Optional(day): selector.TimeSelector() for day in DAYS}}
         suggested = {}
         if child["profiles"]:
@@ -123,6 +124,16 @@ class PlannerForms:
                     effective = cv.date(user_input["from"]).isoformat()
                 except (vol.Invalid, TypeError, ValueError):
                     return self._form("profile_details", schema, user_input, "invalid_profile_date")
+                if user_input.get("copy_monday"):
+                    try:
+                        monday = cv.time(user_input.get("monday"))
+                        if monday.second or monday.microsecond or monday.tzinfo is not None:
+                            raise ValueError("minute precision required")
+                    except (vol.Invalid, TypeError, ValueError):
+                        return self._form("profile_details", schema, user_input, "invalid_profile_monday")
+                    suggested = {"from": effective, "copy_monday": False,
+                                 **{day: monday.strftime("%H:%M:00") for day in DAYS}}
+                    return self._form("profile_details", schema, suggested)
                 times = {}
                 for day in DAYS:
                     raw = user_input.get(day)
