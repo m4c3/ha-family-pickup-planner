@@ -125,14 +125,14 @@ class FamilyPickupPlannerCard extends HTMLElement {
    const selected=rows.every(r=>r.caregiver_id===p.id),partial=!selected&&rows.some(r=>r.caregiver_id===p.id);
    b.setAttribute("aria-pressed",selected?"true":partial?"mixed":"false");
    const label=this.t({clear:"availablePerson",conflict:"busyPerson",unknown:"checkUnknown",not_configured:"notChecked",pending:"pendingCheck"}[state.status]);
-   const icon=this.node("span",{clear:"",conflict:"!",unknown:"?",not_configured:"–",pending:"…"}[state.status],"availability-icon "+state.status);
+   const icon=this.node("span",{clear:"",conflict:"!",unknown:"?",not_configured:"",pending:"…"}[state.status],"availability-icon "+state.status);
    if(state.status==="clear"){
     const thumb=document.createElementNS("http://www.w3.org/2000/svg","svg");
     thumb.setAttribute("viewBox","0 0 24 24");thumb.setAttribute("aria-hidden","true");thumb.setAttribute("focusable","false");
     const path=document.createElementNS("http://www.w3.org/2000/svg","path");
     path.setAttribute("d","M7 10v10H3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h4zm2 0 4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.4l-1.6 7A2 2 0 0 1 18.5 20H9z");path.setAttribute("fill","currentColor");thumb.append(path);icon.append(thumb);
    }
-   icon.setAttribute("aria-hidden","true");b.append(icon);
+   icon.setAttribute("aria-hidden","true");if(state.status!=="not_configured")b.append(icon);
    b.title=[label,...state.warnings].join(" · ");b.setAttribute("aria-label",p.name+" · "+b.title+(partial?" · "+this.t("partial"):""));
    b.classList.add("availability-"+state.status);
    if(selected||partial){
@@ -234,7 +234,7 @@ class FamilyPickupPlannerCard extends HTMLElement {
    if(check&&["conflict","unknown"].includes(check.status)){
     const person=this._data.caregivers.find(p=>p.id===row.caregiver_id),label=(person?.name||child.name)+" · "+this.t(check.status==="conflict"?"busyPerson":"checkUnknown");
     const key=JSON.stringify([row.caregiver_id,check.status]);if(!conflicts.has(key))conflicts.set(key,{label,status:check.status,reasons:new Map()});const group=conflicts.get(key);for(const w of check.warnings||[]){const reason=this.t(w.code)+(w.arrival?" · "+new Date(w.arrival).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit",timeZone:this._hass.config.time_zone}):"");if(!group.reasons.has(reason))group.reasons.set(reason,[]);group.reasons.get(reason).push({name:child.name,time});}
-   }else if(check?.status==="not_configured")warnings.push(child.name+" · "+this.t("notChecked"));
+   }
   }
   const status=this.node("div",null,"day-status");
   if(warnings.length||conflicts.size){for(const warning of [...new Set(warnings)])status.append(this.node("div",warning,"warning"));const differentTimes=new Set(eligible.map(r=>r.actual_time||r.regular_time)).size>1;for(const group of conflicts.values()){const block=this.node("div",null,"warning"+(group.status==="conflict"?" hard-warning":""));block.append(this.node("strong",group.label));if(this._config?.show_conflict_reasons!==false)for(const [reason,affected] of group.reasons){const prefix=differentTimes?affected.map(x=>x.name+", "+x.time).join(" / ")+" – ":"";block.append(this.node("div",prefix+reason));}status.append(block);}}

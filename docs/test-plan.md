@@ -103,3 +103,5 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 - J05: Two cards with different appearance settings render independently.
 
 - J06: Disable conflict reasons in the visual editor. The warning summary, red/orange buttons and reason tooltips remain, but detailed inline text disappears. Re-enable to restore details; verify persistence and independent card settings.
+
+- J07: Assign a caregiver without a personal calendar. No availability warning or status icon is shown; the normal selected border remains. A configured but unavailable calendar still shows uncertainty.
