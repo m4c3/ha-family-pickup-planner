@@ -3,6 +3,7 @@ from datetime import timedelta
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.util import dt as dt_util
 from .const import DOMAIN
+from .projection import project_events
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -26,11 +27,10 @@ class PickupProjection(CalendarEntity):
 
     async def async_get_events(self, hass, start_date, end_date):
         _, settings = self.planner.repository.snapshot()
-        result = []
-        for child in settings["children"]:
-            for event in self.planner.calendar.backend.local_events(child["calendar"], start_date, end_date):
-                result.append(CalendarEvent(start=event.start, end=event.end, summary=child["name"] + " · " + event.summary, uid=event.uid))
-        return sorted(result, key=lambda e: e.start.isoformat())
+        child_events = [(child, event) for child in settings["children"]
+                        for event in self.planner.calendar.backend.local_events(child["calendar"], start_date, end_date)]
+        return [CalendarEvent(start=event.start, end=event.end, summary=event.summary, uid=event.uid)
+                for event in project_events(settings, child_events)]
 
     async def async_update(self):
         now = dt_util.now()

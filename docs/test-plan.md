@@ -109,3 +109,5 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 - J08: Week navigation, calendar week and global menu icon share one row on desktop and phone. Copy previous week is in the global menu with its existing confirmation; range and absence overview remain accessible. Daily menus remain unchanged.
 
 - J09: Global and daily action menus list directly clickable actions without a select or save button. Choosing an item closes the menu and opens the corresponding dialog or performs the selected non-destructive action. Close/Escape cancels without changes. Copy and absence confirmations remain intact.
+
+- E08: Native calendar combines pickups only for the same caregiver and identical start/end times; different times, people, dates and absences stay separate. Original per-child records are unchanged. Verify the combined entry in the family dashboard after its refresh.

@@ -56,3 +56,5 @@
 - Global week actions share the navigation row using a menu icon; copy previous week (with confirmation), absence range and overview are in that menu. No second toolbar row.
 
 - Action menus use direct clickable rows, not a dropdown followed by Save. Actual mutation dialogs retain their confirmation.
+
+- Native read-only calendar projection groups pickups with identical caregiver ID and time bounds; titles name caregiver and children. Separate times, absences and unresolved identities remain distinct. No change to stored per-child events or notification logic.
