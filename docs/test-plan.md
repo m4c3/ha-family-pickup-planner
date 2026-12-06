@@ -101,3 +101,5 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 - J03: Custom title persists after save and reload; hiding logo retains title.
 - J04: Disable title; both heading and logo disappear; unrelated config keys are retained.
 - J05: Two cards with different appearance settings render independently.
+
+- J06: Disable conflict reasons in the visual editor. The warning summary, red/orange buttons and reason tooltips remain, but detailed inline text disappears. Re-enable to restore details; verify persistence and independent card settings.

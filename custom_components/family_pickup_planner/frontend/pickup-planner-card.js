@@ -18,7 +18,7 @@ const strings = {
 };
 class FamilyPickupPlannerCard extends HTMLElement {
  constructor(){super();this.attachShadow({mode:"open"});this._week=planningWeek();this._followDefaultWeek=true;this._split=new Set();this._seq=0;this._busy=false;this._notice="";this._checks={};this._availability={};this._retryCount=0;}
- static getStubConfig(){return {show_title:false,show_logo:true}}
+ static getStubConfig(){return {show_title:false,show_logo:true,show_conflict_reasons:true}}
  static getConfigElement(){return document.createElement("family-pickup-planner-card-editor")}
  setConfig(config){this._config={...config};this._entryId=config.entry_id||null;this._data=null;this._availability={};this._retryCount=0;clearTimeout(this._retryTimer);this._seq++;if(this._hass&&this.isConnected)this.load();}
  set hass(value){const first=!this._hass;this._hass=value;if(first&&this._config&&this.isConnected)this.load();}
@@ -237,7 +237,7 @@ class FamilyPickupPlannerCard extends HTMLElement {
    }else if(check?.status==="not_configured")warnings.push(child.name+" · "+this.t("notChecked"));
   }
   const status=this.node("div",null,"day-status");
-  if(warnings.length||conflicts.size){for(const warning of [...new Set(warnings)])status.append(this.node("div",warning,"warning"));const differentTimes=new Set(eligible.map(r=>r.actual_time||r.regular_time)).size>1;for(const group of conflicts.values()){const block=this.node("div",null,"warning"+(group.status==="conflict"?" hard-warning":""));block.append(this.node("strong",group.label));for(const [reason,affected] of group.reasons){const prefix=differentTimes?affected.map(x=>x.name+", "+x.time).join(" / ")+" – ":"";block.append(this.node("div",prefix+reason));}status.append(block);}}
+  if(warnings.length||conflicts.size){for(const warning of [...new Set(warnings)])status.append(this.node("div",warning,"warning"));const differentTimes=new Set(eligible.map(r=>r.actual_time||r.regular_time)).size>1;for(const group of conflicts.values()){const block=this.node("div",null,"warning"+(group.status==="conflict"?" hard-warning":""));block.append(this.node("strong",group.label));if(this._config?.show_conflict_reasons!==false)for(const [reason,affected] of group.reasons){const prefix=differentTimes?affected.map(x=>x.name+", "+x.time).join(" / ")+" – ":"";block.append(this.node("div",prefix+reason));}status.append(block);}}
   else if(eligible.some(r=>r.status==="open")&&eligible.some(r=>r.status==="pickup"))status.append(this.node("span",this.t("partial"),"muted"));
   if(status.childElementCount)content.append(status);
   if(eligible.length){
@@ -283,6 +283,7 @@ class FamilyPickupPlannerCardEditor extends HTMLElement {
    const label=document.createElement("label");label.className="fpp-title";label.textContent=de?"Titel":"Title";
    const input=document.createElement("input");input.type="text";input.placeholder=de?"Abholplanung":"Pickup planner";input.value=typeof this._config.title==="string"?this._config.title:"";input.addEventListener("change",()=>this.update("title",input.value));label.append(input);form.append(label,toggle("show_logo",de?"Logo anzeigen":"Show logo",this._config.show_logo!==false));
   }
+  form.append(toggle("show_conflict_reasons",de?"Konfliktbegründungen anzeigen":"Show conflict reasons",this._config.show_conflict_reasons!==false));
   const info=document.createElement("p");info.textContent=de?"Die Integration wird automatisch erkannt. Weitere Einstellungen unter Geräte & Dienste.":"Integration is discovered automatically. Configure it in Devices & services.";form.append(info);this.replaceChildren(style,form);
  }
 }
