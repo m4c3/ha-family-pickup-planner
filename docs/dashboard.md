@@ -19,3 +19,5 @@ The initial card supports navigation, explicit refresh and automatic refresh eve
 Pending: polished dialogs, full visual editor, booking profile editor within the card, persistent daily time/travel overrides for unassigned pickups, and runtime integration testing. Do not use production calendars for the first test.
 
 The minimal card editor requires no settings for a single accessible integration. Periodic refresh pauses during writes and open native dialogs. It does not subscribe to CalDAV push events.
+
+The card recommends full width in Sections dashboards and adjusts its day columns to the actual card width (five above 760 px, two from 481–760 px, one up to 480 px). Existing manually configured grid sizes may need to be reset in the card editor.
