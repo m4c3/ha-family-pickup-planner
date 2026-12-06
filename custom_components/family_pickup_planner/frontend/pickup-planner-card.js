@@ -17,30 +17,66 @@ class FamilyPickupPlannerCard extends HTMLElement {
  static getConfigElement(){return document.createElement("family-pickup-planner-card-editor")}
  setConfig(config){this._config={...config};this._entryId=config.entry_id||null;this._data=null;this._seq++;if(this._hass&&this.isConnected)this.load();}
  set hass(value){const first=!this._hass;this._hass=value;if(first&&this._config&&this.isConnected)this.load();}
- connectedCallback(){if(this._config&&this._hass&&!this._data&&!this._busy)this.load();this._refreshTimer=setInterval(()=>{if(this.isConnected&&!this._busy&&this._data&&!this.shadowRoot.querySelector("dialog[open]"))this.load(true)},60000);}
- disconnectedCallback(){clearInterval(this._refreshTimer);clearTimeout(this._noticeTimer);this._seq++;this._busy=false;this._dialogCancel?.();}
+ connectedCallback(){if(this._config&&this._hass&&!this._data&&!this._busy)this.load();this._refreshTimer=setInterval(()=>{if(this.isConnected&&!this._busy&&this._data&&!this.shadowRoot.querySelector("dialog[open]"))this.load(true,true)},60000);}
+ disconnectedCallback(){clearInterval(this._refreshTimer);clearTimeout(this._noticeTimer);this._seq++;this._busy=false;this._refreshing=false;this._dialogCancel?.();}
  getCardSize(){return 6}
  getGridOptions(){return {columns:"full"};}
  t(key){const lang=(this._hass?.language||"en").startsWith("de")?"de":"en";return strings[lang][key]||key}
  rpc(action,payload={}){return this._hass.callWS({type:DOMAIN+"/"+action,entry_id:this._entryId,...payload})}
  node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
- btn(label,fn,disabled=false){const b=this.node("button",label);b.type="button";b.disabled=disabled||this._busy;b.addEventListener("click",fn);return b}
- async load(preserve=false){const seq=++this._seq;this._busy=true;this._checks={};if(!preserve)this._notice="";this.render();
-  try{if(!this._entryId){const ids=await this._hass.callWS({type:DOMAIN+"/discover"});if(seq!==this._seq)return;if(ids.length!==1)throw Error("No unique accessible planner configured");this._entryId=ids[0];}const data=await this.rpc("week",{monday:this._week});if(seq!==this._seq)return;this._data=data;this._loadedWeek=this._week;}
-  catch(e){if(seq!==this._seq)return;this._data=null;this._notice=this.t("error")+": "+(this.t(e.code||e.message||""));}
-  finally{if(seq===this._seq){this._busy=false;this.render();}}
+ btn(label,fn,disabled=false){const b=this.node("button",label);b.type="button";b.disabled=disabled||this._busy; if(this._busy&&this._pendingDay&&this._renderDay&&this._pendingDay!==this._renderDay)b.classList.add("quiet-disabled");b.addEventListener("click",fn);return b}
+ async load(preserve=false,background=false){
+  if(background&&(this._busy||this._refreshing||this._dialogCancel))return;
+  const seq=++this._seq,week=this._week;this._refreshing=true;
+  if(!background){this._busy=true;if(!preserve)this._notice="";this.render();}
+  try{
+   if(!this._entryId){const ids=await this._hass.callWS({type:DOMAIN+"/discover"});if(seq!==this._seq)return;if(ids.length!==1)throw Error("No unique accessible planner configured");this._entryId=ids[0];}
+   const data=await this.rpc("week",{monday:week});
+   if(seq!==this._seq)return;
+   if(this._dialogCancel&&background)return;
+   const previous=this._data,checks={};
+   if(previous&&this._loadedWeek===week&&previous.revision===data.revision){
+    for(const day of data.days)for(const row of day.children){
+     const old=previous.days.find(d=>d.date===day.date)?.children.find(r=>r.child_id===row.child_id);
+     const key=day.date+row.child_id;
+     if(old&&old.fingerprint===row.fingerprint&&old.caregiver_id===row.caregiver_id&&old.actual_time===row.actual_time&&this._checks[key])checks[key]=this._checks[key];
+    }
+   }
+   this._checks=checks;this._data=data;this._loadedWeek=week;
+   if(this._refreshError){this._refreshError=false;if(!this._writeError)this._notice="";}
+  }catch(e){
+   if(seq!==this._seq)return;
+   this._data=null;this._checks={};this._refreshError=true;
+   this._notice=this.t("error")+": "+(this.t(e.code||e.message||""));
+  }finally{
+   if(seq===this._seq){this._refreshing=false;this._busy=false;this._pendingDay=null;this.render();}
+  }
   if(seq===this._seq&&this._data)this.checkAll(seq);
  }
- async checkAll(seq){const data=this._data;for(const day of data.days){for(const row of day.children){if(!row.caregiver_id||row.status!=="pickup"||day.holidays.length)continue;
-   try{const result=await this.rpc("conflicts",{date:day.date,child_id:row.child_id,caregiver_id:row.caregiver_id,time:row.actual_time||row.regular_time});if(seq!==this._seq)return;this._checks[day.date+row.child_id]=result;}
-   catch(e){if(seq!==this._seq)return;this._checks[day.date+row.child_id]={status:"unknown",warnings:[]};}
-  }}if(seq===this._seq)this.render();}
- async write(action,payload){if(this._busy)return;clearTimeout(this._noticeTimer);this._seq++;this._busy=true;this._notice=this.t("saving");this.render();
-  try{const result=await this.rpc(action,{revision:this._data.revision,...payload});const rows=result.results||[];this._notice=rows.some(x=>x.status!=="verified")?this.t("uncertain"):result.skipped?.length?this.t("skipped"):this.t("saved");}
-  catch(e){this._notice=this.t("error")+": "+(e.message||e.code||"")+" — "+this.t("uncertain");}
-  finally{this._busy=false;await this.load(true);if(this._notice===this.t("saved")){this._noticeTimer=setTimeout(()=>{if(this._notice===this.t("saved")){this._notice="";this.render();}},2500);}}
+ async checkAll(seq){
+  const data=this._data,checks={};
+  for(const day of data.days)for(const row of day.children){
+   if(!row.caregiver_id||row.status!=="pickup"||day.holidays.length)continue;
+   const key=day.date+row.child_id;
+   try{checks[key]=await this.rpc("conflicts",{date:day.date,child_id:row.child_id,caregiver_id:row.caregiver_id,time:row.actual_time||row.regular_time});}
+   catch(e){checks[key]={status:"unknown",warnings:[]};}
+   if(seq!==this._seq)return;
+  }
+  if(seq===this._seq){this._checks=checks;this.render();}
  }
- navigate(s){this._week=s;this._data=null;this._split.clear();this._forceShared=null;this.load();}
+ async write(action,payload){
+  if(this._busy||!this._data)return;
+  this._seq++;this._refreshing=false;this._busy=true;this._pendingDay=payload.date||(payload.from===payload.to?payload.from:null)||null;
+  this._notice="";this._writeError=false;this.render();
+  try{
+   const result=await this.rpc(action,{revision:this._data.revision,...payload});const rows=result.results||[];
+   if(rows.some(x=>x.status!=="verified"))this._notice=this.t("uncertain");
+   else if(result.skipped?.length)this._notice=this.t("skipped");
+   this._writeError=Boolean(this._notice);
+  }catch(e){this._writeError=true;this._notice=this.t("error")+": "+(e.message||e.code||"")+" — "+this.t("uncertain");}
+  finally{await this.load(true);}
+ }
+ navigate(s){if(this._busy)return;this._week=s;this._data=null;this._checks={};this._split.clear();this._forceShared=null;this.load();}
  assign(day,rows,person,time){return this.write("assign",{date:day.date,assignments:rows.map(r=>({child_id:r.child_id,caregiver_id:person,expected:r.fingerprint,...(person?{time:time||r.actual_time||r.regular_time}:{})}))})}
  avatar(person){const a=this.node("span",person.name.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase(),"avatar");
   if(/^#[0-9a-f]{6}$/i.test(person.color||""))a.style.background=person.color;
@@ -138,11 +174,11 @@ class FamilyPickupPlannerCard extends HTMLElement {
   return box;
  }
  render(){if(!this.shadowRoot||this._dialogCancel)return;const css=this.node("style");css.textContent=`
- :host{display:block;min-width:0;container-type:inline-size} ha-card{padding:16px;color:var(--primary-text-color)} h2,h3,p{margin:0 0 8px}.heading{display:flex;align-items:center;gap:10px}.heading img{width:32px;height:32px;object-fit:contain;flex-shrink:0} .toolbar,.child,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.toolbar{justify-content:space-between}.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.day{border:1px solid var(--divider-color);border-radius:12px;padding:12px;min-width:0}.child strong{flex:1}.time{font-variant-numeric:tabular-nums}.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.people button{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;overflow-wrap:anywhere;min-width:0}.open{grid-column:1/-1}button{font:inherit;color:inherit;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;min-height:36px;cursor:pointer}button:disabled{opacity:.45;cursor:default}button.selected{border:2px solid var(--primary-color);background:var(--secondary-background-color)}.avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--secondary-background-color);overflow:hidden;flex-shrink:0;font-size:12px}.avatar img{width:100%;height:100%;object-fit:cover}.warning{border-left:3px solid var(--warning-color,#d97706);padding:6px;margin:8px 0;font-size:12px}.muted{color:var(--secondary-text-color);font-size:12px;margin:8px 0}.actions button{font-size:11px;padding:4px;min-height:26px}dialog{box-sizing:border-box;width:min(440px,calc(100vw - 32px));max-height:85dvh;overflow:auto;border:0;border-radius:20px;padding:24px;color:var(--primary-text-color);background:var(--card-background-color,#fff);box-shadow:0 12px 40px #0005}dialog::backdrop{background:#0007}.dialog-body{display:grid;gap:12px;margin:16px 0}.dialog-body label{display:grid;gap:6px}.dialog-body .check-label{display:flex;align-items:center}.dialog-body input:not([type=checkbox]),.dialog-body select,.dialog-body textarea{box-sizing:border-box;width:100%;font:inherit;color:inherit;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:10px;color-scheme:light dark}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.dialog-actions .primary{background:var(--primary-color);color:var(--text-primary-color,#fff);border:0}.day{display:flex;flex-direction:column;gap:8px}.day-content{flex:1;min-width:0}.day-footer{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.day-menu{height:36px;display:flex;justify-content:center}.more{min-width:36px;padding:2px 8px;font-size:20px;line-height:1}.child-item{min-height:44px;margin-bottom:8px}.child{margin-bottom:2px;gap:5px}.child .avatar{width:24px;height:24px}.child strong{overflow-wrap:anywhere;min-width:0}.child .muted{margin:0}.time-edit{min-height:30px;padding:2px 4px;border:0;text-decoration:underline;text-underline-offset:3px;background:transparent;font-variant-numeric:tabular-nums}.day-status{font-size:12px}.day-status .warning{margin:3px 0}.clear{color:var(--success-color,#16803c);font-size:20px;font-weight:bold}.people{grid-template-columns:1fr;margin:0;gap:4px}.people button{justify-content:flex-start;padding:6px;min-height:40px}.people .open{justify-content:center}.group-label{font-size:12px;margin:4px 0}.navigation{justify-content:space-between;text-align:center}.toolbar:not(.navigation){justify-content:center;gap:6px}.toolbar button{min-height:34px;padding:4px 9px}@container (max-width: 760px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width: 480px){.days{grid-template-columns:1fr}}
+ :host{display:block;min-width:0;container-type:inline-size} ha-card{padding:16px;color:var(--primary-text-color)} h2,h3,p{margin:0 0 8px}.heading{display:flex;align-items:center;gap:10px}.heading img{width:32px;height:32px;object-fit:contain;flex-shrink:0} .toolbar,.child,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.toolbar{justify-content:space-between}.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.day{border:1px solid var(--divider-color);border-radius:12px;padding:12px;min-width:0}.child strong{flex:1}.time{font-variant-numeric:tabular-nums}.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.people button{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;overflow-wrap:anywhere;min-width:0}.open{grid-column:1/-1}button{font:inherit;color:inherit;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px;min-height:36px;cursor:pointer}button:disabled{opacity:.45;cursor:default}button.quiet-disabled:disabled{opacity:1}button.selected{border:2px solid var(--primary-color);background:var(--secondary-background-color)}.avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--secondary-background-color);overflow:hidden;flex-shrink:0;font-size:12px}.avatar img{width:100%;height:100%;object-fit:cover}.warning{border-left:3px solid var(--warning-color,#d97706);padding:6px;margin:8px 0;font-size:12px}.muted{color:var(--secondary-text-color);font-size:12px;margin:8px 0}.actions button{font-size:11px;padding:4px;min-height:26px}dialog{box-sizing:border-box;width:min(440px,calc(100vw - 32px));max-height:85dvh;overflow:auto;border:0;border-radius:20px;padding:24px;color:var(--primary-text-color);background:var(--card-background-color,#fff);box-shadow:0 12px 40px #0005}dialog::backdrop{background:#0007}.dialog-body{display:grid;gap:12px;margin:16px 0}.dialog-body label{display:grid;gap:6px}.dialog-body .check-label{display:flex;align-items:center}.dialog-body input:not([type=checkbox]),.dialog-body select,.dialog-body textarea{box-sizing:border-box;width:100%;font:inherit;color:inherit;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:10px;color-scheme:light dark}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.dialog-actions .primary{background:var(--primary-color);color:var(--text-primary-color,#fff);border:0}.day{display:flex;flex-direction:column;gap:8px}.day-content{flex:1;min-width:0}.day-footer{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.day-menu{height:36px;display:flex;justify-content:center}.more{min-width:36px;padding:2px 8px;font-size:20px;line-height:1}.child-item{min-height:44px;margin-bottom:8px}.child{margin-bottom:2px;gap:5px}.child .avatar{width:24px;height:24px}.child strong{overflow-wrap:anywhere;min-width:0}.child .muted{margin:0}.time-edit{min-height:30px;padding:2px 4px;border:0;text-decoration:underline;text-underline-offset:3px;background:transparent;font-variant-numeric:tabular-nums}.day-status{font-size:12px;min-height:24px}.day-status .warning{margin:3px 0}.clear{color:var(--success-color,#16803c);font-size:20px;font-weight:bold}.people{grid-template-columns:1fr;margin:0;gap:4px}.people button{justify-content:flex-start;padding:6px;min-height:40px}.people .open{justify-content:center}.group-label{font-size:12px;margin:4px 0}.navigation{justify-content:space-between;text-align:center}.toolbar:not(.navigation){justify-content:center;gap:6px}.toolbar button{min-height:34px;padding:4px 9px}@container (max-width: 760px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width: 480px){.days{grid-template-columns:1fr}}
  `;const card=this.node("ha-card");const heading=this.node("h2",null,"heading");const logo=this.node("img");logo.src="/family_pickup_planner/icon.png";logo.alt="";logo.width=32;logo.height=32;logo.addEventListener("error",()=>logo.remove(),{once:true});heading.append(logo,this.node("span",this.t("title")));card.append(heading);const top=this.node("div",null,"toolbar navigation");const lang=this._hass.language||"en",fmt=new Intl.DateTimeFormat(lang,{day:"numeric",month:"short",year:"numeric"});top.append(this.btn("‹",()=>this.navigate(shift(this._week,-7))),this.node("strong",fmt.formatRange(new Date(this._week+"T12:00:00"),new Date(shift(this._week,4)+"T12:00:00"))+" · "+this.t("weekLabel")+" "+isoWeek(this._week)),this.btn("›",()=>this.navigate(shift(this._week,7))));card.append(top);
- const controls=this.node("div",null,"toolbar");controls.append(this.btn(this.t("today"),()=>this.navigate(monday())),this.btn(this.t("reload"),()=>this.load()),this.btn(this.t("copy"),async()=>{if(await this.confirm(this.t("confirm")))this.write("copy_week",{monday:this._week,confirmed:true,targets:this._data.days.flatMap(d=>d.children.map(r=>({date:d.date,child_id:r.child_id,expected:r.fingerprint})))})},!this._data),this._data?this.actionMenu(this.t("more"),[[this.t("range"),()=>this.range()]]):this.btn("⋯",()=>{},true));card.append(controls);
- if(this._notice)card.append(this.node("p",this._notice,"muted"));if(this._busy)card.append(this.node("p",this.t("loading")));
- if(this._data&&this._loadedWeek===this._week){const days=this.node("div",null,"days");for(const day of this._data.days)days.append(this.dayCard(day));card.append(days);}
+ const controls=this.node("div",null,"toolbar");controls.append(this.btn(this.t("today"),()=>this.navigate(monday())),this.btn(this.t("copy"),async()=>{if(await this.confirm(this.t("confirm")))this.write("copy_week",{monday:this._week,confirmed:true,targets:this._data.days.flatMap(d=>d.children.map(r=>({date:d.date,child_id:r.child_id,expected:r.fingerprint})))})},!this._data),this._data?this.actionMenu(this.t("more"),[[this.t("range"),()=>this.range()]]):this.btn("⋯",()=>{},true));card.append(controls);
+ if(this._notice){const alert=this.node("p",this._notice,"warning");alert.setAttribute("role","alert");card.append(alert);}if(this._busy&&!this._data&&!this._notice)card.append(this.node("p",this.t("loading")));
+ if(this._data&&this._loadedWeek===this._week){const days=this.node("div",null,"days");for(const day of this._data.days){this._renderDay=day.date;days.append(this.dayCard(day));}this._renderDay=null;card.append(days);}
  this.shadowRoot.replaceChildren(css,card);}
 }
 class FamilyPickupPlannerCardEditor extends HTMLElement {
