@@ -53,7 +53,13 @@ class ConflictTests(unittest.TestCase):
         self.assertEqual(self.check(None)["status"], "unknown")
 
     def test_empty_calendar(self):
-        self.assertEqual(self.check([])["status"], "unknown")
+        self.assertEqual(self.check([])["status"], "clear")
+
+    def test_non_overlapping_appointment_without_work(self):
+        self.assertEqual(self.check([self.event("Appointment", 9, 10, "Homeoffice")])["status"], "clear")
+
+    def test_overlapping_appointment_without_work(self):
+        self.assertEqual(self.check([self.event("Appointment", 14, 16)])["status"], "conflict")
 
     def test_no_calendar_configured(self):
         self.person["calendar"] = None

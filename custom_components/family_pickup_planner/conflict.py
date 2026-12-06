@@ -1,4 +1,4 @@
-"""Advisory availability checks; absence of evidence is not availability."""
+"""Advisory availability checks; successfully read calendars are assumed free unless conflicts are found."""
 from datetime import datetime, time, timedelta
 from math import isfinite
 
@@ -35,7 +35,6 @@ def check(settings, caregiver, day, pickup, tz, events, sensor_values, override=
     target = datetime.combine(day, time.fromisoformat(pickup), tzinfo=tz)
     finish = target + timedelta(minutes=5)
     warnings = []
-    availability_known = False
     def warn(code, **details):
         item = {"code": code, **details}
         if item not in warnings:
@@ -45,8 +44,8 @@ def check(settings, caregiver, day, pickup, tz, events, sensor_values, override=
         is_work = title in WORK
         free_day = title in FREE
         if not isinstance(event.start, datetime) or not isinstance(event.end, datetime):
-            if free_day:
-                availability_known = True
+            if free_day or event.busy is False:
+                continue
             elif is_work or event.busy is True:
                 warn("all_day_busy")
             elif event.busy is None:
@@ -56,13 +55,10 @@ def check(settings, caregiver, day, pickup, tz, events, sensor_values, override=
             warn("invalid_event_timezone")
             continue
         if free_day:
-            if event.start <= target < event.end:
-                availability_known = True
             continue
         if event.busy is False:
             continue
         if is_work:
-            availability_known = True
             if event.start >= finish:
                 continue
             minutes = travel_minutes(settings, event.location, sensor_values, override)
@@ -79,10 +75,10 @@ def check(settings, caregiver, day, pickup, tz, events, sensor_values, override=
                 warn("appointment_overlap")
             elif event.end <= target:
                 minutes = travel_minutes(settings, event.location, sensor_values, override) if event.location else settings["home_minutes"]
-                if minutes is not None and event.end + timedelta(minutes=minutes) > target:
+                if minutes is None:
+                    warn("travel_unknown")
+                elif event.end + timedelta(minutes=minutes) > target:
                     warn("appointment_travel_conflict", minutes=minutes)
-    if not availability_known:
-        warn("work_availability_unknown")
     hard = {"all_day_busy", "work_overlap", "travel_conflict", "appointment_overlap", "appointment_travel_conflict"}
     return {"status": "conflict" if any(w["code"] in hard for w in warnings) else "unknown" if warnings else "clear",
             "warnings": warnings}

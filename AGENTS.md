@@ -59,7 +59,7 @@ Tests are under `tests/`; documentation under `docs/`. See README, CHANGELOG and
 
 - Advisory only: never prevent a valid pickup assignment due to availability/travel warnings.
 - Personal availability calendars contain timed busy work events titled Work or Arbeit, actual work start/end and matching location; blank work location uses configured home-office fallback. Explicit Urlaub/Frei/Vacation/Day off and transparent events are handled where metadata permits.
-- Check other overlapping busy appointments as well. Unknown work availability, unknown location, missing/unavailable calendar or invalid travel sensor is uncertainty, not a clean result. No calendar configured = not checked.
+- Check other overlapping busy appointments as well. A successfully read calendar without conflicting events is assumed available, even without work entries. Unknown location when travel is required, unavailable calendars and invalid travel sensors remain uncertain. No calendar configured = not checked.
 - Home travel is one-way to pickup location. Workplace travel uses current finite nonnegative sensor minutes plus configured offset; never interpret an unknown reading as zero. Current values are estimates, not forecasts. Manual travel override exists for a check; durable per-day overrides are not yet implemented.
 - Do not expose personal event titles/descriptions via conflict API. Return minimal warning codes, times and estimates. Respect read permissions on calendars and sensors.
 
@@ -69,7 +69,7 @@ Tests are under `tests/`; documentation under `docs/`. See README, CHANGELOG and
 - Resolve child/caregiver IDs and entity mappings server-side; never accept arbitrary calendar IDs or raw event payloads from clients. Check read permission for configured pickup/holiday calendars and control permission for mutated targets. Recheck revision under settings lock. Settings are managed through native HA config/options flow. Verify permission behavior in real HA tests.
 - Lovelace resource `/family_pickup_planner/pickup-planner-card.js`, local header icon `/family_pickup_planner/icon.png`. Card discovers a single readable planner or accepts explicit entry_id. Resource registration is currently manual.
 - Responsive week view: recommend full width via getGridOptions in Sections dashboards; use CSS container queries on actual card width, not viewport width (five columns above 760 px, two at 481–760 px, one at 480 px or below). Shared/split selection, direct caregiver buttons, autosave, explicit refresh and 60-second polling. Preserve visible error/uncertain states. Do not show old data as current after a failed reload.
-- Use HA theme variables, native person pictures, accessible controls and textContent for untrusted strings; no HTML injection or external requests. Keep DE/EN UI strings synchronized. Browser prompts are temporary; replace with accessible dialogs. Avoid changes to user-facing UX without considering the approved design.
+- Use HA theme variables, native person pictures, accessible controls and textContent for untrusted strings; no HTML injection or external requests. Keep DE/EN UI strings synchronized. Use themed in-card HTML dialogs with explicit confirmation; no browser prompts. Avoid changes to user-facing UX without considering the approved design.
 
 ## Development and verification
 
@@ -103,9 +103,13 @@ node --check custom_components/family_pickup_planner/frontend/pickup-planner-car
 2. Verify actual CalDAV Complete/SOGo operations and event metadata; examine conditional writes/ETags where supported. Add real HA config-flow, WebSocket and browser interaction tests.
 3. Validate selected calendar create/update/delete capabilities and sensor units/availability during setup; no destructive test write during configuration.
 4. Automatic Lovelace resource registration (use supported HA APIs, handle storage/YAML modes and avoid duplicate resources).
-5. Improve native dialogs, booking profile editor, future absence overview, and persistent individual day/time/travel overrides. Distinguish intentional time overrides from changed profiles; do not silently rewrite events.
+5. Refine and test in-card dialogs, booking profile editor, future absence overview, and persistent individual day/time/travel overrides. Distinguish intentional time overrides from changed profiles; do not silently rewrite events.
 6. Review stable caregiver identity across renames, same-time invariants across all mutation paths, timezone consistency, read performance and external concurrency limitations.
 7. Refresh stale historical documentation; improve release automation, screenshots and public documentation. No general calendar editor or morning planning unless maintainer changes scope.
+
+## Branding backlog
+
+- Retain the current published icon for now. Later simplify the calendar by removing its two top binding rings; retain the arrow motif, not a car. Review the design before replacing the 256/512 px transparent icons.
 
 ## References
 

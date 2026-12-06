@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-alpha.4
+
+- Allow setup without pickup profiles and distinguish missing schedules from no regular care.
+- Localize removal dialog, require explicit confirmation and summarize configuration before saving.
+- Recommend full-width Sections layout and adapt day columns to card width.
+- Assume availability when a successfully read calendar has no conflicting events; failed reads remain unknown.
+- Replace browser prompts with themed in-card dialogs and hide single-day absence action on days without care or pickup.
+- Keep existing branding; logo simplification deferred.
+
 ## 0.1.0-alpha.3
 
 - Normalize native HA date and time inputs, including single-digit hours and zero seconds.
@@ -23,4 +32,4 @@
 - Versioned settings storage, authenticated API and concurrent modification safeguards.
 - HACS, Hassfest, unit tests and HA runtime import checks.
 
-Both versions remain experimental. Live CalDAV/SOGo and browser interaction tests are required before production use.
+All alpha versions remain experimental. Live CalDAV/SOGo and browser interaction tests are required before production use.
