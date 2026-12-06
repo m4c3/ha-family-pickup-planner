@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.0-alpha.5
+
+### Improvements
+
+- Compact weekly dashboard with bottom-aligned caregiver controls.
+- Secondary actions moved into ellipsis menus; assigned pickup times are directly editable.
+- Localized week range with ISO calendar week, clearer unassigned state and compact availability indicators.
+- Optional absence reasons and notes; cancelled pickups remain distinct from unassigned pickups.
+- Batch weekly pickup calendar reads: one request per child rather than five. Write verification remains unchanged.
+- Remove redundant settings footer and automatically dismiss successful save notifications.
+
+### Upgrade notes
+
+Existing configuration, calendar events and branding are retained. Restart Home Assistant after upgrading and refresh the browser if the previous card is cached. Experimental alpha: verify calendar operations on test calendars.
+
 ## 0.1.0-alpha.4
 
 - Allow setup without pickup profiles and distinguish missing schedules from no regular care.
