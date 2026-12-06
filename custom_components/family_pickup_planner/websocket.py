@@ -32,11 +32,10 @@ def context(hass, msg):
 
 
 def authorize(connection, settings, write_ids=()):
-    for child in settings["children"]:
-        if not connection.user.permissions.check_entity(child["calendar"], POLICY_READ):
-            raise Unauthorized(entity_id=child["calendar"])
-        if child["id"] in write_ids and not connection.user.permissions.check_entity(child["calendar"], POLICY_CONTROL):
-            raise Unauthorized(entity_id=child["calendar"])
+    # Local plans are shared by authenticated Home Assistant users.
+    # Writes require administrator privileges pending a dedicated ACL model.
+    if write_ids and not connection.user.is_admin:
+        raise Unauthorized()
     holiday = settings.get("holiday_calendar")
     if holiday and not connection.user.permissions.check_entity(holiday, POLICY_READ):
         raise Unauthorized(entity_id=holiday)
@@ -50,7 +49,7 @@ def public_person(connection, item):
 
 
 def register(hass):
-    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_availability, ws_travel_override, ws_absence_overview, ws_discover, ws_adopt):
+    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_availability, ws_travel_override, ws_absence_overview, ws_discover):
         websocket_api.async_register_command(hass, command)
 
 

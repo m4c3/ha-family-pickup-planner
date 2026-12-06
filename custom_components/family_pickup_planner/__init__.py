@@ -11,7 +11,7 @@ from homeassistant.exceptions import ConfigEntryError
 
 from .const import DOMAIN, STORAGE_VERSION
 from .storage import SettingsRepository
-from .calendar_adapter import PickupCalendar
+from .local_backend import LocalBackend, LocalPickupCalendar
 from .ha_calendar import HACalendarBackend
 from .planner import Planner
 from .websocket import register
@@ -38,7 +38,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not domain_data.get("registered"):
         register(hass)
         domain_data["registered"] = True
-    domain_data["planners"][entry.entry_id] = Planner(repository, PickupCalendar(HACalendarBackend(hass), dt_util.get_default_time_zone()))
+    backend = LocalBackend(Store(hass, 1, f"{DOMAIN}.plan.{entry.entry_id}"), HACalendarBackend(hass))
+    await backend.load()
+    domain_data["planners"][entry.entry_id] = Planner(repository, LocalPickupCalendar(backend, dt_util.get_default_time_zone()))
+    await hass.config_entries.async_forward_entry_setups(entry, ["calendar"])
     version = json.loads(await hass.async_add_executor_job((Path(__file__).parent / 'manifest.json').read_text))['version']
     await ensure_resource(hass, version)
     _LOGGER.info('Family Pickup Planner initialized')
@@ -46,9 +49,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    if not await hass.config_entries.async_unload_platforms(entry, ["calendar"]):
+        return False
     hass.data[DOMAIN]["planners"].pop(entry.entry_id, None)
     return True
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()
+    await Store(hass, 1, f"{DOMAIN}.plan.{entry.entry_id}").async_remove()

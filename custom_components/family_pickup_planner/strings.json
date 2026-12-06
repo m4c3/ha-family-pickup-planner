@@ -48,12 +48,8 @@
         "title": "Add or edit child",
         "data": {
           "name": "Name",
-          "calendar": "Pickup calendar",
           "color": "Color (optional)",
           "person_entity": "Home Assistant person (optional)"
-        },
-        "data_description": {
-          "calendar": "Dedicated calendar for pickup events and childcare absences, not the personal calendar."
         }
       },
       "caregiver_details": {
@@ -201,12 +197,8 @@
         "title": "Add or edit child",
         "data": {
           "name": "Name",
-          "calendar": "Pickup calendar",
           "color": "Color (optional)",
           "person_entity": "Home Assistant person (optional)"
-        },
-        "data_description": {
-          "calendar": "Dedicated calendar for pickup events and childcare absences, not the personal calendar."
         }
       },
       "caregiver_details": {

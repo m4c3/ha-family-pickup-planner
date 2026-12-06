@@ -48,12 +48,8 @@
         "title": "Kind hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Abholkalender",
           "color": "Farbe (optional)",
           "person_entity": "Home-Assistant-Person (optional)"
-        },
-        "data_description": {
-          "calendar": "Separater Kalender für Abholtermine und Betreuungsausfälle, nicht der persönliche Terminkalender."
         }
       },
       "caregiver_details": {
@@ -201,12 +197,8 @@
         "title": "Kind hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "calendar": "Abholkalender",
           "color": "Farbe (optional)",
           "person_entity": "Home-Assistant-Person (optional)"
-        },
-        "data_description": {
-          "calendar": "Separater Kalender für Abholtermine und Betreuungsausfälle, nicht der persönliche Terminkalender."
         }
       },
       "caregiver_details": {

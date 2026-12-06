@@ -80,14 +80,12 @@ def validate(settings):
         item.update(color=color, person_entity=person)
     pickups = set()
     for child in children:
-        cal = entity(child["calendar"], "calendar")
-        if cal in pickups:
-            raise ValidationError("duplicate_calendar")
-        pickups.add(cal)
-        # An empty profile list is valid during initial setup.
+        # Legacy external pickup calendar IDs are intentionally discarded.
+        child["calendar"] = "local_pickup:" + child["id"]
+        pickups.add(child["calendar"])
         if not isinstance(child.get("profiles"), list):
             raise ValidationError("invalid_profile")
-        child["profiles"] = sorted([profile(p["from"], p["times"]) for p in child["profiles"]], key=lambda p: p["from"])
+        child["profiles"] = sorted([profile(p["from"], p["times"]) for p in child["profiles"]], key=lambda p:p["from"])
         if len({p["from"] for p in child["profiles"]}) != len(child["profiles"]):
             raise ValidationError("duplicate_profile")
     aliases = {}

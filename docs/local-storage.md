@@ -1,0 +1,3 @@
+# Local storage transition
+
+The new pickup plan starts empty. Existing settings are retained; legacy child calendar references are replaced internally by local IDs. No import or external calendar modification is performed. Personal and holiday calendars remain read-only. Local plan writes are atomic within a single HA store and use stale-record checks. The native calendar is a read-only projection. Authenticated users can read the shared plan; administrators can write it. Push notifications and test-plan revision remain pending. Do not remove the integration to upgrade: removal deletes local settings and plan.
