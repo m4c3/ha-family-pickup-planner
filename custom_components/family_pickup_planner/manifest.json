@@ -1,6 +1,9 @@
 {
   "domain": "family_pickup_planner",
   "name": "Family Pickup Planner",
+  "after_dependencies": [
+    "lovelace"
+  ],
   "categories": [
     "productivity_information.calendars_todos"
   ],

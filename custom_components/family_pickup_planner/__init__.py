@@ -1,5 +1,7 @@
 """Family Pickup Planner integration."""
 import logging
+import json
+from .resources import ensure_resource
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.components.http import StaticPathConfig
 from pathlib import Path
@@ -37,6 +39,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         register(hass)
         domain_data["registered"] = True
     domain_data["planners"][entry.entry_id] = Planner(repository, PickupCalendar(HACalendarBackend(hass), dt_util.get_default_time_zone()))
+    version = json.loads(await hass.async_add_executor_job((Path(__file__).parent / 'manifest.json').read_text))['version']
+    await ensure_resource(hass, version)
     _LOGGER.info('Family Pickup Planner initialized')
     return True
 
