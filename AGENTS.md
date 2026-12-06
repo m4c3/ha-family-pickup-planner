@@ -4,7 +4,7 @@
 - Local Home Assistant integration and Lovelace card for coordinating childcare pickups. Arbitrary children and caregivers, no prescribed family structure or mandatory HA accounts.
 - English source and documentation, German and English interface. No private family data in the repository.
 - No external pickup calendar, external calendar synchronization, external database, or morning drop-off planning. Existing alpha external pickup events are deliberately not imported.
-- Personal availability and public holiday calendars are read-only; route sensors provide travel estimates. Push notifications via HA are planned.
+- Personal availability and public holiday calendars are read-only; route sensors provide travel estimates. Morning push notifications and open-pickup warnings are optional.
 
 ## Architecture
 - models.py and config_flow.py: validated settings, people, routes, effective-dated weekday pickup profiles, daily travel overrides.
@@ -37,7 +37,7 @@
 - Current alpha.9 development is unreleased. See docs/test-plan.md for acceptance gate.
 
 ## Remaining work
-- Push notifications: configurable recipients and schedules, morning summary, departure reminder, open assignments, changes and conflicts. No external sync.
-- Dedicated non-admin editor permission model; do not weaken authorization implicitly.
+- Morning summary and open-assignment warnings implemented; departure reminder, changes and conflicts remain open. No external sync.
+- Keep current HA administrator-only write policy; no custom permission model requested.
 - Validate native calendar projection refresh, HA Store persistence error behavior, actual Waze sensors and startup recovery in live HA.
 - Expand automated HA and browser tests, performance measurements, simplify logo (remove binding rings, retain arrow), refresh screenshots.

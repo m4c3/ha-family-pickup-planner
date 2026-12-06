@@ -106,7 +106,8 @@
           "route": "Arbeitsort hinzufügen oder bearbeiten",
           "profile": "Reguläre Abholzeiten",
           "remove": "Eintrag entfernen",
-          "finish": "Konfiguration speichern"
+          "finish": "Konfiguration speichern",
+          "notifications": "Push-Benachrichtigungen"
         }
       },
       "init": {
@@ -120,6 +121,20 @@
         "description": "Bestehendes Profil bearbeiten oder ein neues Gültigkeitsdatum anlegen.",
         "data": {
           "item": "Profil"
+        }
+      },
+      "notifications": {
+        "title": "Benachrichtigung auswählen",
+        "data": {
+          "item": "Abholperson oder offene Abholungen"
+        }
+      },
+      "notification_details": {
+        "title": "Morgendliche Push-Benachrichtigung",
+        "description": "Wähle die gewünschte Benachrichtigungsaktion (z. B. Companion App) und Uhrzeit. Ohne Aktion bleibt die Benachrichtigung deaktiviert.",
+        "data": {
+          "notify_service": "Benachrichtigungsaktion (optional)",
+          "notify_time": "Uhrzeit"
         }
       }
     },
@@ -141,7 +156,8 @@
       "invalid_profile_thursday": "Ungültige Abholzeit für Donnerstag. Sekunden müssen 00 sein.",
       "invalid_profile_friday": "Ungültige Abholzeit für Freitag. Sekunden müssen 00 sein.",
       "removal_not_confirmed": "Bitte bestätige das Entfernen ausdrücklich.",
-      "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden."
+      "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden.",
+      "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
@@ -255,7 +271,8 @@
           "route": "Arbeitsort hinzufügen oder bearbeiten",
           "profile": "Reguläre Abholzeiten",
           "remove": "Eintrag entfernen",
-          "finish": "Konfiguration speichern"
+          "finish": "Konfiguration speichern",
+          "notifications": "Push-Benachrichtigungen"
         }
       },
       "init": {
@@ -269,6 +286,20 @@
         "description": "Bestehendes Profil bearbeiten oder ein neues Gültigkeitsdatum anlegen.",
         "data": {
           "item": "Profil"
+        }
+      },
+      "notifications": {
+        "title": "Benachrichtigung auswählen",
+        "data": {
+          "item": "Abholperson oder offene Abholungen"
+        }
+      },
+      "notification_details": {
+        "title": "Morgendliche Push-Benachrichtigung",
+        "description": "Wähle die gewünschte Benachrichtigungsaktion (z. B. Companion App) und Uhrzeit. Ohne Aktion bleibt die Benachrichtigung deaktiviert.",
+        "data": {
+          "notify_service": "Benachrichtigungsaktion (optional)",
+          "notify_time": "Uhrzeit"
         }
       }
     },
@@ -290,7 +321,8 @@
       "invalid_profile_thursday": "Ungültige Abholzeit für Donnerstag. Sekunden müssen 00 sein.",
       "invalid_profile_friday": "Ungültige Abholzeit für Freitag. Sekunden müssen 00 sein.",
       "removal_not_confirmed": "Bitte bestätige das Entfernen ausdrücklich.",
-      "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden."
+      "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden.",
+      "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
