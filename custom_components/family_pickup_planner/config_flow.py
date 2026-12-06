@@ -4,7 +4,10 @@ from datetime import date
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
-from homeassistant.helpers import selector
+from homeassistant.helpers import selector, config_validation as cv
+import logging
+
+_LOGGER = logging.getLogger(__name__)
 
 from .const import DOMAIN
 from .models import DAYS, ValidationError, defaults, new_id, profile, validate, color_hex, color_rgb
@@ -116,8 +119,25 @@ class PlannerForms:
             suggested = {k:v + ":00" for k,v in max(child["profiles"], key=lambda p:p["from"])["times"].items() if v is not None}
         if user_input is not None:
             try:
-                times = {day: user_input.get(day) for day in DAYS}
-                p = profile(user_input["from"], times)
+                try:
+                    effective = cv.date(user_input["from"]).isoformat()
+                except (vol.Invalid, TypeError, ValueError):
+                    return self._form("profile_details", schema, user_input, "invalid_profile_date")
+                times = {}
+                for day in DAYS:
+                    raw = user_input.get(day)
+                    if raw is None or raw == "":
+                        times[day] = None
+                        continue
+                    try:
+                        parsed = cv.time(raw)
+                        if parsed.second or parsed.microsecond or parsed.tzinfo is not None:
+                            raise ValueError("minute precision required")
+                        times[day] = parsed.strftime("%H:%M")
+                    except (vol.Invalid, TypeError, ValueError):
+                        _LOGGER.debug("Invalid pickup time for %s (type %s)", day, type(raw).__name__)
+                        return self._form("profile_details", schema, user_input, "invalid_profile_" + day)
+                p = profile(effective, times)
                 child["profiles"] = sorted([x for x in child["profiles"] if x["from"] != p["from"]] + [p], key=lambda x:x["from"])
                 return await self.async_step_menu()
             except ValidationError as err:
