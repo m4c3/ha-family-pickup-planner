@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.0-alpha.9
+
+### Improvements
+
+- Store pickup assignments and childcare absences locally in Home Assistant with atomic multi-record saves and stale-write protection.
+- Remove external pickup calendar configuration, write operations and legacy adoption. Personal availability and holiday calendars remain read-only.
+- Expose a read-only native Home Assistant calendar projection.
+- Manage effective-dated pickup profiles, individual travel overrides and upcoming absences; retain stable caregiver IDs.
+- Add optional morning pickup summaries, unassigned-pickup warnings, departure reminders, same-day change and conflict alerts, and dashboard links via dedicated HA notify actions.
+- Register versioned Lovelace resources automatically in storage mode.
+- Simplify the integration logo and update documentation and acceptance tests.
+
+### Upgrade notes
+
+**Breaking change:** Existing configuration is retained, but the new local pickup plan starts empty. External pickup events are deliberately not imported or deleted. Back up Home Assistant before upgrading, restart after installation and refresh the frontend if necessary. Do not remove and re-add the integration to upgrade.
+
+Push notifications are disabled by default and can be configured individually. Changes are detected during running HA sessions only; missed morning notifications are not replayed. Departure reminders are estimates and are skipped when the route is unknown. Editing remains restricted to HA administrators. Live HA behavior, notification delivery, native calendar refresh and performance still require practical testing. This is an experimental prerelease.
+
 ## 0.1.0-alpha.8
 
 ### Improvements
