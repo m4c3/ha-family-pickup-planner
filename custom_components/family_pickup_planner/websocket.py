@@ -363,7 +363,8 @@ async def ws_availability(hass, connection, msg):
 async def ws_travel_override(hass, connection, msg):
     try:
         # This changes persistent settings, not calendar data.
-        connection.require_admin()
+        if not connection.user.is_admin:
+            raise Unauthorized()
         planner, revision, settings = context(hass, msg)
         authorize(connection, settings)
         day = parse_day(msg["date"]).isoformat()
