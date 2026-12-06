@@ -48,3 +48,5 @@
 - Card appearance is per Lovelace card: show_title defaults to false, title is optional/localized, show_logo defaults to true when a title is shown. Preserve unrelated card configuration when emitting config-changed.
 
 - Per-card show_conflict_reasons defaults to true; false hides inline reason details only, retaining conflict summaries and button tooltips.
+
+- Caregivers without personal calendars are deliberately unchecked: no visible availability icon or inline warning; do not treat them as confirmed available. Configured but unavailable calendars retain uncertainty warnings.
