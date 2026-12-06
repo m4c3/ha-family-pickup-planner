@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.1-alpha.1
+
+### Improvements
+
+- Add per-card appearance settings in the visual Lovelace editor: optional heading, custom title, optional logo and visibility of detailed conflict reasons.
+- Hide the card heading by default.
+- Remove redundant availability warnings and status icons for caregivers without a configured personal calendar. A configured but unavailable calendar still shows uncertainty.
+- Simplify week navigation to previous and next arrows while preserving automatic weekend rollover.
+- Consolidate previous-week copying, childcare absence ranges and upcoming absence overview into one menu in the week navigation row, removing the second toolbar row. Copy confirmation remains intact.
+
+### Upgrade notes
+
+Existing local plans and integration settings are retained. The card now hides its heading by default; enable it in the visual editor or set show_title: true in YAML. Detailed conflict reasons remain enabled by default. Restart Home Assistant after updating and refresh the frontend if necessary.
+
+The patch version advances and the alpha counter restarts to work around observed prerelease ordering issues in Marketplace/HACS. Earlier releases remain unchanged. Live verification of card settings, mobile layout, update discovery and departure notifications is still required. This is an experimental prerelease.
+
 ## 0.1.0-alpha.10
 
 ### Improvements
