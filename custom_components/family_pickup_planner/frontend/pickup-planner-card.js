@@ -54,11 +54,11 @@ class FamilyPickupPlannerCard extends HTMLElement {
   if(seq===this._seq&&this._data)this.checkAll(seq);
  }
  async checkAll(seq){
-  const data=this._data,checks={};
+  const data=this._data,checks={},requests=new Map();
   for(const day of data.days)for(const row of day.children){
    if(!row.caregiver_id||row.status!=="pickup"||day.holidays.length)continue;
    const key=day.date+row.child_id;
-   try{checks[key]=await this.rpc("conflicts",{date:day.date,child_id:row.child_id,caregiver_id:row.caregiver_id,time:row.actual_time||row.regular_time});}
+   try{const time=row.actual_time||row.regular_time,requestKey=JSON.stringify([day.date,row.caregiver_id,time]);if(!requests.has(requestKey))requests.set(requestKey,this.rpc("conflicts",{date:day.date,child_id:row.child_id,caregiver_id:row.caregiver_id,time}));checks[key]=await requests.get(requestKey);}
    catch(e){checks[key]={status:"unknown",warnings:[]};}
    if(seq!==this._seq)return;
   }
