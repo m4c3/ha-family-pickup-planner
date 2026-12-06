@@ -1,3 +1,5 @@
+> Historical alpha documentation. External pickup calendar writing and adoption are obsolete. Current architecture: [local storage](local-storage.md), [acceptance tests](test-plan.md), and repository AGENTS.md. Do not follow old external pickup setup instructions.
+
 # Requirements (approved product design)
 
 ## Weekly planner

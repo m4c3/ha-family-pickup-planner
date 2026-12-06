@@ -1,3 +1,5 @@
+> Historical alpha documentation. External pickup calendar writing and adoption are obsolete. Current architecture: [local storage](local-storage.md), [acceptance tests](test-plan.md), and repository AGENTS.md. Do not follow old external pickup setup instructions.
+
 # Configuration (development preview)
 
 Add the integration, set general settings, then use the configuration menu to add children, caregivers, workplace routes and effective-dated booking profiles. Each child needs a dedicated pickup calendar. Regular pickup profiles may be added later; setup can be saved without them. The dashboard distinguishes missing profiles from explicitly blank weekdays. Caregiver availability calendars are optional. A blank weekday means no regular care. Adding a profile for an existing effective date replaces that profile; other dates are preserved. Save through the menu. Configure later via the integration options.

@@ -1,3 +1,5 @@
+> Historical alpha documentation. External pickup calendar writing and adoption are obsolete. Current architecture: [local storage](local-storage.md), [acceptance tests](test-plan.md), and repository AGENTS.md. Do not follow old external pickup setup instructions.
+
 # Local alpha test checklist (not a release)
 
 1. Back up Home Assistant and create dedicated disposable pickup calendars. Do not select real pickup calendars initially.
