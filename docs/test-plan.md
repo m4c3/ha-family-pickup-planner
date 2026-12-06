@@ -76,3 +76,10 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 | G11 | Add overlapping appointment | Optional confirmed conflict notification; no duplicate for same person/time |
 | G12 | Configure local dashboard path | Push opens selected dashboard on Android/iOS |
 | G13 | Leave advanced toggles off | Only configured morning messages sent |
+
+## H — Planning week navigation
+
+- H01: Friday opens current week; Saturday and Sunday open next Monday's week; Monday opens current week.
+- H02: An open dashboard following the default advances on Saturday without interrupting a save or dialog.
+- H03: Manual navigation remains on the selected week until the default-week button is pressed.
+- H04: Absence range calculations retain ordinary Monday-of-date behavior.
