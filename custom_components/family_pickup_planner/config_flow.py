@@ -5,7 +5,6 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector, config_validation as cv
-from homeassistant.components.calendar import CalendarEntityFeature
 from homeassistant.util import dt as dt_util
 import logging
 
@@ -88,7 +87,7 @@ class PlannerForms:
         if user_input is not None:
             self._put({**user_input, "color": color_hex(user_input.get("color")), "person_entity": user_input.get("person_entity"), "profiles": old.get("profiles", [])})
             return await self.async_step_menu()
-        return self._form("child_details", {vol.Required("name"): str, vol.Required("calendar"): entity_selector("calendar"), vol.Optional("color"): selector.ColorRGBSelector(), vol.Optional("person_entity"): entity_selector("person")}, {k:color_rgb(v) if k == "color" else v for k,v in old.items() if k in ("name","calendar","color","person_entity") and v is not None})
+        return self._form("child_details", {vol.Required("name"): str, vol.Optional("color"): selector.ColorRGBSelector(), vol.Optional("person_entity"): entity_selector("person")}, {k:color_rgb(v) if k == "color" else v for k,v in old.items() if k in ("name","color","person_entity") and v is not None})
 
     async def async_step_caregiver_details(self, user_input=None):
         old = self._old()
@@ -211,13 +210,6 @@ class PlannerForms:
             return self.async_show_form(step_id="invalid", data_schema=vol.Schema({}), errors={"base": str(err)})
         # Inspect advertised features only; do not perform destructive test writes.
         problems = []
-        required = int(CalendarEntityFeature.CREATE_EVENT | CalendarEntityFeature.UPDATE_EVENT | CalendarEntityFeature.DELETE_EVENT)
-        for child in data["children"]:
-            state = self.hass.states.get(child["calendar"])
-            if state is None or state.state in ("unknown", "unavailable"):
-                problems.append(child["calendar"] + ": unavailable")
-            elif int(state.attributes.get("supported_features", 0)) & required != required:
-                problems.append(child["calendar"] + ": create/update/delete required")
         for route in data["routes"]:
             state = self.hass.states.get(route["sensor"])
             if state is None or state.state in ("unknown", "unavailable") or state.attributes.get("unit_of_measurement") not in ("min", "minutes"):
