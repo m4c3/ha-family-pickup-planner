@@ -41,7 +41,8 @@
         "data": {
           "item": "Zu entfernenden Eintrag auswählen",
           "confirm": "Entfernen bestätigen"
-        }
+        },
+        "description": "Der ausgewählte Eintrag wird aus der Konfiguration entfernt, sobald du die Konfiguration speicherst. Bereits vorhandene Kalendereinträge bleiben unverändert erhalten."
       },
       "child_details": {
         "title": "Kind hinzufügen oder bearbeiten",
@@ -91,7 +92,7 @@
       "finish": {
         "title": "Konfiguration speichern",
         "data": {},
-        "description": "Du kannst die Konfiguration auch ohne reguläre Abholzeiten speichern. Fehlende Abholzeiten lassen sich später in den Integrationseinstellungen ergänzen."
+        "description": "Überprüfe deine Konfiguration vor dem Speichern.\n\n- Kinder: {children}\n- Abholpersonen: {caregivers}\n- Arbeitsorte: {routes}\n- Kinder mit hinterlegten Abholzeitprofilen: {profiles} von {children}\n\nFehlende Abholzeiten kannst du später ergänzen. Beim Speichern werden keine Kalendereinträge erstellt, geändert oder gelöscht."
       },
       "invalid": {
         "title": "Konfiguration korrigieren",
@@ -132,7 +133,9 @@
       "invalid_profile_tuesday": "Ungültige Abholzeit für Dienstag. Sekunden müssen 00 sein.",
       "invalid_profile_wednesday": "Ungültige Abholzeit für Mittwoch. Sekunden müssen 00 sein.",
       "invalid_profile_thursday": "Ungültige Abholzeit für Donnerstag. Sekunden müssen 00 sein.",
-      "invalid_profile_friday": "Ungültige Abholzeit für Freitag. Sekunden müssen 00 sein."
+      "invalid_profile_friday": "Ungültige Abholzeit für Freitag. Sekunden müssen 00 sein.",
+      "removal_not_confirmed": "Bitte bestätige das Entfernen ausdrücklich.",
+      "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden."
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
@@ -181,7 +184,8 @@
         "data": {
           "item": "Zu entfernenden Eintrag auswählen",
           "confirm": "Entfernen bestätigen"
-        }
+        },
+        "description": "Der ausgewählte Eintrag wird aus der Konfiguration entfernt, sobald du die Konfiguration speicherst. Bereits vorhandene Kalendereinträge bleiben unverändert erhalten."
       },
       "child_details": {
         "title": "Kind hinzufügen oder bearbeiten",
@@ -231,7 +235,7 @@
       "finish": {
         "title": "Konfiguration speichern",
         "data": {},
-        "description": "Du kannst die Konfiguration auch ohne reguläre Abholzeiten speichern. Fehlende Abholzeiten lassen sich später in den Integrationseinstellungen ergänzen."
+        "description": "Überprüfe deine Konfiguration vor dem Speichern.\n\n- Kinder: {children}\n- Abholpersonen: {caregivers}\n- Arbeitsorte: {routes}\n- Kinder mit hinterlegten Abholzeitprofilen: {profiles} von {children}\n\nFehlende Abholzeiten kannst du später ergänzen. Beim Speichern werden keine Kalendereinträge erstellt, geändert oder gelöscht."
       },
       "invalid": {
         "title": "Konfiguration korrigieren",
@@ -272,7 +276,9 @@
       "invalid_profile_tuesday": "Ungültige Abholzeit für Dienstag. Sekunden müssen 00 sein.",
       "invalid_profile_wednesday": "Ungültige Abholzeit für Mittwoch. Sekunden müssen 00 sein.",
       "invalid_profile_thursday": "Ungültige Abholzeit für Donnerstag. Sekunden müssen 00 sein.",
-      "invalid_profile_friday": "Ungültige Abholzeit für Freitag. Sekunden müssen 00 sein."
+      "invalid_profile_friday": "Ungültige Abholzeit für Freitag. Sekunden müssen 00 sein.",
+      "removal_not_confirmed": "Bitte bestätige das Entfernen ausdrücklich.",
+      "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden."
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
