@@ -20,3 +20,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --check custom_components/family_pickup_planner/frontend/pickup-planner-card.js
+
+      - run: TZ=Europe/Berlin node tests/test_planning_week.cjs
