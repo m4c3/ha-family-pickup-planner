@@ -5,6 +5,8 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector, config_validation as cv
+from homeassistant.components.calendar import CalendarEntityFeature
+from homeassistant.util import dt as dt_util
 import logging
 
 _LOGGER = logging.getLogger(__name__)
@@ -107,18 +109,38 @@ class PlannerForms:
             return await self.async_step_child()
         if user_input is not None:
             self.profile_child = user_input["item"]
-            return await self.async_step_profile_details()
+            return await self.async_step_profile_select()
         return self._form("profile", {vol.Required("item"): self._choice(self.draft["children"], False)})
+
+    async def async_step_profile_select(self, user_input=None):
+        child = next(x for x in self.draft["children"] if x["id"] == self.profile_child)
+        german = self.hass.config.language.startswith("de")
+        items = [{"id": "new", "name": "Neues Profil" if german else "New profile"}]
+        items += [{"id": p["from"], "name": p["from"] + " · " +
+                   " / ".join(p["times"][day] or "–" for day in DAYS)} for p in child["profiles"]]
+        if user_input is not None:
+            self.profile_date = user_input["item"]
+            if self.profile_date not in {x["id"] for x in items}:
+                return self._form("profile_select", {vol.Required("item"): self._choice(items, False)}, error="invalid_profile")
+            return await self.async_step_profile_details()
+        return self._form("profile_select", {vol.Required("item", default="new"): self._choice(items, False)})
 
     async def async_step_profile_details(self, user_input=None):
         child = next(x for x in self.draft["children"] if x["id"] == self.profile_child)
-        schema = {vol.Required("from", default=date.today().isoformat()): selector.DateSelector(),
+        schema = {vol.Required("from", default=dt_util.now().date().isoformat()): selector.DateSelector(),
                   vol.Optional("copy_monday", default=False): selector.BooleanSelector(),
                   **{vol.Optional(day): selector.TimeSelector() for day in DAYS}}
+        selected = next((p for p in child["profiles"] if p["from"] == self.profile_date), None)
         suggested = {}
-        if child["profiles"]:
+        if selected:
+            suggested = {"from": selected["from"], **{k:v + ":00" for k,v in selected["times"].items() if v is not None}}
+            schema[vol.Optional("delete_profile", default=False)] = selector.BooleanSelector()
+        elif child["profiles"]:
             suggested = {k:v + ":00" for k,v in max(child["profiles"], key=lambda p:p["from"])["times"].items() if v is not None}
         if user_input is not None:
+            if selected and user_input.get("delete_profile"):
+                child["profiles"] = [p for p in child["profiles"] if p["from"] != selected["from"]]
+                return await self.async_step_menu()
             try:
                 try:
                     effective = cv.date(user_input["from"]).isoformat()
@@ -184,10 +206,32 @@ class PlannerForms:
             data = validate(self.draft)
         except ValidationError as err:
             return self.async_show_form(step_id="invalid", data_schema=vol.Schema({}), errors={"base": str(err)})
+        # Inspect advertised features only; do not perform destructive test writes.
+        problems = []
+        required = int(CalendarEntityFeature.CREATE_EVENT | CalendarEntityFeature.UPDATE_EVENT | CalendarEntityFeature.DELETE_EVENT)
+        for child in data["children"]:
+            state = self.hass.states.get(child["calendar"])
+            if state is None or state.state in ("unknown", "unavailable"):
+                problems.append(child["calendar"] + ": unavailable")
+            elif int(state.attributes.get("supported_features", 0)) & required != required:
+                problems.append(child["calendar"] + ": create/update/delete required")
+        for route in data["routes"]:
+            state = self.hass.states.get(route["sensor"])
+            if state is None or state.state in ("unknown", "unavailable") or state.attributes.get("unit_of_measurement") not in ("min", "minutes"):
+                problems.append(route["sensor"] + ": unavailable or invalid unit")
+            else:
+                try:
+                    from .models import minutes
+                    minutes(float(state.state))
+                except (ValueError, TypeError):
+                    problems.append(route["sensor"] + ": invalid value")
+        if user_input is not None and problems and not user_input.get("accept_warnings"):
+            user_input = None
         if user_input is None:
             return self.async_show_form(
-                step_id="finish", data_schema=vol.Schema({}),
+                step_id="finish", data_schema=vol.Schema({vol.Required("accept_warnings", default=False): selector.BooleanSelector()} if problems else {}),
                 description_placeholders={
+                    "warnings": "\n".join(problems) if problems else "–",
                     "children": str(len(data["children"])),
                     "caregivers": str(len(data["caregivers"])),
                     "routes": str(len(data["routes"])),
@@ -233,6 +277,7 @@ class PlannerOptionsFlow(PlannerForms, config_entries.OptionsFlow):
                 step_id="finish", data_schema=vol.Schema({}),
                 errors={"base": "storage_failed"},
                 description_placeholders={
+                    "warnings": "–",
                     "children": str(len(data["children"])),
                     "caregivers": str(len(data["caregivers"])),
                     "routes": str(len(data["routes"])),

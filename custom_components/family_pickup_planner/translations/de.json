@@ -85,14 +85,17 @@
           "wednesday": "Mittwoch – Abholzeit",
           "thursday": "Donnerstag – Abholzeit",
           "friday": "Freitag – Abholzeit",
-          "copy_monday": "Montagszeit auf alle Wochentage übernehmen"
+          "copy_monday": "Montagszeit auf alle Wochentage übernehmen",
+          "delete_profile": "Ausgewähltes Profil entfernen"
         },
-        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt. Aktiviere die Montagsübernahme und bestätige mit OK. Anschließend kannst du die vorausgefüllten Zeiten anpassen und speichern."
+        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt. Aktiviere die Montagsübernahme und bestätige mit OK. Anschließend kannst du die vorausgefüllten Zeiten anpassen und speichern. Beim Ändern des Gültigkeitsdatums entsteht ein neues Profil."
       },
       "finish": {
         "title": "Konfiguration speichern",
-        "data": {},
-        "description": "Überprüfe deine Konfiguration vor dem Speichern.\n\n- Kinder: {children}\n- Abholpersonen: {caregivers}\n- Arbeitsorte: {routes}\n- Kinder mit hinterlegten Abholzeitprofilen: {profiles} von {children}\n\nFehlende Abholzeiten kannst du später ergänzen. Beim Speichern werden keine Kalendereinträge erstellt, geändert oder gelöscht."
+        "data": {
+          "accept_warnings": "Trotz technischer Hinweise speichern"
+        },
+        "description": "Überprüfe deine Konfiguration vor dem Speichern.\n\n- Kinder: {children}\n- Abholpersonen: {caregivers}\n- Arbeitsorte: {routes}\n- Kinder mit hinterlegten Abholzeitprofilen: {profiles} von {children}\n\nFehlende Abholzeiten kannst du später ergänzen. Beim Speichern werden keine Kalendereinträge erstellt, geändert oder gelöscht.\n\nTechnische Hinweise (Entitäten und Funktionen):\n{warnings}"
       },
       "invalid": {
         "title": "Konfiguration korrigieren",
@@ -115,6 +118,13 @@
       },
       "user": {
         "title": "Abholplanung"
+      },
+      "profile_select": {
+        "title": "Abholzeitprofil auswählen",
+        "description": "Bestehendes Profil bearbeiten oder ein neues Gültigkeitsdatum anlegen.",
+        "data": {
+          "item": "Profil"
+        }
       }
     },
     "error": {
@@ -228,14 +238,17 @@
           "wednesday": "Mittwoch – Abholzeit",
           "thursday": "Donnerstag – Abholzeit",
           "friday": "Freitag – Abholzeit",
-          "copy_monday": "Montagszeit auf alle Wochentage übernehmen"
+          "copy_monday": "Montagszeit auf alle Wochentage übernehmen",
+          "delete_profile": "Ausgewähltes Profil entfernen"
         },
-        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt. Aktiviere die Montagsübernahme und bestätige mit OK. Anschließend kannst du die vorausgefüllten Zeiten anpassen und speichern."
+        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt. Aktiviere die Montagsübernahme und bestätige mit OK. Anschließend kannst du die vorausgefüllten Zeiten anpassen und speichern. Beim Ändern des Gültigkeitsdatums entsteht ein neues Profil."
       },
       "finish": {
         "title": "Konfiguration speichern",
-        "data": {},
-        "description": "Überprüfe deine Konfiguration vor dem Speichern.\n\n- Kinder: {children}\n- Abholpersonen: {caregivers}\n- Arbeitsorte: {routes}\n- Kinder mit hinterlegten Abholzeitprofilen: {profiles} von {children}\n\nFehlende Abholzeiten kannst du später ergänzen. Beim Speichern werden keine Kalendereinträge erstellt, geändert oder gelöscht."
+        "data": {
+          "accept_warnings": "Trotz technischer Hinweise speichern"
+        },
+        "description": "Überprüfe deine Konfiguration vor dem Speichern.\n\n- Kinder: {children}\n- Abholpersonen: {caregivers}\n- Arbeitsorte: {routes}\n- Kinder mit hinterlegten Abholzeitprofilen: {profiles} von {children}\n\nFehlende Abholzeiten kannst du später ergänzen. Beim Speichern werden keine Kalendereinträge erstellt, geändert oder gelöscht.\n\nTechnische Hinweise (Entitäten und Funktionen):\n{warnings}"
       },
       "invalid": {
         "title": "Konfiguration korrigieren",
@@ -258,6 +271,13 @@
       },
       "user": {
         "title": "Abholplanung"
+      },
+      "profile_select": {
+        "title": "Abholzeitprofil auswählen",
+        "description": "Bestehendes Profil bearbeiten oder ein neues Gültigkeitsdatum anlegen.",
+        "data": {
+          "item": "Profil"
+        }
       }
     },
     "error": {

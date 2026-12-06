@@ -85,14 +85,17 @@
           "wednesday": "Wednesday – pickup time",
           "thursday": "Thursday – pickup time",
           "friday": "Friday – pickup time",
-          "copy_monday": "Copy Monday time to all weekdays"
+          "copy_monday": "Copy Monday time to all weekdays",
+          "delete_profile": "Remove selected profile"
         },
-        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced.Enable Monday copying and confirm with OK. You can then adjust the prefilled times and save."
+        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced.Enable Monday copying and confirm with OK. You can then adjust the prefilled times and save. Changing the effective date creates a new profile."
       },
       "finish": {
         "title": "Save configuration",
-        "data": {},
-        "description": "Review your configuration before saving.\n\n- Children: {children}\n- Caregivers: {caregivers}\n- Workplaces: {routes}\n- Children with pickup schedules: {profiles} of {children}\n\nMissing pickup times can be added later. Saving does not create, change or delete calendar events."
+        "data": {
+          "accept_warnings": "Save despite technical warnings"
+        },
+        "description": "Review your configuration before saving.\n\n- Children: {children}\n- Caregivers: {caregivers}\n- Workplaces: {routes}\n- Children with pickup schedules: {profiles} of {children}\n\nMissing pickup times can be added later. Saving does not create, change or delete calendar events.\n\nTechnical checks (entities and capabilities):\n{warnings}"
       },
       "invalid": {
         "title": "Correct configuration",
@@ -115,6 +118,13 @@
       },
       "user": {
         "title": "Family Pickup Planner"
+      },
+      "profile_select": {
+        "title": "Select pickup schedule",
+        "description": "Edit an existing profile or add a new effective date.",
+        "data": {
+          "item": "Profile"
+        }
       }
     },
     "error": {
@@ -228,14 +238,17 @@
           "wednesday": "Wednesday – pickup time",
           "thursday": "Thursday – pickup time",
           "friday": "Friday – pickup time",
-          "copy_monday": "Copy Monday time to all weekdays"
+          "copy_monday": "Copy Monday time to all weekdays",
+          "delete_profile": "Remove selected profile"
         },
-        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced.Enable Monday copying and confirm with OK. You can then adjust the prefilled times and save."
+        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced.Enable Monday copying and confirm with OK. You can then adjust the prefilled times and save. Changing the effective date creates a new profile."
       },
       "finish": {
         "title": "Save configuration",
-        "data": {},
-        "description": "Review your configuration before saving.\n\n- Children: {children}\n- Caregivers: {caregivers}\n- Workplaces: {routes}\n- Children with pickup schedules: {profiles} of {children}\n\nMissing pickup times can be added later. Saving does not create, change or delete calendar events."
+        "data": {
+          "accept_warnings": "Save despite technical warnings"
+        },
+        "description": "Review your configuration before saving.\n\n- Children: {children}\n- Caregivers: {caregivers}\n- Workplaces: {routes}\n- Children with pickup schedules: {profiles} of {children}\n\nMissing pickup times can be added later. Saving does not create, change or delete calendar events.\n\nTechnical checks (entities and capabilities):\n{warnings}"
       },
       "invalid": {
         "title": "Correct configuration",
@@ -258,6 +271,13 @@
       },
       "user": {
         "title": "Family Pickup Planner"
+      },
+      "profile_select": {
+        "title": "Select pickup schedule",
+        "description": "Edit an existing profile or add a new effective date.",
+        "data": {
+          "item": "Profile"
+        }
       }
     },
     "error": {
