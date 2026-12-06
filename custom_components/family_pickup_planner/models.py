@@ -90,7 +90,17 @@ def validate(settings):
         child["profiles"] = sorted([profile(p["from"], p["times"]) for p in child["profiles"]], key=lambda p: p["from"])
         if len({p["from"] for p in child["profiles"]}) != len(child["profiles"]):
             raise ValidationError("duplicate_profile")
+    aliases = {}
     for person in caregivers:
+        old = person.get("aliases", [])
+        if not isinstance(old, list):
+            raise ValidationError("invalid_name")
+        person["aliases"] = sorted(set(name(x) for x in old) - {person["name"]})
+        for label in [person["name"], *person["aliases"]]:
+            key = label.casefold()
+            if key in aliases and aliases[key] != person["id"]:
+                raise ValidationError("duplicate_name")
+            aliases[key] = person["id"]
         if person.get("calendar"):
             if entity(person["calendar"], "calendar") in pickups:
                 raise ValidationError("duplicate_calendar")
@@ -104,7 +114,26 @@ def validate(settings):
     data["home_location"] = name(data["home_location"])
     if any(r["name"].casefold() == data["home_location"].casefold() for r in routes):
         raise ValidationError("duplicate_name")
+    overrides = data.get("travel_overrides", {})
+    if not isinstance(overrides, dict):
+        raise ValidationError("invalid_minutes")
+    normalized = {}
+    for day, entries in overrides.items():
+        try:
+            if date.fromisoformat(day).isoformat() != day or not isinstance(entries, dict):
+                raise ValueError
+        except (ValueError, TypeError) as err:
+            raise ValidationError("invalid_minutes") from err
+        for key, value in entries.items():
+            if key in {p["id"] for p in caregivers}:
+                normalized.setdefault(day, {})[key] = minutes(value)
+    data["travel_overrides"] = normalized
     return data
+
+
+def caregiver_for_summary(settings, summary):
+    matches = [p for p in settings["caregivers"] if summary in {n + " holt ab" for n in [p["name"], *p.get("aliases", [])]}]
+    return matches[0]["id"] if len(matches) == 1 else None
 
 
 def pickup_time(child, day):
