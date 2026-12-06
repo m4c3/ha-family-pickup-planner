@@ -153,8 +153,10 @@ node --check custom_components/family_pickup_planner/frontend/pickup-planner-car
 
 Keep this file current when architecture, safety rules, workflows or scope change. Do not include real family names, personal calendar identifiers, addresses, tokens or local configuration in this public repository.
 
-Performance: bounded concurrent read-only requests, sequential verified mutations. No-op assignments may return the fresh matching read without another verification request. Absence protection is enforced in preflight and immediate mutation checks. Deduplicate identical caregiver/date/time advisory requests within one refresh, never across refreshes.
+Performance: bounded concurrent read-only requests and up to four independent calendar write groups, sequential verified mutations within each calendar. No-op assignments may return the fresh matching read without another verification request. Absence protection is enforced in preflight and immediate mutation checks. Use the weekly availability API to read each readable caregiver calendar once per refresh, then evaluate all visible slots locally. No cross-refresh calendar cache.
 
 For travel debugging, use opt-in DEBUG logging in conflict.py; log source, numeric sensor reading, offset, total, end/pickup/arrival/slack and status, never private event titles or raw locations. Absence calendar title includes the reason when present; dashboard remains compact.
 
 Performance diagnostics use diagnostics.measure with monotonic time and no event content. DEBUG includes calendar operations, WebSocket handler duration, verification, preflight and settings lock wait; slow calendar operations (>=2s) warn. A WebSocket timing outcome is not a substitute for verified write status. Do not log raw requests or credentials.
+
+Independent write groups may complete after another calendar fails; report verified, uncertain and not_attempted per target, with no automatic rollback. Startup retries must recover after unknown_command without manual page reload. Availability badges are advisory and must visually override selected person colors on conflict or unknown status.

@@ -16,3 +16,7 @@ Known limitations: HA runtime integration and actual CalDAV backend not tested; 
 The adopt command requires entry_id, revision, date, child_id, uid, expected fingerprint and confirmed=true. Only exact configured caregiver event titles qualify; five-minute, non-recurring events only. Assign checks existing sibling assignments at equal times and rejects differing caregiver names. This is a preflight check, not an atomic transaction against external calendar clients.
 
 Planner mutations hold the settings repository lock for the entire operation, including permission checks and calendar writes. Concurrent configuration edits cannot change the active mappings during a mutation. External calendar clients are not covered by this lock.
+
+## Weekly availability
+
+`family_pickup_planner/availability` accepts `entry_id`, `revision`, `monday` and `slots` (up to 1000 `{date,time}` objects within the week). It returns `results` with date, time, caregiver_id, status and warning codes. A readable personal calendar is read once per unique entity per request. Unreadable/failed calendars remain unknown; no personal titles or locations are returned. This is advisory and does not change write authorization.
