@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.0-alpha.7
+
+### Improvements
+
+- Show availability for every caregiver before assignment, with red conflict indicators, orange uncertainty indicators and neutral unchecked states. Assignments remain possible despite advisory warnings.
+- Fetch each readable caregiver calendar once per weekly availability request, then calculate conflicts locally for all relevant pickup times.
+- Run up to four independent calendar write groups concurrently while keeping writes within each calendar sequential and verifying actual mutations.
+- Combine duplicate conflict messages and distinguish partially assigned pickups.
+- Allow explicitly adopting the regular pickup time when an existing appointment differs from the schedule.
+- Refine integrated dialogs, localize dates and clarify the previous-week replacement confirmation.
+
+### Bug fixes
+
+- Automatically retry connecting when the planner is unavailable during Home Assistant startup.
+- Remove redundant open status text from the daily overview.
+- Avoid duplicated version numbers in Marketplace release headings.
+
+### Upgrade notes
+
+Existing settings and calendar events are retained. Restart Home Assistant after updating and refresh the browser if the previous card is cached. Independent calendar writes may partially succeed if another calendar fails; inspect the reported outcome before retrying. This is an experimental alpha: real CalDAV performance, Waze route matching and the new browser interactions still require practical verification. Enable DEBUG for custom_components.family_pickup_planner for diagnostic measurements.
+
 ## 0.1.0-alpha.6
 
 ### Improvements
