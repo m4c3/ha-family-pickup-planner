@@ -156,15 +156,25 @@ class PlannerForms:
         return self._form("profile_details", schema, suggested)
 
     async def async_step_remove(self, user_input=None):
-        items = [dict(id=group + ":" + x["id"], name=x["name"] + " (" + group + ")")
-                 for group in ("children", "caregivers", "routes") for x in self.draft[group]]
+        german = getattr(self.hass.config, "language", "en").startswith("de")
+        labels = {"children": "Kind" if german else "Child",
+                  "caregivers": "Abholperson" if german else "Caregiver",
+                  "routes": "Arbeitsort" if german else "Workplace"}
+        items = [dict(id=group + ":" + x["id"], name=x["name"] + " (" + labels[group] + ")")
+                 for group in labels for x in self.draft[group]]
         if not items:
             return await self.async_step_menu()
+        schema = {vol.Required("item"): self._choice(items, False),
+                  vol.Required("confirm", default=False): selector.BooleanSelector()}
         if user_input is not None:
+            if user_input.get("confirm") is not True:
+                return self._form("remove", schema, user_input, "removal_not_confirmed")
+            if user_input.get("item") not in {x["id"] for x in items}:
+                return self._form("remove", schema, error="invalid_remove_item")
             group, item = user_input["item"].split(":", 1)
             self.draft[group] = [x for x in self.draft[group] if x["id"] != item]
             return await self.async_step_menu()
-        return self._form("remove", {vol.Required("item"): self._choice(items, False), vol.Required("confirm"): vol.In([True])})
+        return self._form("remove", schema)
 
     async def async_step_invalid(self, user_input=None):
         return await self.async_step_menu()
@@ -175,7 +185,15 @@ class PlannerForms:
         except ValidationError as err:
             return self.async_show_form(step_id="invalid", data_schema=vol.Schema({}), errors={"base": str(err)})
         if user_input is None:
-            return self._form("finish", {})
+            return self.async_show_form(
+                step_id="finish", data_schema=vol.Schema({}),
+                description_placeholders={
+                    "children": str(len(data["children"])),
+                    "caregivers": str(len(data["caregivers"])),
+                    "routes": str(len(data["routes"])),
+                    "profiles": str(sum(bool(child["profiles"]) for child in data["children"])),
+                },
+            )
         return await self._persist(data)
 
 
@@ -211,5 +229,14 @@ class PlannerOptionsFlow(PlannerForms, config_entries.OptionsFlow):
         except ValueError:
             return self.async_abort(reason="stale_settings")
         except OSError:
-            return self._form("finish", {}, error="storage_failed")
+            return self.async_show_form(
+                step_id="finish", data_schema=vol.Schema({}),
+                errors={"base": "storage_failed"},
+                description_placeholders={
+                    "children": str(len(data["children"])),
+                    "caregivers": str(len(data["caregivers"])),
+                    "routes": str(len(data["routes"])),
+                    "profiles": str(sum(bool(child["profiles"]) for child in data["children"])),
+                },
+            )
         return self.async_create_entry(data={})

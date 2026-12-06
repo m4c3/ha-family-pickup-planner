@@ -41,7 +41,8 @@
         "data": {
           "item": "Select item to remove",
           "confirm": "Confirm removal"
-        }
+        },
+        "description": "The selected item will be removed from the configuration when you save it. Existing calendar events remain unchanged."
       },
       "child_details": {
         "title": "Add or edit child",
@@ -91,7 +92,7 @@
       "finish": {
         "title": "Save configuration",
         "data": {},
-        "description": "You can save the configuration without regular pickup times and add them later in integration settings."
+        "description": "Review your configuration before saving.\n\n- Children: {children}\n- Caregivers: {caregivers}\n- Workplaces: {routes}\n- Children with pickup schedules: {profiles} of {children}\n\nMissing pickup times can be added later. Saving does not create, change or delete calendar events."
       },
       "invalid": {
         "title": "Correct configuration",
@@ -132,7 +133,9 @@
       "invalid_profile_tuesday": "Invalid pickup time for tuesday. Seconds must be 00.",
       "invalid_profile_wednesday": "Invalid pickup time for wednesday. Seconds must be 00.",
       "invalid_profile_thursday": "Invalid pickup time for thursday. Seconds must be 00.",
-      "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00."
+      "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00.",
+      "removal_not_confirmed": "Please explicitly confirm removal.",
+      "invalid_remove_item": "The selected item no longer exists."
     },
     "abort": {
       "already_configured": "A planner already exists",
@@ -181,7 +184,8 @@
         "data": {
           "item": "Select item to remove",
           "confirm": "Confirm removal"
-        }
+        },
+        "description": "The selected item will be removed from the configuration when you save it. Existing calendar events remain unchanged."
       },
       "child_details": {
         "title": "Add or edit child",
@@ -231,7 +235,7 @@
       "finish": {
         "title": "Save configuration",
         "data": {},
-        "description": "You can save the configuration without regular pickup times and add them later in integration settings."
+        "description": "Review your configuration before saving.\n\n- Children: {children}\n- Caregivers: {caregivers}\n- Workplaces: {routes}\n- Children with pickup schedules: {profiles} of {children}\n\nMissing pickup times can be added later. Saving does not create, change or delete calendar events."
       },
       "invalid": {
         "title": "Correct configuration",
@@ -272,7 +276,9 @@
       "invalid_profile_tuesday": "Invalid pickup time for tuesday. Seconds must be 00.",
       "invalid_profile_wednesday": "Invalid pickup time for wednesday. Seconds must be 00.",
       "invalid_profile_thursday": "Invalid pickup time for thursday. Seconds must be 00.",
-      "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00."
+      "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00.",
+      "removal_not_confirmed": "Please explicitly confirm removal.",
+      "invalid_remove_item": "The selected item no longer exists."
     },
     "abort": {
       "already_configured": "A planner already exists",
