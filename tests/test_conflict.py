@@ -21,6 +21,18 @@ class ConflictTests(unittest.TestCase):
     def check(self, events, values=None, override=None):
         return c.check(self.settings, self.person, DAY, "15:00", timezone.utc, events, values or {}, override)
 
+    def test_debug_travel_calculation(self):
+        with self.assertLogs(c.__name__, level="DEBUG") as logs:
+            result = self.check([self.event()], {"sensor.route": 95})
+        self.assertEqual(result["status"], "conflict")
+        output = "\n".join(logs.output)
+        self.assertIn("reading_min=95.0 offset_min=5 total_min=100.0", output)
+        self.assertIn("slack_min=-40.0", output)
+        self.assertIn("Availability result=conflict", output)
+
+    def test_appointment_manual_override_without_location(self):
+        self.assertEqual(self.check([self.event("Appointment", 14, 14.5, "")], override=45)["status"], "conflict")
+
     def test_travel_conflict(self):
         result = self.check([self.event()], {"sensor.route": 95})
         self.assertEqual(result["status"], "conflict")
