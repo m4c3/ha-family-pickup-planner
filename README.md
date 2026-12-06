@@ -22,6 +22,10 @@ A Home Assistant integration and responsive dashboard for coordinating childcare
 
 See [product requirements](docs/requirements.md) for the full specification and [releases](https://github.com/m4c3/ha-family-pickup-planner/releases) for published versions.
 
+## Scope
+
+Family Pickup Planner deliberately focuses on coordinating childcare pickups. We assume that morning drop-offs generally follow established routines and therefore do not currently require individual software-assisted planning. Support for morning drop-off planning may be added in the future if needed.
+
 ## Installation via Marketplace (formerly HACS)
 
 1. Add this repository as a custom repository, category **Integration**.

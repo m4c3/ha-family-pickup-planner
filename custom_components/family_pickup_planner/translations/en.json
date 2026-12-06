@@ -31,9 +31,9 @@
         }
       },
       "profile": {
-        "title": "Booking profile",
+        "title": "Regular pickup times",
         "data": {
-          "item": "Select child for booking profile"
+          "item": "Select child for pickup times"
         }
       },
       "remove": {
@@ -76,16 +76,16 @@
         }
       },
       "profile_details": {
-        "title": "Booking profile",
+        "title": "Regular pickup times",
         "data": {
           "from": "Effective from",
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday"
+          "monday": "Monday – pickup time",
+          "tuesday": "Tuesday – pickup time",
+          "wednesday": "Wednesday – pickup time",
+          "thursday": "Thursday – pickup time",
+          "friday": "Friday – pickup time"
         },
-        "description": "Empty weekdays mean no regular care. An existing effective date is replaced."
+        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced."
       },
       "finish": {
         "title": "Save configuration",
@@ -102,7 +102,7 @@
           "child": "Add or edit child",
           "caregiver": "Add or edit caregiver",
           "route": "Add or edit workplace route",
-          "profile": "Booking profile",
+          "profile": "Regular pickup times",
           "remove": "Remove configuration item",
           "finish": "Save configuration"
         }
@@ -163,9 +163,9 @@
         }
       },
       "profile": {
-        "title": "Booking profile",
+        "title": "Regular pickup times",
         "data": {
-          "item": "Select child for booking profile"
+          "item": "Select child for pickup times"
         }
       },
       "remove": {
@@ -208,16 +208,16 @@
         }
       },
       "profile_details": {
-        "title": "Booking profile",
+        "title": "Regular pickup times",
         "data": {
           "from": "Effective from",
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday"
+          "monday": "Monday – pickup time",
+          "tuesday": "Tuesday – pickup time",
+          "wednesday": "Wednesday – pickup time",
+          "thursday": "Thursday – pickup time",
+          "friday": "Friday – pickup time"
         },
-        "description": "Empty weekdays mean no regular care. An existing effective date is replaced."
+        "description": "Enter the time the child should be picked up at the childcare location. Empty weekdays mean no regular care. Pickup times apply from the specified date. An existing profile with the same effective date is replaced."
       },
       "finish": {
         "title": "Save configuration",
@@ -234,7 +234,7 @@
           "child": "Add or edit child",
           "caregiver": "Add or edit caregiver",
           "route": "Add or edit workplace route",
-          "profile": "Booking profile",
+          "profile": "Regular pickup times",
           "remove": "Remove configuration item",
           "finish": "Save configuration"
         }

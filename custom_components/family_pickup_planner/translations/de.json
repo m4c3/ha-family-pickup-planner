@@ -31,9 +31,9 @@
         }
       },
       "profile": {
-        "title": "Buchungszeiten",
+        "title": "Reguläre Abholzeiten",
         "data": {
-          "item": "Kind für Buchungszeiten auswählen"
+          "item": "Kind für Abholzeiten auswählen"
         }
       },
       "remove": {
@@ -76,16 +76,16 @@
         }
       },
       "profile_details": {
-        "title": "Buchungszeiten",
+        "title": "Reguläre Abholzeiten",
         "data": {
           "from": "Gültig ab",
-          "monday": "Montag",
-          "tuesday": "Dienstag",
-          "wednesday": "Mittwoch",
-          "thursday": "Donnerstag",
-          "friday": "Freitag"
+          "monday": "Montag – Abholzeit",
+          "tuesday": "Dienstag – Abholzeit",
+          "wednesday": "Mittwoch – Abholzeit",
+          "thursday": "Donnerstag – Abholzeit",
+          "friday": "Freitag – Abholzeit"
         },
-        "description": "Leere Wochentage bedeuten keine reguläre Betreuung. Ein bestehendes Gültigkeitsdatum wird ersetzt."
+        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt."
       },
       "finish": {
         "title": "Konfiguration speichern",
@@ -102,7 +102,7 @@
           "child": "Kind hinzufügen oder bearbeiten",
           "caregiver": "Abholperson hinzufügen oder bearbeiten",
           "route": "Arbeitsort hinzufügen oder bearbeiten",
-          "profile": "Buchungszeiten",
+          "profile": "Reguläre Abholzeiten",
           "remove": "Eintrag entfernen",
           "finish": "Konfiguration speichern"
         }
@@ -163,9 +163,9 @@
         }
       },
       "profile": {
-        "title": "Buchungszeiten",
+        "title": "Reguläre Abholzeiten",
         "data": {
-          "item": "Kind für Buchungszeiten auswählen"
+          "item": "Kind für Abholzeiten auswählen"
         }
       },
       "remove": {
@@ -208,16 +208,16 @@
         }
       },
       "profile_details": {
-        "title": "Buchungszeiten",
+        "title": "Reguläre Abholzeiten",
         "data": {
           "from": "Gültig ab",
-          "monday": "Montag",
-          "tuesday": "Dienstag",
-          "wednesday": "Mittwoch",
-          "thursday": "Donnerstag",
-          "friday": "Freitag"
+          "monday": "Montag – Abholzeit",
+          "tuesday": "Dienstag – Abholzeit",
+          "wednesday": "Mittwoch – Abholzeit",
+          "thursday": "Donnerstag – Abholzeit",
+          "friday": "Freitag – Abholzeit"
         },
-        "description": "Leere Wochentage bedeuten keine reguläre Betreuung. Ein bestehendes Gültigkeitsdatum wird ersetzt."
+        "description": "Hinterlege die Uhrzeit, zu der das Kind am Betreuungsort abgeholt werden soll. Leere Wochentage bedeuten keine reguläre Betreuung. Die Abholzeiten gelten ab dem angegebenen Datum. Ein bestehendes Profil mit demselben Gültigkeitsdatum wird ersetzt."
       },
       "finish": {
         "title": "Konfiguration speichern",
@@ -234,7 +234,7 @@
           "child": "Kind hinzufügen oder bearbeiten",
           "caregiver": "Abholperson hinzufügen oder bearbeiten",
           "route": "Arbeitsort hinzufügen oder bearbeiten",
-          "profile": "Buchungszeiten",
+          "profile": "Reguläre Abholzeiten",
           "remove": "Eintrag entfernen",
           "finish": "Konfiguration speichern"
         }

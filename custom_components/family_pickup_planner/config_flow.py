@@ -113,14 +113,10 @@ class PlannerForms:
                   **{vol.Optional(day): selector.TimeSelector() for day in DAYS}}
         suggested = {}
         if child["profiles"]:
-            suggested = {k:v for k,v in max(child["profiles"], key=lambda p:p["from"])["times"].items() if v is not None}
+            suggested = {k:v + ":00" for k,v in max(child["profiles"], key=lambda p:p["from"])["times"].items() if v is not None}
         if user_input is not None:
             try:
                 times = {day: user_input.get(day) for day in DAYS}
-                # HA time selectors can emit HH:MM:SS; seconds must be zero.
-                for day, value in times.items():
-                    if value and len(value) == 8 and value.endswith(":00"):
-                        times[day] = value[:5]
                 p = profile(user_input["from"], times)
                 child["profiles"] = sorted([x for x in child["profiles"] if x["from"] != p["from"]] + [p], key=lambda x:x["from"])
                 return await self.async_step_menu()
