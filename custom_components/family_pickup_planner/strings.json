@@ -124,7 +124,13 @@
       "duplicate_calendar": "Calendar is already used for pickup",
       "duplicate_profile": "Duplicate profile date",
       "storage_failed": "Settings could not be saved",
-      "invalid_color": "Invalid color"
+      "invalid_color": "Invalid color",
+      "invalid_profile_date": "Invalid effective date",
+      "invalid_profile_monday": "Invalid pickup time for monday. Seconds must be 00.",
+      "invalid_profile_tuesday": "Invalid pickup time for tuesday. Seconds must be 00.",
+      "invalid_profile_wednesday": "Invalid pickup time for wednesday. Seconds must be 00.",
+      "invalid_profile_thursday": "Invalid pickup time for thursday. Seconds must be 00.",
+      "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00."
     },
     "abort": {
       "already_configured": "A planner already exists",
@@ -256,7 +262,13 @@
       "duplicate_calendar": "Calendar is already used for pickup",
       "duplicate_profile": "Duplicate profile date",
       "storage_failed": "Settings could not be saved",
-      "invalid_color": "Invalid color"
+      "invalid_color": "Invalid color",
+      "invalid_profile_date": "Invalid effective date",
+      "invalid_profile_monday": "Invalid pickup time for monday. Seconds must be 00.",
+      "invalid_profile_tuesday": "Invalid pickup time for tuesday. Seconds must be 00.",
+      "invalid_profile_wednesday": "Invalid pickup time for wednesday. Seconds must be 00.",
+      "invalid_profile_thursday": "Invalid pickup time for thursday. Seconds must be 00.",
+      "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00."
     },
     "abort": {
       "already_configured": "A planner already exists",
