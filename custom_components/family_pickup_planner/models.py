@@ -84,7 +84,8 @@ def validate(settings):
         if cal in pickups:
             raise ValidationError("duplicate_calendar")
         pickups.add(cal)
-        if not child["profiles"]:
+        # An empty profile list is valid during initial setup.
+        if not isinstance(child.get("profiles"), list):
             raise ValidationError("invalid_profile")
         child["profiles"] = sorted([profile(p["from"], p["times"]) for p in child["profiles"]], key=lambda p: p["from"])
         if len({p["from"] for p in child["profiles"]}) != len(child["profiles"]):

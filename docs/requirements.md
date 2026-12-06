@@ -8,7 +8,7 @@
 - Copy previous week's caregivers with overwrite confirmation; do not copy exceptional times or absences. Preserve target absences and use target date's booking profile; flag incompatible assignments.
 - Holidays from configured HA calendar; no automatic closure during school holidays.
 - Daily and inclusive date-range absences per child, reason and optional note; skip weekends and holidays. Confirm replacing pickups. Removing an absence leaves pickup open.
-- Booking profiles per child, effective date and weekday pickup times only. Preserve historical profiles. Warn about already-booked pickups affected by changes; never silently rewrite them.
+- Optional booking profiles per child, effective date and weekday pickup times only. Setup without a profile is valid; show missing profiles separately from days without care. Preserve historical profiles. Warn about already-booked pickups affected by changes; never silently rewrite them.
 
 ## Conflict detection
 - Read personal calendars for work hours, location and other busy timed events; respect explicit free status when available. Unknown availability is not a clean result.

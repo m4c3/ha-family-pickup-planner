@@ -53,7 +53,8 @@ class Planner:
             children = []
             for child in settings["children"]:
                 row = {"child_id": child["id"], "regular_time": pickup_time(child, day),
-                       "status": "open", "fingerprint": None, "event": None}
+                       "status": "open", "fingerprint": None, "event": None,
+                       "profile_configured": any(p["from"] <= day.isoformat() for p in child["profiles"])}
                 try:
                     events, current = await self.calendar.read_day(child["calendar"], child["id"], day)
                     if any(e is not current for e in events):
