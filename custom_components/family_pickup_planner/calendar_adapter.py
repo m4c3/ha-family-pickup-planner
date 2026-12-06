@@ -74,10 +74,12 @@ class PickupCalendar:
         async with self.lock:
             return await self._change_locked(calendar, child_id, day, payload, expected)
 
-    async def _change_locked(self, calendar, child_id, day, payload, expected):
+    async def _change_locked(self, calendar, child_id, day, payload, expected, protect_absence=False):
         events, current = await self.read_day(calendar, child_id, day)
         if (current.fingerprint() if current else None) != expected:
             raise CalendarConflict("stale_calendar")
+        if protect_absence and current and not isinstance(current.start, datetime):
+            raise CalendarConflict("absence_requires_explicit_removal")
         # A dedicated pickup calendar with unrecognized entries needs explicit
         # adoption or manual resolution. Never silently replace those entries.
         if any(e is not current for e in events):
@@ -86,14 +88,17 @@ class PickupCalendar:
             if marker(child_id, day) not in payload.get("description", "").splitlines():
                 raise CalendarConflict("missing_ownership_marker")
             if current:
-                if (current.summary, current.start, current.end, current.description, current.location) != (
+                if (current.summary, current.start, current.end, current.description, current.location) == (
                     payload["summary"], payload["dtstart"], payload["dtend"], payload["description"], payload.get("location", "")
                 ):
-                    await self.backend.update(calendar, current.uid, payload)
+                    return current  # Fresh read confirms no mutation is needed.
+                await self.backend.update(calendar, current.uid, payload)
             else:
                 await self.backend.create(calendar, payload)
         elif current:
             await self.backend.delete(calendar, current.uid)
+        else:
+            return None  # Fresh read already confirms the desired empty state.
         _, verified = await self.read_day(calendar, child_id, day)
         if payload is None:
             if verified is not None:
@@ -141,14 +146,24 @@ class PickupCalendar:
             keys = [(c["calendar"], c["day"]) for c in changes]
             if len(keys) != len(set(keys)):
                 raise CalendarConflict("duplicate_group_target")
-            for c in changes:
-                events, current = await self.read_day(c["calendar"], c["child_id"], c["day"])
+            # Bounded parallel reads of independent calendars/days; no writes
+            # start until every preflight succeeds. Keep actual writes sequential.
+            limit = asyncio.Semaphore(4)
+            async def preflight(c):
+                async with limit:
+                    events, current = await self.read_day(c["calendar"], c["child_id"], c["day"])
+                if c.get("protect_absence") and current and not isinstance(current.start, datetime):
+                    raise CalendarConflict("absence_requires_explicit_removal")
                 if (current.fingerprint() if current else None) != c["expected"]:
                     raise CalendarConflict("stale_calendar")
                 if any(e is not current for e in events):
                     raise CalendarConflict("unrecognized_calendar_events")
                 if c["payload"] is not None and marker(c["child_id"], c["day"]) not in c["payload"].get("description", "").splitlines():
                     raise CalendarConflict("missing_ownership_marker")
+            checks = await asyncio.gather(*(preflight(c) for c in changes), return_exceptions=True)
+            for outcome in checks:
+                if isinstance(outcome, BaseException):
+                    raise outcome
             results = []
             for index, c in enumerate(changes):
                 try:

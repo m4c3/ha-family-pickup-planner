@@ -35,6 +35,27 @@ class GroupTests(unittest.IsolatedAsyncioTestCase):
         results = await self.planner.change_group(self.changes)
         self.assertEqual([r["status"] for r in results], ["verified", "verified"])
 
+    async def test_noop_does_not_read_for_verification(self):
+        c = self.changes[0]
+        await self.backend.create(c["calendar"], c["payload"])
+        current = self.backend.calendars[c["calendar"]][0]
+        reads = []
+        original = self.backend.events
+        async def counted(*args):
+            reads.append(args)
+            return await original(*args)
+        self.backend.events = counted
+        result = await self.planner.change_group([{**c, "expected": current.fingerprint()}])
+        self.assertEqual(result[0]["status"], "verified")
+        self.assertEqual(len(reads), 2)  # preflight and fresh immediate read
+
+    async def test_protect_absence_at_preflight(self):
+        c = self.changes[0]
+        await self.backend.create(c["calendar"], m.absence_payload(c["child_id"], DAY, "Closed"))
+        current = self.backend.calendars[c["calendar"]][0]
+        with self.assertRaisesRegex(m.CalendarConflict, "absence_requires"):
+            await self.planner.change_group([{**c, "expected": current.fingerprint(), "protect_absence": True}])
+
     async def test_partial_failure(self):
         self.backend.fail_calendar = "calendar.b"
         results = await self.planner.change_group(self.changes)

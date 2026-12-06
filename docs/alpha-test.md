@@ -12,3 +12,5 @@ HACS CI is enabled on public repositories; Hassfest and existing unit tests run 
 ## Reported manual tests (alpha.4)
 
 Maintainer reports successful setup/settings workflow, saving pickup profiles, removing a workplace and saving settings, loading the dashboard, creating pickup and absence events, and viewing those events in HA's calendar. Direct SOGo verification, external synchronization, and broader conflict/assignment tests remain pending. Alpha.5 layout and read performance require fresh browser testing.
+
+Maintainer also reports successful individual time changes, split pickups and copying the previous week in alpha.5. Performance remains a reported issue; measure on actual CalDAV backend after optimizations.

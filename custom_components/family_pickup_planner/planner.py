@@ -1,5 +1,6 @@
 """Server-side planner operations; client never supplies calendar IDs or payloads."""
 from datetime import date, datetime, timedelta
+import asyncio
 from .calendar_adapter import CalendarConflict, pickup_payload, absence_payload, day_bounds, find_owned
 from .models import pickup_time, profile, DAYS
 
@@ -61,13 +62,16 @@ class Planner:
         # Read each dedicated calendar once per week. Keep snapshots local to
         # this request; mutation preflight and verification still read fresh.
         snapshots = {}
-        for child in settings["children"]:
+        limit = asyncio.Semaphore(4)
+        async def read_week(child):
             try:
-                snapshots[child["id"]] = await self.calendar.backend.events(
-                    child["calendar"], day_bounds(monday, self.calendar.tz)[0],
-                    day_bounds(monday + timedelta(days=5), self.calendar.tz)[0])
+                async with limit:
+                    snapshots[child["id"]] = await self.calendar.backend.events(
+                        child["calendar"], day_bounds(monday, self.calendar.tz)[0],
+                        day_bounds(monday + timedelta(days=5), self.calendar.tz)[0])
             except Exception:
                 snapshots[child["id"]] = None
+        await asyncio.gather(*(read_week(child) for child in settings["children"]))
         result = []
         for offset in range(5):
             day = monday + timedelta(days=offset)
@@ -126,12 +130,8 @@ class Planner:
                 pickup = profile(day.isoformat(), dict.fromkeys(DAYS, pickup))["times"][DAYS[0]]
                 payload = pickup_payload(child["id"], day, person["name"], pickup, self.calendar.tz)
             changes.append(dict(calendar=child["calendar"], child_id=child["id"], day=day,
-                                payload=payload, expected=item["expected"]))
-        # Replacing an absence is a distinct, explicit operation.
-        for change in changes:
-            _, current = await self.calendar.read_day(change["calendar"], change["child_id"], day)
-            if current and not isinstance(current.start, datetime):
-                raise CalendarConflict("absence_requires_explicit_removal")
+                                payload=payload, expected=item["expected"], protect_absence=True))
+        # Absence protection is checked in group preflight and again immediately before mutation.
         # Validate the resulting day, including untouched siblings. Never silently
         # change another child's assignment.
         proposed = {c["child_id"]: c for c in changes}
@@ -197,8 +197,8 @@ class Planner:
 
     async def copy_week(self, settings, monday, targets):
         """Copy caregivers only; preserve target absences and use current profiles."""
-        previous = await self.week(settings, monday - timedelta(days=7))
-        current = await self.week(settings, monday)
+        previous, current = await asyncio.gather(
+            self.week(settings, monday - timedelta(days=7)), self.week(settings, monday))
         tokens = {(t["date"], t["child_id"]): t["expected"] for t in targets}
         if len(tokens) != len(targets):
             raise CalendarConflict("duplicate_group_target")
