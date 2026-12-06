@@ -47,19 +47,23 @@ class AbsenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_incomplete_range(self):
         with self.assertRaisesRegex(m.CalendarConflict, "incomplete"):
             await self.planner.absence_range(self.settings, DAY, DAY + timedelta(days=1), [self.target()], "Closed")
-        self.assertEqual(self.backend.calendars, {})
+        self.assertEqual(self.backend.rows, {})
 
     async def test_remove_absence(self):
         await self.planner.absence_range(self.settings, DAY, DAY, [self.target()], "Closed")
-        event = self.backend.calendars["calendar.pickup"][0]
+        _, event = await self.planner.calendar.read_day("local_pickup:c", "c", DAY)
         result = await self.planner.absence_range(self.settings, DAY, DAY, [self.target(expected=event.fingerprint())])
         self.assertEqual(result[0]["status"], "verified")
+        _, current = await self.planner.calendar.read_day("local_pickup:c", "c", DAY)
+        self.assertIsNone(current)
 
     async def test_protect_pickup_on_remove(self):
         await self.planner.assign(self.settings, DAY, [{"child_id":"c","caregiver_id":"p","expected":None}])
-        event = self.backend.calendars["calendar.pickup"][0]
+        _, event = await self.planner.calendar.read_day("local_pickup:c", "c", DAY)
         with self.assertRaisesRegex(m.CalendarConflict, "not_an_absence"):
             await self.planner.absence_range(self.settings, DAY, DAY, [self.target(expected=event.fingerprint())])
+        _, current = await self.planner.calendar.read_day("local_pickup:c", "c", DAY)
+        self.assertEqual(current, event)
 
 
 class AppearanceTests(unittest.TestCase):
