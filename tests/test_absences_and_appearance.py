@@ -3,7 +3,7 @@ from datetime import timedelta, timezone
 import unittest
 from test_settings import fixture, load, m as models
 from test_calendar_adapter import DAY, m
-from test_calendar_group import MultiBackend
+from test_calendar_group import MultiBackend, setup_local
 from test_planner import p
 
 
@@ -24,9 +24,10 @@ class DateBackend(MultiBackend):
 
 class AbsenceTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.backend = DateBackend()
-        self.planner = p.Planner(None, m.PickupCalendar(self.backend, timezone.utc))
+        self.backend, calendar = await setup_local()
+        self.planner = p.Planner(None, calendar)
         self.settings = fixture()
+        self.settings["children"][0]["calendar"] = "local_pickup:c"
 
     def target(self, day=DAY, expected=None):
         return {"child_id": "c", "date": day.isoformat(), "expected": expected}
@@ -41,7 +42,7 @@ class AbsenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_absence_without_reason(self):
         result = await self.planner.absence_range(self.settings, DAY, DAY, [self.target()], "")
         self.assertEqual(result[0]["status"], "verified")
-        self.assertEqual(self.backend.calendars["calendar.pickup"][0].summary, "Keine Betreuung")
+        self.assertEqual((await self.planner.calendar.read_day("local_pickup:c", "c", DAY))[1].summary, "Keine Betreuung")
 
     async def test_incomplete_range(self):
         with self.assertRaisesRegex(m.CalendarConflict, "incomplete"):
@@ -51,12 +52,8 @@ class AbsenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_remove_absence(self):
         await self.planner.absence_range(self.settings, DAY, DAY, [self.target()], "Closed")
         event = self.backend.calendars["calendar.pickup"][0]
-        self.backend.delete = self._delete
         result = await self.planner.absence_range(self.settings, DAY, DAY, [self.target(expected=event.fingerprint())])
         self.assertEqual(result[0]["status"], "verified")
-
-    async def _delete(self, calendar, uid):
-        self.backend.calendars[calendar] = [e for e in self.backend.calendars[calendar] if e.uid != uid]
 
     async def test_protect_pickup_on_remove(self):
         await self.planner.assign(self.settings, DAY, [{"child_id":"c","caregiver_id":"p","expected":None}])

@@ -2,7 +2,7 @@
 from datetime import timezone
 import unittest
 from test_settings import fixture, load
-from test_calendar_group import MultiBackend
+from test_calendar_group import MultiBackend, setup_local
 from test_calendar_adapter import DAY, m
 
 p = load("planner")
@@ -10,9 +10,11 @@ p = load("planner")
 
 class PlannerTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.backend = MultiBackend()
+        self.external = MultiBackend()
+        self.backend, calendar = await setup_local(self.external)
         self.settings = fixture()
-        self.planner = p.Planner(None, m.PickupCalendar(self.backend, timezone.utc))
+        self.settings["children"][0]["calendar"] = "local_pickup:c"
+        self.planner = p.Planner(None, calendar)
         self.assignment = {"child_id": "c", "caregiver_id": "p", "expected": None}
 
     async def test_week_and_assignment(self):
@@ -34,14 +36,14 @@ class PlannerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_absence_protected(self):
         event = m.absence_payload("c", DAY, "Holiday")
-        await self.backend.create("calendar.pickup", event)
-        current = self.backend.calendars["calendar.pickup"][0]
+        await self.planner.absence_range(self.settings, DAY, DAY, [{"child_id":"c","date":DAY.isoformat(),"expected":None}], "Holiday")
+        _, current = await self.planner.calendar.read_day("local_pickup:c", "c", DAY)
         with self.assertRaisesRegex(m.CalendarConflict, "absence_requires"):
             await self.planner.assign(self.settings, DAY, [{**self.assignment, "expected": current.fingerprint()}])
 
     async def test_holiday_protected(self):
         self.settings["holiday_calendar"] = "calendar.holiday"
-        await self.backend.create("calendar.holiday", m.absence_payload("x", DAY, "Holiday"))
+        await self.external.create("calendar.holiday", m.absence_payload("x", DAY, "Holiday"))
         with self.assertRaisesRegex(m.CalendarConflict, "holiday"):
             await self.planner.assign(self.settings, DAY, [self.assignment])
 

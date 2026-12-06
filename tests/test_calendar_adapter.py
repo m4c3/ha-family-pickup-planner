@@ -1,86 +1,71 @@
-"""Test safe planner operations against a fake calendar backend."""
+"""Pure event and local persistence tests."""
 from datetime import date, timezone
 import unittest
-from test_settings import load
+from test_settings import load, FakeStore
 
 m = load("calendar_adapter")
 DAY = date(2026, 12, 7)
+local = load("local_backend")
 
 
 class FakeBackend:
     def __init__(self):
         self.items = []
-        self.calls = []
-        self.ignore = False
+        self.calendars = {}
+        self.reads = []
 
     async def events(self, calendar, start, end):
-        return list(self.items)
+        self.reads.append(calendar)
+        return self.calendars.get(calendar, [])
 
     def event(self, uid, p):
         return m.Event(uid, p["summary"], p["dtstart"], p["dtend"], p["description"])
 
-    async def create(self, calendar, payload):
-        self.calls.append("create")
-        if not self.ignore:
-            self.items.append(self.event("uid1", payload))
 
-    async def update(self, calendar, uid, payload):
-        self.calls.append("update")
-        self.items = [self.event(uid, payload) if e.uid == uid else e for e in self.items]
-
-    async def delete(self, calendar, uid):
-        self.calls.append("delete")
-        self.items = [e for e in self.items if e.uid != uid]
-
-
-class CalendarTests(unittest.IsolatedAsyncioTestCase):
+class LocalTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.backend = FakeBackend()
-        self.planner = m.PickupCalendar(self.backend, timezone.utc)
-        self.payload = m.pickup_payload("child", DAY, "Parent", "15:00", timezone.utc)
+        self.store = FakeStore()
+        self.external = FakeBackend()
+        self.backend = local.LocalBackend(self.store, self.external)
+        await self.backend.load()
+        self.planner = local.LocalPickupCalendar(self.backend, timezone.utc)
 
-    async def change(self, payload, expected=None):
-        return await self.planner.change("calendar.pickup", "child", DAY, payload, expected)
+    def change(self, child="c", expected=None, payload=None):
+        return dict(calendar="local_pickup:" + child, child_id=child, day=DAY,
+                    expected=expected, payload=payload or m.pickup_payload(child, DAY, "Parent", "15:00", timezone.utc, "p"))
+
+    async def test_persistence(self):
+        result = await self.planner.change_group([self.change()])
+        new = local.LocalBackend(self.store, self.external)
+        await new.load()
+        self.assertEqual(new.rows, self.backend.rows)
+        self.assertEqual(result[0]["status"], "verified")
+        self.assertFalse(self.external.reads)
+
+    async def test_atomic_failed_save(self):
+        self.store.fail = True
+        with self.assertRaises(OSError):
+            await self.planner.change_group([self.change(), self.change("b")])
+        self.assertEqual(self.backend.rows, {})
+
+    async def test_stale_group_is_atomic(self):
+        await self.planner.change_group([self.change()])
+        before = self.backend.rows
+        with self.assertRaisesRegex(m.CalendarConflict, "stale_calendar"):
+            await self.planner.change_group([self.change("b"), self.change()])
+        self.assertEqual(self.backend.rows, before)
+        self.assertNotIn("local_pickup:b", before)
+
+    async def test_external_write_forbidden(self):
+        with self.assertRaisesRegex(m.CalendarConflict, "external_write_forbidden"):
+            await self.planner.change_group([{**self.change(), "calendar": "calendar.external"}])
 
     async def test_create_update_delete(self):
-        event = await self.change(self.payload)
-        self.assertEqual(event.uid, "uid1")
-        changed = await self.change({**self.payload, "summary": "Other"}, event.fingerprint())
-        self.assertEqual(changed.uid, event.uid)
-        await self.change(None, changed.fingerprint())
-        self.assertEqual(self.backend.calls, ["create", "update", "delete"])
+        r = (await self.planner.change_group([self.change()]))[0]
+        updated = self.change(expected=r["fingerprint"], payload=m.pickup_payload("c", DAY, "Other", "16:00", timezone.utc, "q"))
+        r = (await self.planner.change_group([updated]))[0]
+        await self.planner.change_group([{**updated, "expected":r["fingerprint"], "payload":None}])
+        self.assertEqual(self.backend.rows["local_pickup:c"], {})
 
-    async def test_idempotent(self):
-        e = await self.change(self.payload)
-        await self.change(self.payload, e.fingerprint())
-        self.assertEqual(self.backend.calls, ["create"])
-
-    async def test_stale(self):
-        await self.change(self.payload)
-        with self.assertRaisesRegex(m.CalendarConflict, "stale_calendar"):
-            await self.change(self.payload)
-
-    async def test_unrecognized(self):
-        self.backend.items.append(self.backend.event("external", {**self.payload, "description": ""}))
-        with self.assertRaisesRegex(m.CalendarConflict, "unrecognized"):
-            await self.change(self.payload)
-        self.assertEqual(self.backend.calls, [])
-
-    async def test_duplicate(self):
-        self.backend.items = [self.backend.event("a", self.payload), self.backend.event("b", self.payload)]
-        with self.assertRaisesRegex(m.CalendarConflict, "duplicate"):
-            await self.change(self.payload)
-
-    async def test_verify_failure(self):
-        self.backend.ignore = True
-        with self.assertRaisesRegex(m.CalendarConflict, "write_not_verified"):
-            await self.change(self.payload)
-
-    def test_absence_title_includes_optional_reason(self):
-        self.assertEqual(m.absence_payload("child", DAY, "Krankheit")["summary"], "Keine Betreuung – Krankheit")
-        self.assertEqual(m.absence_payload("child", DAY, "")["summary"], "Keine Betreuung")
-
-    async def test_absence(self):
-        p = m.absence_payload("child", DAY, "Holiday")
-        self.assertEqual((p["dtend"] - p["dtstart"]).days, 1)
-        self.assertEqual((await self.change(p)).start, DAY)
+    def test_absence_title(self):
+        self.assertEqual(m.absence_payload("c", DAY, "")["summary"], "Keine Betreuung")

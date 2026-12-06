@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta
 import asyncio
 from .diagnostics import measure
 from .calendar_adapter import CalendarConflict, pickup_payload, absence_payload, day_bounds, find_owned
-from .models import pickup_time, profile, DAYS, caregiver_for_summary
+from .models import pickup_time, profile, DAYS, caregiver_for_event
 
 
 def lookup(items, key):
@@ -97,15 +97,11 @@ class Planner:
                         if row["status"] != "unrecognized":
                             row["status"] = "pickup" if isinstance(current.start, datetime) else "absence"
                             if row["status"] == "pickup":
-                                row["caregiver_id"] = caregiver_for_summary(settings, current.summary)
+                                row["caregiver_id"] = caregiver_for_event(settings, current)
                                 actual = current.start.astimezone(self.calendar.tz).strftime("%H:%M")
                                 row["actual_time"] = actual
                                 row["differs_from_profile"] = actual != row["regular_time"]
                                 row["intentional_override"] = "[family_pickup_planner:time_override]" in current.description.splitlines()
-                    elif len(events) == 1 and events[0].uid and not events[0].recurring:
-                        e = events[0]
-                        row["legacy"] = {"uid": e.uid, "fingerprint": e.fingerprint(),
-                                         "summary": e.summary, "start": e.start.isoformat()}
                 except Exception:
                     row["status"] = "unavailable"
                 children.append(row)
@@ -130,7 +126,7 @@ class Planner:
                 if not pickup:
                     raise CalendarConflict("missing_pickup_time")
                 pickup = profile(day.isoformat(), dict.fromkeys(DAYS, pickup))["times"][DAYS[0]]
-                payload = pickup_payload(child["id"], day, person["name"], pickup, self.calendar.tz)
+                payload = pickup_payload(child["id"], day, person["name"], pickup, self.calendar.tz, person["id"])
                 if item.get("intentional_override") and pickup != pickup_time(child, day):
                     payload["description"] += "\n[family_pickup_planner:time_override]"
             changes.append(dict(calendar=child["calendar"], child_id=child["id"], day=day,
@@ -147,16 +143,16 @@ class Planner:
                 if payload is None:
                     continue
                 start = payload["dtstart"]
-                summary = payload["summary"]
+                person_id = caregiver_for_event(settings, type("Payload", (), {"description": payload["description"], "summary": payload["summary"]})())
             else:
                 events, current = await self.calendar.read_day(child["calendar"], child["id"], day)
                 if any(e is not current for e in events):
                     raise CalendarConflict("unrecognized_calendar_events")
                 if current is None or not isinstance(current.start, datetime):
                     continue
-                start, summary = current.start, current.summary
+                start, person_id = current.start, caregiver_for_event(settings, current)
             key = start.astimezone(self.calendar.tz).strftime("%H:%M")
-            by_time.setdefault(key, set()).add(caregiver_for_summary(settings, summary) or summary)
+            by_time.setdefault(key, set()).add(person_id or "unknown:" + child["id"])
         if any(len(people) > 1 for people in by_time.values()):
             raise CalendarConflict("incompatible_assignments")
         return await self.calendar.change_group(changes)
@@ -239,18 +235,10 @@ class Planner:
                 payload = None
                 if person:
                     caregiver = lookup(settings["caregivers"], person)
-                    payload = pickup_payload(child["id"], day, caregiver["name"], row["regular_time"], self.calendar.tz)
+                    payload = pickup_payload(child["id"], day, caregiver["name"], row["regular_time"], self.calendar.tz, caregiver["id"])
                 changes.append(dict(calendar=child["calendar"], child_id=child["id"], day=day,
                                     payload=payload, expected=row["fingerprint"]))
         with measure("planner.copy_week.write", targets=len(changes), skipped=len(skipped)):
             results = await self.calendar.change_group(changes) if changes else []
         return {"results": results, "skipped": skipped}
 
-    async def adopt(self, settings, day, child_id, uid, expected):
-        child = lookup(settings["children"], child_id)
-        if await self.holidays(settings, day, day + timedelta(days=1)):
-            raise CalendarConflict("holiday")
-        allowed = {n + " holt ab" for p in settings["caregivers"] for n in [p["name"], *p.get("aliases", [])]}
-        event = await self.calendar.adopt(child["calendar"], child_id, day, uid, expected, allowed)
-        return {"results": [{"child_id": child_id, "date": day.isoformat(),
-                             "status": "verified", "fingerprint": event.fingerprint()}]}

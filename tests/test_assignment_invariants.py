@@ -4,17 +4,18 @@ from datetime import timezone
 from copy import deepcopy
 from test_settings import fixture
 from test_calendar_adapter import DAY, m
-from test_calendar_group import MultiBackend
+from test_calendar_group import MultiBackend, setup_local
 from test_planner import p
 
 
 class AssignmentTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.backend = MultiBackend()
-        self.planner = p.Planner(None, m.PickupCalendar(self.backend, timezone.utc))
+        self.backend, calendar = await setup_local()
+        self.planner = p.Planner(None, calendar)
         self.settings = fixture()
+        self.settings["children"][0]["calendar"] = "local_pickup:c"
         child = deepcopy(self.settings["children"][0])
-        child.update(id="other", name="Other child", calendar="calendar.other")
+        child.update(id="other", name="Other child", calendar="local_pickup:other")
         self.settings["children"].append(child)
         self.settings["caregivers"].append({"id": "q", "name": "Alex"})
 
@@ -24,7 +25,7 @@ class AssignmentTests(unittest.IsolatedAsyncioTestCase):
     async def test_same_time_different_people_rejected(self):
         with self.assertRaisesRegex(m.CalendarConflict, "incompatible_assignments"):
             await self.planner.assign(self.settings, DAY, [self.assignment("c", "p"), self.assignment("other", "q")])
-        self.assertFalse(self.backend.calendars)
+        self.assertFalse(self.backend.rows)
 
     async def test_same_time_same_person_allowed(self):
         result = await self.planner.assign(self.settings, DAY, [self.assignment("c", "p"), self.assignment("other", "p")])
@@ -39,9 +40,3 @@ class AssignmentTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(m.CalendarConflict, "incompatible_assignments"):
             await self.planner.assign(self.settings, DAY, [self.assignment("other", "q")])
 
-    async def test_adopt_known_event(self):
-        payload = m.pickup_payload("c", DAY, self.settings["caregivers"][0]["name"], "15:00", timezone.utc)
-        await self.backend.create("calendar.pickup", {**payload, "description": "existing"})
-        event = self.backend.calendars["calendar.pickup"][0]
-        result = await self.planner.adopt(self.settings, DAY, "c", event.uid, event.fingerprint())
-        self.assertEqual(result["results"][0]["status"], "verified")

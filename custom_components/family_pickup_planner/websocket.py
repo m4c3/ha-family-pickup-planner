@@ -5,16 +5,14 @@ from datetime import date, datetime, timedelta
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
-from homeassistant.auth.permissions.const import POLICY_READ, POLICY_CONTROL
+from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import config_validation as cv
-from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
-from .calendar_adapter import CalendarConflict, PickupCalendar
-from .ha_calendar import HACalendarBackend
+from .calendar_adapter import CalendarConflict
 from .models import ValidationError, minutes
-from .planner import Planner, parse_day, lookup, overlaps_day
+from .planner import parse_day, lookup, overlaps_day
 from .calendar_adapter import day_bounds
 from .conflict import check
 from .diagnostics import measure
@@ -239,37 +237,6 @@ async def ws_discover(hass, connection, msg):
                 continue
             entries.append(entry_id)
         connection.send_result(msg["id"], entries)
-
-@websocket_api.websocket_command({
-    vol.Required("type"): DOMAIN + "/adopt",
-    vol.Required("entry_id"): cv.string,
-    vol.Required("revision"): vol.All(int, vol.Range(min=1)),
-    vol.Required("date"): cv.string,
-    vol.Required("child_id"): cv.string,
-    vol.Required("uid"): cv.string,
-    vol.Required("expected"): cv.string,
-    vol.Required("confirmed"): True,
-})
-@websocket_api.async_response
-async def ws_adopt(hass, connection, msg):
-    with measure("websocket.adopt"):
-        try:
-            planner, revision, settings = context(hass, msg)
-            async with planner.repository.locked_snapshot(msg["revision"]) as settings:
-                lookup(settings["children"], msg["child_id"])
-                authorize(connection, settings, {msg["child_id"]})
-                result = await planner.adopt(settings, parse_day(msg["date"]), msg["child_id"],
-                                             msg["uid"], msg["expected"])
-            connection.send_result(msg["id"], result)
-        except (CalendarConflict, ValidationError, ValueError) as err:
-            connection.send_error(msg["id"], str(err), "Planner request rejected")
-        except Unauthorized:
-            raise
-        except Exception:
-            _LOGGER.exception("Planner adoption failed")
-            connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")
-
-
 
 @websocket_api.websocket_command({
     vol.Required("type"): DOMAIN + "/availability",

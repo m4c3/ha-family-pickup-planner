@@ -134,6 +134,15 @@ def caregiver_for_summary(settings, summary):
     return matches[0]["id"] if len(matches) == 1 else None
 
 
+def caregiver_for_event(settings, event):
+    prefix = "[family_pickup_planner:caregiver:"
+    markers = [line[len(prefix):-1] for line in event.description.splitlines()
+               if line.startswith(prefix) and line.endswith("]")]
+    if markers:
+        return markers[0] if len(markers) == 1 and any(p["id"] == markers[0] for p in settings["caregivers"]) else None
+    return caregiver_for_summary(settings, event.summary)
+
+
 def pickup_time(child, day):
     """Return the effective local pickup time, or None."""
     if day.weekday() >= 5:
