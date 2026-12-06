@@ -105,3 +105,5 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 - J06: Disable conflict reasons in the visual editor. The warning summary, red/orange buttons and reason tooltips remain, but detailed inline text disappears. Re-enable to restore details; verify persistence and independent card settings.
 
 - J07: Assign a caregiver without a personal calendar. No availability warning or status icon is shown; the normal selected border remains. A configured but unavailable calendar still shows uncertainty.
+
+- J08: Week navigation, calendar week and global menu icon share one row on desktop and phone. Copy previous week is in the global menu with its existing confirmation; range and absence overview remain accessible. Daily menus remain unchanged.

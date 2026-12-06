@@ -52,3 +52,5 @@
 - Caregivers without personal calendars are deliberately unchecked: no visible availability icon or inline warning; do not treat them as confirmed available. Configured but unavailable calendars retain uncertainty warnings.
 
 - Week navigation uses only previous/next arrows; remove redundant default-week button. Returning to the default planning week resumes automatic rollover.
+
+- Global week actions share the navigation row using a menu icon; copy previous week (with confirmation), absence range and overview are in that menu. No second toolbar row.
