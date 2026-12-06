@@ -3,7 +3,7 @@ from datetime import date, timezone
 import unittest
 from test_settings import fixture, m
 from test_calendar_adapter import DAY, m as adapter
-from test_calendar_group import MultiBackend
+from test_calendar_group import MultiBackend, setup_local
 from test_planner import p
 
 
@@ -32,8 +32,8 @@ class OptionalProfilePlannerTests(unittest.IsolatedAsyncioTestCase):
     async def test_unconfigured_schedule_distinct_from_blank_day(self):
         cfg = fixture()
         cfg["children"][0]["profiles"] = []
-        backend = MultiBackend()
-        planner = p.Planner(None, adapter.PickupCalendar(backend, timezone.utc))
+        backend, calendar = await setup_local()
+        planner = p.Planner(None, calendar)
         row = (await planner.week(m.validate(cfg), DAY))[0]["children"][0]
         self.assertFalse(row["profile_configured"])
         self.assertIsNone(row["regular_time"])

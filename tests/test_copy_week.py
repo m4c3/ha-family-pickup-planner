@@ -3,15 +3,16 @@ from datetime import timedelta, timezone
 import unittest
 from test_settings import fixture, m as models
 from test_calendar_adapter import DAY, m
-from test_absences_and_appearance import DateBackend
+from test_calendar_group import setup_local
 from test_planner import p
 
 
 class CopyTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.backend = DateBackend()
-        self.planner = p.Planner(None, m.PickupCalendar(self.backend, timezone.utc))
+        self.backend, calendar = await setup_local()
+        self.planner = p.Planner(None, calendar)
         self.settings = fixture()
+        self.settings["children"][0]["calendar"] = "local_pickup:c"
         self.previous = DAY - timedelta(days=7)
         self.settings["children"][0]["profiles"].append(
             models.profile(DAY.isoformat(), dict.fromkeys(models.DAYS, "16:00")))

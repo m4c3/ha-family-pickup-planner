@@ -66,11 +66,12 @@ class ModelTests(unittest.TestCase):
             with self.assertRaises(m.ValidationError):
                 m.profile("2026-01-01", dict.fromkeys(m.DAYS, value))
 
-    def test_duplicate_calendar(self):
+    def test_legacy_calendar_is_discarded(self):
         cfg = fixture()
         cfg["caregivers"][0]["calendar"] = "calendar.pickup"
-        with self.assertRaises(m.ValidationError):
-            m.validate(cfg)
+        normalized = m.validate(cfg)
+        self.assertEqual(normalized["children"][0]["calendar"], "local_pickup:c")
+        self.assertEqual(normalized["caregivers"][0]["calendar"], "calendar.pickup")
 
     def test_duplicate_names(self):
         cfg = fixture()
