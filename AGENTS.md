@@ -34,7 +34,7 @@
 - Run Python compileall, unittest discover -s tests -v, JSON validation and node --check. CI includes Hassfest/HACS and HA 2026.3.0 import smoke test; these do not prove live HA behavior.
 - Add regression tests for bugs. Test atomic failure, stale writes, concurrent sessions, permissions, native calendar projection, setup/options, holidays, profiles, DST, availability, phone/desktop.
 - Update manifest and CHANGELOG with exact version, tag v<version>, short English release title without version, sections Improvements/Bug fixes/Upgrade notes. Publish only after exact candidate CI succeeds and maintainer approval. Do not move tags.
-- Current alpha.9 development is unreleased. See docs/test-plan.md for acceptance gate.
+- Alpha.9 release candidate uses local storage; verify live acceptance tests after installation. See docs/test-plan.md for acceptance gate.
 
 ## Remaining work
 - Morning summary, open-assignment warnings, optional departure, same-day changes, confirmed conflict alerts and local dashboard links implemented; verify live Companion App behavior. No external sync.
