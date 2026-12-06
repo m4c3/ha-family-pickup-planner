@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.0-alpha.8
+
+### Improvements
+
+- Compact phone layout with smaller spacing, side-by-side caregiver controls where space permits, and touch targets of at least 44 pixels for primary actions.
+- Collapse empty status areas and unused day footers.
+- Clarify conflict reasons and identify affected children and pickup times when their schedules differ.
+- Group identical reasons by caregiver and status.
+
+### Upgrade notes
+
+Existing settings and calendar events are retained. Restart Home Assistant and refresh the browser or Companion App frontend cache if the previous card is still displayed. Mobile layout and conflict grouping need practical verification. Automatic resource cache invalidation remains pending.
+
 ## 0.1.0-alpha.7
 
 ### Improvements
