@@ -93,3 +93,11 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 - I05: Unavailable location, service or malformed response uses fallback; unknown estimate does not send guessed departure.
 - I06: Test actual Companion App departure alert and same-day change while route request is running.
 - I07: Different pickup zones produce separate reminders; no multi-stop estimate.
+
+## J — Card appearance
+
+- J01: Existing card without appearance options renders no title or logo.
+- J02: Enable title in the visual editor; default localized heading and logo appear.
+- J03: Custom title persists after save and reload; hiding logo retains title.
+- J04: Disable title; both heading and logo disappear; unrelated config keys are retained.
+- J05: Two cards with different appearance settings render independently.

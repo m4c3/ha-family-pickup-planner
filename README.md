@@ -23,3 +23,14 @@ Storage-mode Lovelace resources are registered automatically on startup; in YAML
 The local HA Store is authoritative. External calendars are read-only. The previous external pickup calendar architecture is discontinued; no old pickup events are imported or deleted. Existing configuration is retained. The plan begins empty on transition. Local records are included in HA backups; removing the integration removes local records. Authenticated users can read the shared plan, while writes currently require administrator privileges. Push notifications are planned.
 
 This project is experimental. See [acceptance test plan](docs/test-plan.md) and [local storage](docs/local-storage.md).
+
+### Card appearance
+
+Use the visual card editor to enable a heading, set a custom title and optionally hide the logo. The default card has no heading. These options apply only to the individual dashboard card, not to the integration.
+
+```yaml
+type: custom:family-pickup-planner-card
+show_title: true
+title: Pickup planner
+show_logo: true
+```
