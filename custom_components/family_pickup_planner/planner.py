@@ -161,7 +161,7 @@ class Planner:
         """Set or explicitly remove absences, with complete preflight tokens."""
         if start > end or (end - start).days > 365:
             raise CalendarConflict("invalid_range")
-        if reason is not None and (not reason.strip() or len(reason) > 100 or "\n" in reason or "\r" in reason):
+        if reason is not None and (len(reason) > 100 or "\n" in reason or "\r" in reason):
             raise CalendarConflict("invalid_reason")
         if len(note) > 2000 or "[family_pickup_planner:" in note:
             raise CalendarConflict("invalid_note")

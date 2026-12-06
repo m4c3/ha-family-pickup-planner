@@ -53,7 +53,7 @@ def pickup_payload(child_id, day, caregiver_name, pickup_time, tz):
 
 
 def absence_payload(child_id, day, reason, note=""):
-    return dict(summary="Keine Betreuung – " + reason, dtstart=day,
+    return dict(summary="Keine Betreuung" + (" – " + reason if reason else ""), dtstart=day,
                 dtend=day + timedelta(days=1),
                 description=marker(child_id, day) + ("\n" + note if note else ""))
 
