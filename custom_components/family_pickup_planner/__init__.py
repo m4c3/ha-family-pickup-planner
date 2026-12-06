@@ -15,6 +15,7 @@ from .local_backend import LocalBackend, LocalPickupCalendar
 from .ha_calendar import HACalendarBackend
 from .planner import Planner
 from .websocket import register
+from .notifications import MorningNotifications
 from homeassistant.util import dt as dt_util
 
 _LOGGER = logging.getLogger(__name__)
@@ -44,6 +45,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, ["calendar"])
     version = json.loads(await hass.async_add_executor_job((Path(__file__).parent / 'manifest.json').read_text))['version']
     await ensure_resource(hass, version)
+    notifications = MorningNotifications(hass, domain_data['planners'][entry.entry_id], Store(hass, 1, f'{DOMAIN}.notifications.{entry.entry_id}'))
+    await notifications.start()
+    domain_data.setdefault('notifications', {})[entry.entry_id] = notifications
     _LOGGER.info('Family Pickup Planner initialized')
     return True
 
@@ -51,6 +55,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not await hass.config_entries.async_unload_platforms(entry, ["calendar"]):
         return False
+    notifications = hass.data[DOMAIN].get("notifications", {}).pop(entry.entry_id, None)
+    if notifications:
+        notifications.stop()
     hass.data[DOMAIN]["planners"].pop(entry.entry_id, None)
     return True
 
@@ -58,3 +65,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()
     await Store(hass, 1, f"{DOMAIN}.plan.{entry.entry_id}").async_remove()
+
+    await Store(hass, 1, f"{DOMAIN}.notifications.{entry.entry_id}").async_remove()

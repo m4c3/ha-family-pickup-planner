@@ -57,3 +57,16 @@ Enable DEBUG for custom_components.family_pickup_planner through logger.set_leve
 
 ## Release gate
 All safety, persistence and authorization tests must pass. CI must succeed on exact candidate. Live HA tests and storage failure behavior remain unverified. Push notification tests will be added when notifications are implemented.
+
+## G — Morning push notifications
+
+| ID | Test | Expected |
+|---|---|---|
+| G01 | Upgrade with no notification settings | No pushes sent |
+| G02 | Configure caregiver action and time | Only own assigned children and times |
+| G03 | Configure open-pickup action | Only unassigned/unknown pickups listed |
+| G04 | Holiday, weekend, absence | No reminder for excluded care |
+| G05 | Restart within scheduled minute | No duplicate attempt |
+| G06 | Invalid/missing action | Rejected or logged, no arbitrary service call |
+| G07 | Disable action | No further pushes |
+| G08 | HA offline during scheduled minute | No automatic catch-up; documented |

@@ -54,6 +54,21 @@ def new_id():
     return uuid4().hex
 
 
+def notification_service(value):
+    """Only allow explicit notify actions, not arbitrary services."""
+    if value in (None, ""):
+        return None
+    if not isinstance(value, str) or not re.fullmatch(r"notify\.[a-z0-9_]+", value):
+        raise ValidationError("invalid_notification_service")
+    if value in ("notify.notify", "notify.send_message", "notify.persistent_notification"):
+        raise ValidationError("invalid_notification_service")
+    return value
+
+
+def notification_time(value):
+    return profile("2026-01-01", dict.fromkeys(DAYS, value))["times"]["monday"] or "07:00"
+
+
 def validate(settings):
     """Return a normalized independent snapshot; reject ambiguous mappings."""
     data = deepcopy(settings)
@@ -90,6 +105,8 @@ def validate(settings):
             raise ValidationError("duplicate_profile")
     aliases = {}
     for person in caregivers:
+        person["notify_service"] = notification_service(person.get("notify_service"))
+        person["notify_time"] = notification_time(person.get("notify_time", "07:00"))
         old = person.get("aliases", [])
         if not isinstance(old, list):
             raise ValidationError("invalid_name")
@@ -126,6 +143,8 @@ def validate(settings):
             if key in {p["id"] for p in caregivers}:
                 normalized.setdefault(day, {})[key] = minutes(value)
     data["travel_overrides"] = normalized
+    data["open_notify_service"] = notification_service(data.get("open_notify_service"))
+    data["open_notify_time"] = notification_time(data.get("open_notify_time", "07:00"))
     return data
 
 

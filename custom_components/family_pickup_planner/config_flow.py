@@ -11,7 +11,7 @@ import logging
 _LOGGER = logging.getLogger(__name__)
 
 from .const import DOMAIN
-from .models import DAYS, ValidationError, defaults, new_id, profile, validate, color_hex, color_rgb
+from .models import DAYS, ValidationError, defaults, new_id, profile, validate, color_hex, color_rgb, notification_service, notification_time
 
 
 def entity_selector(domain):
@@ -43,7 +43,7 @@ class PlannerForms:
         }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar") and v is not None})
 
     async def async_step_menu(self, user_input=None):
-        return self.async_show_menu(step_id="menu", menu_options=["general", "child", "caregiver", "route", "profile", "remove", "finish"])
+        return self.async_show_menu(step_id="menu", menu_options=["general", "child", "caregiver", "route", "profile", "notifications", "remove", "finish"])
 
     def _choice(self, items, allow_new=True, group=None):
         options = [selector.SelectOptionDict(value=x["id"], label=x["name"]) for x in items]
@@ -98,6 +98,46 @@ class PlannerForms:
             self._put({"name": user_input["name"], "aliases": aliases, "calendar": user_input.get("calendar"), "color": color_hex(user_input.get("color")), "person_entity": user_input.get("person_entity")})
             return await self.async_step_menu()
         return self._form("caregiver_details", {vol.Required("name"): str, vol.Optional("calendar"): entity_selector("calendar"), vol.Optional("color"): selector.ColorRGBSelector(), vol.Optional("person_entity"): entity_selector("person")}, {k:color_rgb(v) if k == "color" else v for k,v in old.items() if k in ("name","calendar","color","person_entity") and v is not None})
+
+    def _notify_choices(self, current=None):
+        services = self.hass.services.async_services().get("notify", {})
+        options = sorted("notify." + key for key in services
+                         if key not in ("notify", "send_message", "persistent_notification"))
+        if current and current not in options:
+            options.append(current)
+        return selector.SelectSelector(selector.SelectSelectorConfig(
+            options=options, mode=selector.SelectSelectorMode.DROPDOWN, custom_value=False))
+
+    async def async_step_notifications(self, user_input=None):
+        german = self.hass.config.language.startswith("de")
+        items = [{"id": "__open__", "name": "Offene Abholungen" if german else "Unassigned pickups"}] + self.draft["caregivers"]
+        if user_input is not None:
+            self.notify_selected = user_input["item"]
+            return await self.async_step_notification_details()
+        return self._form("notifications", {vol.Required("item"): self._choice(items, False)})
+
+    async def async_step_notification_details(self, user_input=None):
+        is_open = self.notify_selected == "__open__"
+        person = None if is_open else next(p for p in self.draft["caregivers"] if p["id"] == self.notify_selected)
+        service = self.draft.get("open_notify_service") if is_open else person.get("notify_service")
+        when = self.draft.get("open_notify_time", "07:00") if is_open else person.get("notify_time", "07:00")
+        schema = {vol.Optional("notify_service"): self._notify_choices(service),
+                  vol.Required("notify_time", default="07:00:00"): selector.TimeSelector()}
+        suggested = {"notify_time": when + ":00"}
+        if service:
+            suggested["notify_service"] = service
+        if user_input is not None:
+            try:
+                service = notification_service(user_input.get("notify_service"))
+                when = notification_time(cv.time(user_input["notify_time"]).strftime("%H:%M"))
+            except (ValidationError, vol.Invalid, ValueError, TypeError):
+                return self._form("notification_details", schema, user_input, "invalid_notification_service")
+            if is_open:
+                self.draft.update(open_notify_service=service, open_notify_time=when)
+            else:
+                person.update(notify_service=service, notify_time=when)
+            return await self.async_step_menu()
+        return self._form("notification_details", schema, suggested)
 
     async def async_step_route_details(self, user_input=None):
         old = self._old()

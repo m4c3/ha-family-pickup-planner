@@ -106,7 +106,8 @@
           "route": "Add or edit workplace route",
           "profile": "Regular pickup times",
           "remove": "Remove configuration item",
-          "finish": "Save configuration"
+          "finish": "Save configuration",
+          "notifications": "Push notifications"
         }
       },
       "init": {
@@ -120,6 +121,20 @@
         "description": "Edit an existing profile or add a new effective date.",
         "data": {
           "item": "Profile"
+        }
+      },
+      "notifications": {
+        "title": "Choose notification",
+        "data": {
+          "item": "Caregiver or unassigned pickups"
+        }
+      },
+      "notification_details": {
+        "title": "Morning push notification",
+        "description": "Select the notification action (e.g. Companion App) and time. Leave the action empty to disable notifications.",
+        "data": {
+          "notify_service": "Notification action (optional)",
+          "notify_time": "Time"
         }
       }
     },
@@ -141,7 +156,8 @@
       "invalid_profile_thursday": "Invalid pickup time for thursday. Seconds must be 00.",
       "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00.",
       "removal_not_confirmed": "Please explicitly confirm removal.",
-      "invalid_remove_item": "The selected item no longer exists."
+      "invalid_remove_item": "The selected item no longer exists.",
+      "invalid_notification_service": "Invalid notification action or time"
     },
     "abort": {
       "already_configured": "A planner already exists",
@@ -255,7 +271,8 @@
           "route": "Add or edit workplace route",
           "profile": "Regular pickup times",
           "remove": "Remove configuration item",
-          "finish": "Save configuration"
+          "finish": "Save configuration",
+          "notifications": "Push notifications"
         }
       },
       "init": {
@@ -269,6 +286,20 @@
         "description": "Edit an existing profile or add a new effective date.",
         "data": {
           "item": "Profile"
+        }
+      },
+      "notifications": {
+        "title": "Choose notification",
+        "data": {
+          "item": "Caregiver or unassigned pickups"
+        }
+      },
+      "notification_details": {
+        "title": "Morning push notification",
+        "description": "Select the notification action (e.g. Companion App) and time. Leave the action empty to disable notifications.",
+        "data": {
+          "notify_service": "Notification action (optional)",
+          "notify_time": "Time"
         }
       }
     },
@@ -290,7 +321,8 @@
       "invalid_profile_thursday": "Invalid pickup time for thursday. Seconds must be 00.",
       "invalid_profile_friday": "Invalid pickup time for friday. Seconds must be 00.",
       "removal_not_confirmed": "Please explicitly confirm removal.",
-      "invalid_remove_item": "The selected item no longer exists."
+      "invalid_remove_item": "The selected item no longer exists.",
+      "invalid_notification_service": "Invalid notification action or time"
     },
     "abort": {
       "already_configured": "A planner already exists",
