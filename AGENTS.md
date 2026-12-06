@@ -36,7 +36,7 @@ Tests are under `tests/`; documentation under `docs/`. See README, CHANGELOG and
 
 ## Configuration and persistence
 
-- Each child has its own dedicated pickup calendar and at least one effective-dated weekday profile. Do not confuse it with the child's personal appointment calendar.
+- Each child has its own dedicated pickup calendar. Effective-dated weekday profiles are optional at setup; distinguish missing effective profiles from explicitly blank weekdays. Do not confuse it with the child's personal appointment calendar.
 - Each caregiver has a configurable name, optional availability calendar, optional existing HA person entity and optional color. Profile images come from existing HA person entities; otherwise show initials. No independent uploads, external image URLs or mandatory HA accounts.
 - General settings: home-office location label, one-way home-to-pickup travel minutes, optional holiday calendar. Workplaces are named routes with a minute-valued sensor and configurable offset.
 - Use HA native date/time/color/entity selectors, with explicit labels and explanatory text. Validate native selector values at the boundary, normalize stored dates to ISO YYYY-MM-DD and times to HH:MM; accept supported native formats, reject nonzero seconds, preserve blank days as no regular care. RGB selector values convert to existing HEX storage representation.
@@ -99,7 +99,7 @@ node --check custom_components/family_pickup_planner/frontend/pickup-planner-car
 
 ## Open work and priorities
 
-1. Confirm Alpha 3 fixes the reported native date/time form error in real HA; obtain field-specific diagnostics if not. Monday copy must be tested with blank days and edited exceptions.
+1. Confirm the next alpha fixes optional profile setup and Alpha 3 fixes the reported native date/time form error in real HA; obtain field-specific diagnostics if not. Monday copy must be tested with blank days and edited exceptions.
 2. Verify actual CalDAV Complete/SOGo operations and event metadata; examine conditional writes/ETags where supported. Add real HA config-flow, WebSocket and browser interaction tests.
 3. Validate selected calendar create/update/delete capabilities and sensor units/availability during setup; no destructive test write during configuration.
 4. Automatic Lovelace resource registration (use supported HA APIs, handle storage/YAML modes and avoid duplicate resources).

@@ -90,7 +90,8 @@
       },
       "finish": {
         "title": "Konfiguration speichern",
-        "data": {}
+        "data": {},
+        "description": "Du kannst die Konfiguration auch ohne reguläre Abholzeiten speichern. Fehlende Abholzeiten lassen sich später in den Integrationseinstellungen ergänzen."
       },
       "invalid": {
         "title": "Konfiguration korrigieren",
@@ -119,7 +120,7 @@
       "invalid_name": "Ungültiger Name",
       "invalid_entity": "Ungültige Entität",
       "invalid_minutes": "Ungültige Fahrtzeit",
-      "invalid_profile": "Ungültiges Buchungsprofil",
+      "invalid_profile": "Ein hinterlegtes Abholzeitprofil ist ungültig.",
       "missing_people": "Mindestens ein Kind und eine Abholperson konfigurieren",
       "duplicate_name": "Name doppelt vergeben",
       "duplicate_calendar": "Kalender wird bereits für Abholungen verwendet",
@@ -229,7 +230,8 @@
       },
       "finish": {
         "title": "Konfiguration speichern",
-        "data": {}
+        "data": {},
+        "description": "Du kannst die Konfiguration auch ohne reguläre Abholzeiten speichern. Fehlende Abholzeiten lassen sich später in den Integrationseinstellungen ergänzen."
       },
       "invalid": {
         "title": "Konfiguration korrigieren",
@@ -258,7 +260,7 @@
       "invalid_name": "Ungültiger Name",
       "invalid_entity": "Ungültige Entität",
       "invalid_minutes": "Ungültige Fahrtzeit",
-      "invalid_profile": "Ungültiges Buchungsprofil",
+      "invalid_profile": "Ein hinterlegtes Abholzeitprofil ist ungültig.",
       "missing_people": "Mindestens ein Kind und eine Abholperson konfigurieren",
       "duplicate_name": "Name doppelt vergeben",
       "duplicate_calendar": "Kalender wird bereits für Abholungen verwendet",

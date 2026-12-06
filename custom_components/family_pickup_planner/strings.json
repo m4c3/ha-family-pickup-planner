@@ -90,7 +90,8 @@
       },
       "finish": {
         "title": "Save configuration",
-        "data": {}
+        "data": {},
+        "description": "You can save the configuration without regular pickup times and add them later in integration settings."
       },
       "invalid": {
         "title": "Correct configuration",
@@ -119,7 +120,7 @@
       "invalid_name": "Invalid name",
       "invalid_entity": "Invalid entity",
       "invalid_minutes": "Invalid travel time",
-      "invalid_profile": "Invalid booking profile",
+      "invalid_profile": "An existing pickup schedule is invalid.",
       "missing_people": "Configure at least one child and one caregiver",
       "duplicate_name": "Duplicate name",
       "duplicate_calendar": "Calendar is already used for pickup",
@@ -229,7 +230,8 @@
       },
       "finish": {
         "title": "Save configuration",
-        "data": {}
+        "data": {},
+        "description": "You can save the configuration without regular pickup times and add them later in integration settings."
       },
       "invalid": {
         "title": "Correct configuration",
@@ -258,7 +260,7 @@
       "invalid_name": "Invalid name",
       "invalid_entity": "Invalid entity",
       "invalid_minutes": "Invalid travel time",
-      "invalid_profile": "Invalid booking profile",
+      "invalid_profile": "An existing pickup schedule is invalid.",
       "missing_people": "Configure at least one child and one caregiver",
       "duplicate_name": "Duplicate name",
       "duplicate_calendar": "Calendar is already used for pickup",
