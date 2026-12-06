@@ -99,6 +99,32 @@ node --check custom_components/family_pickup_planner/frontend/pickup-planner-car
 - Marketplace may initially inspect main even for prereleases; keep main at the approved tested release. Existing installations must retain configuration. Document any necessary restart, cache refresh or migration.
 - Never claim publication, test success or compatibility without verification. Report actual commit, CI links, limitations and unresolved blockers.
 
+### Changelog and release notes conventions
+
+- Maintain `CHANGELOG.md` in English, newest version first, with one exact level-two heading per version: `## 0.1.0-alpha.7` (no leading v). The publish workflow extracts that section until the next level-two heading and uses it as the GitHub release body.
+- Git tag: `v0.1.0-alpha.7`. GitHub release title: a short descriptive phrase only, e.g. `Faster calendar operations`. Do NOT include the tag, version number, or a redundant project name in the release title or body heading. Home Assistant Marketplace already prepends the version; including it in the title produces duplicate headings such as `v0.1.0-alpha.6 - v0.1.0-alpha.6 - Silent refresh and performance diagnostics`.
+- Use level-three headings `### Improvements`, `### Bug fixes` (when applicable), and `### Upgrade notes`. Use concise Markdown bullets describing user-visible changes, not commit dumps. Omit empty sections. Include migration/restart/cache instructions where relevant, actual compatibility limitations, and experimental status. Do not promise unverified fixes or performance gains.
+- Example:
+
+  ```markdown
+  ## 0.1.0-alpha.7
+
+  ### Improvements
+
+  - Describe the user-visible improvement.
+
+  ### Bug fixes
+
+  - Describe the corrected behavior.
+
+  ### Upgrade notes
+
+  Existing settings are retained. Restart Home Assistant after updating.
+  ```
+
+- Generate release notes directly from the matching changelog section; keep the version in the manifest, tag and changelog consistent. Before publishing, verify that the extraction produces nonempty notes, that the release title does not contain the version, and that no private data appears. After publishing, check the actual GitHub release and, when available, the Marketplace update dialog.
+- The duplicate-title issue was observed in alpha.6. Apply the corrected title convention starting with the next release; no standalone release or retag is needed for this cosmetic issue.
+
 ## Open work and priorities
 
 1. Confirm the next alpha fixes optional profile setup and Alpha 3 fixes the reported native date/time form error in real HA; obtain field-specific diagnostics if not. Monday copy must be tested with blank days and edited exceptions.
