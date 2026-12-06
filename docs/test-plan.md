@@ -81,7 +81,7 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 
 - H01: Friday opens current week; Saturday and Sunday open next Monday's week; Monday opens current week.
 - H02: An open dashboard following the default advances on Saturday without interrupting a save or dialog.
-- H03: Manual navigation remains on the selected week until the default-week button is pressed.
+- H03: Navigate using the previous/next arrows only. A manually selected non-default week remains selected; navigating back to the default week resumes automatic rollover. No separate default-week button is shown.
 - H04: Absence range calculations retain ordinary Monday-of-date behavior.
 
 ## I — Live travel and status icons
