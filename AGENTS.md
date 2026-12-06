@@ -40,4 +40,4 @@
 - Morning summary, open-assignment warnings, optional departure, same-day changes, confirmed conflict alerts and local dashboard links implemented; verify live Companion App behavior. No external sync.
 - Keep current HA administrator-only write policy; no custom permission model requested.
 - Validate native calendar projection refresh, HA Store persistence error behavior, actual Waze sensors and startup recovery in live HA.
-- Expand automated HA and browser tests, performance measurements, simplify logo (remove binding rings, retain arrow), refresh screenshots.
+- Expand automated HA and browser tests, performance measurements, refresh screenshots.
