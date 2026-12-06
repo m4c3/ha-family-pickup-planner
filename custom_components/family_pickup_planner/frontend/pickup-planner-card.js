@@ -231,7 +231,7 @@ class FamilyPickupPlannerCard extends HTMLElement {
    if(row.differs_from_profile){item.append(this.node("p",this.t(row.intentional_override?"intentionalTime":"different")+": "+(row.regular_time||"—"),"muted"));if(row.regular_time&&row.caregiver_id)actions.push([child.name+" · "+this.t("useRegular")+" ("+row.regular_time+")",()=>this.assign(day,[row],row.caregiver_id,row.regular_time)]);}
    if(row.status==="pickup"&&!row.caregiver_id)warnings.push(child.name+" · "+this.t("unknown"));
    const check=this._checks[day.date+row.child_id];
-   else if(check&&["conflict","unknown"].includes(check.status)){
+   if(check&&["conflict","unknown"].includes(check.status)){
     const person=this._data.caregivers.find(p=>p.id===row.caregiver_id),label=(person?.name||child.name)+" · "+this.t(check.status==="conflict"?"busyPerson":"checkUnknown");
     const key=JSON.stringify([row.caregiver_id,check.status]);if(!conflicts.has(key))conflicts.set(key,{label,status:check.status,reasons:new Map()});const group=conflicts.get(key);for(const w of check.warnings||[]){const reason=this.t(w.code)+(w.arrival?" · "+new Date(w.arrival).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit",timeZone:this._hass.config.time_zone}):"");if(!group.reasons.has(reason))group.reasons.set(reason,[]);group.reasons.get(reason).push({name:child.name,time});}
    }else if(check?.status==="not_configured")warnings.push(child.name+" · "+this.t("notChecked"));

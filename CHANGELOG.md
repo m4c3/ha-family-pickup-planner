@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.0-alpha.10
+
+### Improvements
+
+- Open the upcoming planning week on Saturdays and Sundays, including automatic rollover for dashboards following the default week. Manual navigation remains unchanged.
+- Replace green availability checkmarks with compact thumbs-up icons on caregiver buttons and remove the redundant central checkmark.
+- Add optional pickup zones, Waze region and per-caregiver live-location travel estimates for departure reminders.
+- Prioritize manual travel overrides and configured home travel time; fall back to calendar-based estimates when live routing is unavailable.
+- Limit live routing to the three hours before pickup, caching results for five minutes per person and destination. GPS is only sent to Waze when enabled and is not stored by the planner.
+- Trigger departure reminders if updated traffic estimates make departure overdue before pickup.
+
+### Bug fixes
+
+- Correct the frontend conditional branch after removing the central availability checkmark.
+- Add automated weekend-date and live-route regression tests.
+
+### Upgrade notes
+
+Existing local plans and settings are retained. Restart Home Assistant after updating. Live location is opt-in; configure a HA person, pickup zone, Waze region and departure notifications. The Waze integration must provide the get_travel_times action. Existing calendar-based planning stays unchanged. Actual Waze service responses, notification delivery and browser appearance still require live testing. Different pickup zones are handled independently, without multi-stop routing. This is an experimental prerelease.
+
 ## 0.1.0-alpha.9
 
 ### Improvements
