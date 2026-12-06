@@ -35,12 +35,13 @@ class PlannerForms:
     async def async_step_general(self, user_input=None):
         if user_input is not None:
             self.draft.update(home_location=user_input["home_location"], home_minutes=user_input["home_minutes"],
-                              holiday_calendar=user_input.get("holiday_calendar"))
+                              holiday_calendar=user_input.get("holiday_calendar"), notify_dashboard=user_input.get("notify_dashboard", ""))
             return await self.async_step_menu()
         return self._form("general", {
             vol.Required("home_location"): str, vol.Required("home_minutes"): number(),
             vol.Optional("holiday_calendar"): entity_selector("calendar"),
-        }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar") and v is not None})
+            vol.Optional("notify_dashboard"): str,
+        }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar", "notify_dashboard") and v is not None})
 
     async def async_step_menu(self, user_input=None):
         return self.async_show_menu(step_id="menu", menu_options=["general", "child", "caregiver", "route", "profile", "notifications", "remove", "finish"])
@@ -124,6 +125,10 @@ class PlannerForms:
         schema = {vol.Optional("notify_service"): self._notify_choices(service),
                   vol.Required("notify_time", default="07:00:00"): selector.TimeSelector()}
         suggested = {"notify_time": when + ":00"}
+        if person is not None:
+            for flag in ("notify_departure", "notify_changes", "notify_conflicts"):
+                schema[vol.Optional(flag, default=False)] = selector.BooleanSelector()
+                suggested[flag] = person.get(flag, False)
         if service:
             suggested["notify_service"] = service
         if user_input is not None:
@@ -135,7 +140,7 @@ class PlannerForms:
             if is_open:
                 self.draft.update(open_notify_service=service, open_notify_time=when)
             else:
-                person.update(notify_service=service, notify_time=when)
+                person.update(notify_service=service, notify_time=when, **{flag: user_input.get(flag, False) for flag in ("notify_departure", "notify_changes", "notify_conflicts")})
             return await self.async_step_menu()
         return self._form("notification_details", schema, suggested)
 

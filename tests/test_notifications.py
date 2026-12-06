@@ -43,3 +43,33 @@ class NotificationTests(unittest.TestCase):
         for service in ("light.turn_on", "notify.notify", "notify.send_message"):
             with self.assertRaises(m.ValidationError):
                 m.notification_service(service)
+
+
+    def test_departure_window(self):
+        target = self.now.replace(hour=15)
+        self.assertTrue(n.departure_due(self.now.replace(hour=14, minute=50), target, 10))
+        self.assertFalse(n.departure_due(self.now.replace(hour=14, minute=49), target, 10))
+        self.assertFalse(n.departure_due(self.now.replace(hour=14, minute=50), target, None))
+
+    def test_manual_departure_without_calendar(self):
+        person = self.settings["caregivers"][0]
+        self.settings["travel_overrides"] = {"2026-12-07": {"p": 25}}
+        self.assertEqual(n.departure_minutes(self.settings, person, self.now.replace(hour=15), None, {}), 25)
+
+    def test_unknown_calendar_no_departure(self):
+        self.assertIsNone(n.departure_minutes(self.settings, self.settings["caregivers"][0], self.now.replace(hour=15), None, {}))
+
+    def test_change_detection(self):
+        self.assertEqual(n.changed_assignments({"c":"15:00"}, {"c":"16:00","d":"15:00"}), {"c","d"})
+        self.assertEqual(n.changed_assignments({"c":"15:00"}, {"c":"15:00"}), set())
+
+    def test_future_assignments(self):
+        self.assertEqual(n.assignments(self.settings, self.day, self.now), {"p":{"c":"15:00"}})
+        self.assertEqual(n.assignments(self.settings, self.day, self.now.replace(hour=16)), {})
+
+    def test_dashboard_path(self):
+        self.settings["notify_dashboard"] = "/lovelace/family"
+        self.assertEqual(m.validate(self.settings)["notify_dashboard"], "/lovelace/family")
+        self.settings["notify_dashboard"] = "https://example.com"
+        with self.assertRaises(m.ValidationError):
+            m.validate(self.settings)

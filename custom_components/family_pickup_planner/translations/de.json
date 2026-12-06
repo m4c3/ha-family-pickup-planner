@@ -6,7 +6,8 @@
         "data": {
           "home_location": "Bezeichnung Homeoffice",
           "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
-          "holiday_calendar": "Feiertagskalender (optional)"
+          "holiday_calendar": "Feiertagskalender (optional)",
+          "notify_dashboard": "Dashboard-Pfad für Push (optional)"
         },
         "data_description": {
           "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird."
@@ -134,7 +135,10 @@
         "description": "Wähle die gewünschte Benachrichtigungsaktion (z. B. Companion App) und Uhrzeit. Ohne Aktion bleibt die Benachrichtigung deaktiviert.",
         "data": {
           "notify_service": "Benachrichtigungsaktion (optional)",
-          "notify_time": "Uhrzeit"
+          "notify_time": "Uhrzeit",
+          "notify_departure": "Erinnerung vor Abfahrt",
+          "notify_changes": "Heutige Änderungen melden",
+          "notify_conflicts": "Heutige Terminkonflikte melden"
         }
       }
     },
@@ -157,7 +161,8 @@
       "invalid_profile_friday": "Ungültige Abholzeit für Freitag. Sekunden müssen 00 sein.",
       "removal_not_confirmed": "Bitte bestätige das Entfernen ausdrücklich.",
       "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden.",
-      "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit"
+      "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit",
+      "invalid_notification_path": "Ungültiger lokaler Dashboard-Pfad (z. B. /lovelace/familie)"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
@@ -171,7 +176,8 @@
         "data": {
           "home_location": "Bezeichnung Homeoffice",
           "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
-          "holiday_calendar": "Feiertagskalender (optional)"
+          "holiday_calendar": "Feiertagskalender (optional)",
+          "notify_dashboard": "Dashboard-Pfad für Push (optional)"
         },
         "data_description": {
           "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird."
@@ -299,7 +305,10 @@
         "description": "Wähle die gewünschte Benachrichtigungsaktion (z. B. Companion App) und Uhrzeit. Ohne Aktion bleibt die Benachrichtigung deaktiviert.",
         "data": {
           "notify_service": "Benachrichtigungsaktion (optional)",
-          "notify_time": "Uhrzeit"
+          "notify_time": "Uhrzeit",
+          "notify_departure": "Erinnerung vor Abfahrt",
+          "notify_changes": "Heutige Änderungen melden",
+          "notify_conflicts": "Heutige Terminkonflikte melden"
         }
       }
     },
@@ -322,7 +331,8 @@
       "invalid_profile_friday": "Ungültige Abholzeit für Freitag. Sekunden müssen 00 sein.",
       "removal_not_confirmed": "Bitte bestätige das Entfernen ausdrücklich.",
       "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden.",
-      "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit"
+      "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit",
+      "invalid_notification_path": "Ungültiger lokaler Dashboard-Pfad (z. B. /lovelace/familie)"
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
