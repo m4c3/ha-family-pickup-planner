@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.1-alpha.2
+
+### Improvements
+
+- Combine pickups for the same caregiver and identical start/end times into a single native calendar event naming all children.
+- Keep pickups with different times or caregivers, childcare absences and unresolved caregiver identities separate. Use the current caregiver name and deterministic IDs for combined events.
+- Replace global and daily action dropdowns with directly selectable menu rows. Global actions include matching icons; selecting an action closes the menu and opens the corresponding dialog without a redundant Save step.
+- Preserve existing confirmation dialogs for copying the previous week and recording or removing absences.
+- Add seven calendar projection regression tests.
+
+### Upgrade notes
+
+Existing local plans, calendar entity IDs, card options and integration settings remain unchanged. Grouping affects the read-only native calendar presentation only; storage and push notification logic are unchanged. Restart Home Assistant after updating, then refresh the family dashboard and frontend cache if needed.
+
+The new menu and grouped events still require practical verification. Live departure and push notification testing remains pending. This is an experimental prerelease.
+
 ## 0.1.1-alpha.1
 
 ### Improvements
