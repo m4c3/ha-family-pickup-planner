@@ -44,12 +44,30 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         return await self.live.estimate(self.settings, self.person, self.child, now or self.now, self.target)
 
     async def test_live_and_cache(self):
-        self.assertEqual(await self.estimate(), 19.5)
-        self.assertEqual(await self.estimate(self.now+timedelta(minutes=4)), 19.5)
+        self.assertEqual(await self.estimate(), 24.5)
+        self.assertEqual(await self.estimate(self.now+timedelta(minutes=4)), 24.5)
         self.assertEqual(len(self.hass.services.calls),1)
         self.assertEqual(self.hass.services.calls[0][2]["origin"], "person.parent")
         await self.estimate(self.now+timedelta(minutes=5))
         self.assertEqual(len(self.hass.services.calls),2)
+
+    async def test_configurable_offset_with_cached_raw_estimate(self):
+        self.assertEqual(await self.estimate(), 24.5)
+        self.settings["live_travel_offset"] = 0
+        self.assertEqual(await self.estimate(), 19.5)
+        self.settings["live_travel_offset"] = 8
+        self.assertEqual(await self.estimate(), 27.5)
+        self.assertEqual(len(self.hass.services.calls), 1)
+
+    async def test_failed_route_does_not_add_offset(self):
+        self.hass.services.response = {"routes": []}
+        self.assertIsNone(await self.estimate())
+        self.assertIsNone(await self.estimate())
+
+    def test_invalid_offset(self):
+        self.settings["live_travel_offset"] = -1
+        with self.assertRaises(m.ValidationError):
+            m.validate(self.settings)
 
     async def test_home(self):
         self.hass.states.data["person.parent"].state = "home"

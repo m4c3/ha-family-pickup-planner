@@ -134,10 +134,12 @@ class PlannerForms:
             vol.Optional("notify_service"): self._notify_choices(service),
             vol.Required("notify_time", default="07:00:00"): selector.TimeSelector(),
             vol.Optional("notify_dashboard"): str,
+            vol.Required("live_travel_offset", default=5): number(),
         }), {"collapsed": True})
         suggested["common"] = {
             "notify_time": self.draft.get("open_notify_time", "07:00") + ":00",
             "notify_dashboard": self.draft.get("notify_dashboard", ""),
+            "live_travel_offset": self.draft.get("live_travel_offset", 5),
         }
         if service:
             suggested["common"]["notify_service"] = service
@@ -157,6 +159,7 @@ class PlannerForms:
                     "open_notify_service": notification_service(common.get("notify_service")),
                     "open_notify_time": notification_time(cv.time(common["notify_time"]).strftime("%H:%M")),
                     "notify_dashboard": common.get("notify_dashboard", ""),
+                    "live_travel_offset": common.get("live_travel_offset", 5),
                 }
             except (ValidationError, vol.Invalid, ValueError, TypeError, KeyError):
                 error = "invalid_notification_service"

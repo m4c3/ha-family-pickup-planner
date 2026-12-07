@@ -113,3 +113,5 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 - E08: Native calendar combines pickups only for the same caregiver and identical start/end times; different times, people, dates and absences stay separate. Original per-child records are unchanged. Verify the combined entry in the family dashboard after its refresh.
 
 - G14: Open notification settings in one form; expand each caregiver and common section, edit and save. Existing values remain populated, including disabled recipients. Save through main configuration menu; reopen and verify persistence. Debug logs show scheduler ticks, due messages, suppression and service-call results without message bodies or GPS coordinates.
+
+- G15: Set live Waze buffer in general notification settings (default 5 minutes, 0 disables). Verify live and cached Waze estimates include it once, while home, manual overrides and configured workplace fallback are unchanged. Invalid route responses remain unknown.
