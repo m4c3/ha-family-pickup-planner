@@ -3,6 +3,7 @@ from datetime import date
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.data_entry_flow import section
 from homeassistant.core import callback
 from homeassistant.helpers import selector, config_validation as cv
 from homeassistant.util import dt as dt_util
@@ -35,14 +36,13 @@ class PlannerForms:
     async def async_step_general(self, user_input=None):
         if user_input is not None:
             self.draft.update(home_location=user_input["home_location"], home_minutes=user_input["home_minutes"],
-                              holiday_calendar=user_input.get("holiday_calendar"), notify_dashboard=user_input.get("notify_dashboard", ""), waze_region=user_input.get("waze_region", "eu"))
+                              holiday_calendar=user_input.get("holiday_calendar"), waze_region=user_input.get("waze_region", "eu"))
             return await self.async_step_menu()
         return self._form("general", {
             vol.Required("home_location"): str, vol.Required("home_minutes"): number(),
             vol.Optional("holiday_calendar"): entity_selector("calendar"),
-            vol.Optional("notify_dashboard"): str,
             vol.Required("waze_region", default="eu"): selector.SelectSelector(selector.SelectSelectorConfig(options=["eu","us","na","il","au"], mode=selector.SelectSelectorMode.DROPDOWN)),
-        }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar", "notify_dashboard", "waze_region") and v is not None})
+        }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar", "waze_region") and v is not None})
 
     async def async_step_menu(self, user_input=None):
         return self.async_show_menu(step_id="menu", menu_options=["general", "child", "caregiver", "route", "profile", "notifications", "remove", "finish"])
@@ -111,39 +111,67 @@ class PlannerForms:
             options=options, mode=selector.SelectSelectorMode.DROPDOWN, custom_value=False))
 
     async def async_step_notifications(self, user_input=None):
-        german = self.hass.config.language.startswith("de")
-        items = [{"id": "__open__", "name": "Offene Abholungen" if german else "Unassigned pickups"}] + self.draft["caregivers"]
-        if user_input is not None:
-            self.notify_selected = user_input["item"]
-            return await self.async_step_notification_details()
-        return self._form("notifications", {vol.Required("item"): self._choice(items, False)})
-
-    async def async_step_notification_details(self, user_input=None):
-        is_open = self.notify_selected == "__open__"
-        person = None if is_open else next(p for p in self.draft["caregivers"] if p["id"] == self.notify_selected)
-        service = self.draft.get("open_notify_service") if is_open else person.get("notify_service")
-        when = self.draft.get("open_notify_time", "07:00") if is_open else person.get("notify_time", "07:00")
-        schema = {vol.Optional("notify_service"): self._notify_choices(service),
-                  vol.Required("notify_time", default="07:00:00"): selector.TimeSelector()}
-        suggested = {"notify_time": when + ":00"}
-        if person is not None:
-            for flag in ("notify_departure", "notify_changes", "notify_conflicts", "live_travel"):
-                schema[vol.Optional(flag, default=False)] = selector.BooleanSelector()
-                suggested[flag] = person.get(flag, False)
+        """One native form with expandable sections, retaining existing notification semantics."""
+        schema, suggested, labels = {}, {}, {}
+        flags = ("notify_departure", "notify_changes", "notify_conflicts", "live_travel")
+        people = self.draft["caregivers"]
+        for index, person in enumerate(people):
+            key = f"caregiver_{index}"
+            labels[key] = person["name"]
+            service = person.get("notify_service")
+            fields = {
+                vol.Optional("notify_service"): self._notify_choices(service),
+                vol.Required("notify_time", default="07:00:00"): selector.TimeSelector(),
+                **{vol.Optional(flag, default=False): selector.BooleanSelector() for flag in flags},
+            }
+            schema[vol.Required(key)] = section(vol.Schema(fields), {"collapsed": True})
+            suggested[key] = {"notify_time": person.get("notify_time", "07:00") + ":00",
+                              **{flag: person.get(flag, False) for flag in flags}}
+            if service:
+                suggested[key]["notify_service"] = service
+        service = self.draft.get("open_notify_service")
+        schema[vol.Required("common")] = section(vol.Schema({
+            vol.Optional("notify_service"): self._notify_choices(service),
+            vol.Required("notify_time", default="07:00:00"): selector.TimeSelector(),
+            vol.Optional("notify_dashboard"): str,
+        }), {"collapsed": True})
+        suggested["common"] = {
+            "notify_time": self.draft.get("open_notify_time", "07:00") + ":00",
+            "notify_dashboard": self.draft.get("notify_dashboard", ""),
+        }
         if service:
-            suggested["notify_service"] = service
+            suggested["common"]["notify_service"] = service
+        error = None
         if user_input is not None:
             try:
-                service = notification_service(user_input.get("notify_service"))
-                when = notification_time(cv.time(user_input["notify_time"]).strftime("%H:%M"))
-            except (ValidationError, vol.Invalid, ValueError, TypeError):
-                return self._form("notification_details", schema, user_input, "invalid_notification_service")
-            if is_open:
-                self.draft.update(open_notify_service=service, open_notify_time=when)
+                updates = []
+                for index, person in enumerate(people):
+                    values = user_input[f"caregiver_{index}"]
+                    updates.append({
+                        "notify_service": notification_service(values.get("notify_service")),
+                        "notify_time": notification_time(cv.time(values["notify_time"]).strftime("%H:%M")),
+                        **{flag: values.get(flag, False) for flag in flags},
+                    })
+                common = user_input["common"]
+                common_update = {
+                    "open_notify_service": notification_service(common.get("notify_service")),
+                    "open_notify_time": notification_time(cv.time(common["notify_time"]).strftime("%H:%M")),
+                    "notify_dashboard": common.get("notify_dashboard", ""),
+                }
+            except (ValidationError, vol.Invalid, ValueError, TypeError, KeyError):
+                error = "invalid_notification_service"
+                suggested = user_input
             else:
-                person.update(notify_service=service, notify_time=when, **{flag: user_input.get(flag, False) for flag in ("notify_departure", "notify_changes", "notify_conflicts", "live_travel")})
-            return await self.async_step_menu()
-        return self._form("notification_details", schema, suggested)
+                for person, update in zip(people, updates):
+                    person.update(update)
+                self.draft.update(common_update)
+                return await self.async_step_menu()
+        return self.async_show_form(
+            step_id="notifications",
+            data_schema=self.add_suggested_values_to_schema(vol.Schema(schema), suggested),
+            description_placeholders=labels,
+            errors={"base": error} if error else {},
+        )
 
     async def async_step_route_details(self, user_input=None):
         old = self._old()

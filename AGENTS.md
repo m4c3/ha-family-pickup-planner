@@ -58,3 +58,5 @@
 - Action menus use direct clickable rows, not a dropdown followed by Save. Actual mutation dialogs retain their confirmation.
 
 - Native read-only calendar projection groups pickups with identical caregiver ID and time bounds; titles name caregiver and children. Separate times, absences and unresolved identities remain distinct. No change to stored per-child events or notification logic.
+
+- Notification configuration uses a single native expandable-section form per caregiver and common settings. Diagnostic-only logging must not change scheduling or retry semantics until live failure is understood.
