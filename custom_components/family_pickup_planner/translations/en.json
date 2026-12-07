@@ -486,7 +486,11 @@
             "data": {
               "notify_service": "Unassigned pickup notification action",
               "notify_time": "Time for unassigned pickups",
-              "notify_dashboard": "Dashboard path (optional)"
+              "notify_dashboard": "Dashboard path (optional)",
+              "live_travel_offset": "Live Waze travel time buffer (minutes)"
+            },
+            "data_description": {
+              "live_travel_offset": "Only applied to live Waze estimates. Home, manual travel times and configured workplaces are unchanged."
             }
           }
         }
@@ -1007,7 +1011,11 @@
             "data": {
               "notify_service": "Unassigned pickup notification action",
               "notify_time": "Time for unassigned pickups",
-              "notify_dashboard": "Dashboard path (optional)"
+              "notify_dashboard": "Dashboard path (optional)",
+              "live_travel_offset": "Live Waze travel time buffer (minutes)"
+            },
+            "data_description": {
+              "live_travel_offset": "Only applied to live Waze estimates. Home, manual travel times and configured workplaces are unchanged."
             }
           }
         }

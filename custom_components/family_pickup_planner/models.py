@@ -156,6 +156,7 @@ def validate(settings):
     if region not in ("eu", "us", "na", "il", "au"):
         raise ValidationError("invalid_waze_region")
     data["waze_region"] = region
+    data["live_travel_offset"] = minutes(data.get("live_travel_offset", 5))
     return data
 
 

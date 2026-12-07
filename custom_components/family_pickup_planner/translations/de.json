@@ -486,7 +486,11 @@
             "data": {
               "notify_service": "Benachrichtigungsdienst für offene Abholungen",
               "notify_time": "Uhrzeit für offene Abholungen",
-              "notify_dashboard": "Dashboard-Pfad (optional)"
+              "notify_dashboard": "Dashboard-Pfad (optional)",
+              "live_travel_offset": "Zuschlag für dynamische Waze-Fahrtzeit (Minuten)"
+            },
+            "data_description": {
+              "live_travel_offset": "Nur für dynamische Waze-Abfragen. Zuhause, manuelle Fahrtzeiten und konfigurierte Arbeitsorte bleiben unverändert."
             }
           }
         }
@@ -1007,7 +1011,11 @@
             "data": {
               "notify_service": "Benachrichtigungsdienst für offene Abholungen",
               "notify_time": "Uhrzeit für offene Abholungen",
-              "notify_dashboard": "Dashboard-Pfad (optional)"
+              "notify_dashboard": "Dashboard-Pfad (optional)",
+              "live_travel_offset": "Zuschlag für dynamische Waze-Fahrtzeit (Minuten)"
+            },
+            "data_description": {
+              "live_travel_offset": "Nur für dynamische Waze-Abfragen. Zuhause, manuelle Fahrtzeiten und konfigurierte Arbeitsorte bleiben unverändert."
             }
           }
         }

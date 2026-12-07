@@ -55,10 +55,12 @@ class LiveTravel:
         # Cache only estimates and opaque entity references, never coordinates.
         key = (origin, destination, region)
         self.cache = {k:v for k,v in self.cache.items() if now < v[0]}
+        offset = settings.get("live_travel_offset", 5)
         cached = self.cache.get(key)
         if cached is not None:
-            _LOGGER.debug("[NOTIFY] Travel source=waze_cache minutes=%s", cached[1])
-            return cached[1]
+            total = cached[1] + offset if cached[1] is not None else None
+            _LOGGER.debug("[NOTIFY] Travel source=waze_cache raw_min=%s offset_min=%s total_min=%s", cached[1], offset, total)
+            return total
         estimate = None
         try:
             async with asyncio.timeout(15):
@@ -68,6 +70,7 @@ class LiveTravel:
             estimate = route_minutes(result)
         except Exception:
             _LOGGER.debug("Live pickup travel estimate unavailable; using configured fallback")
-        _LOGGER.debug("[NOTIFY] Travel source=waze minutes=%s", estimate)
         self.cache[key] = (now + timedelta(seconds=CACHE_SECONDS), estimate)
-        return estimate
+        total = estimate + offset if estimate is not None else None
+        _LOGGER.debug("[NOTIFY] Travel source=waze raw_min=%s offset_min=%s total_min=%s", estimate, offset, total)
+        return total
