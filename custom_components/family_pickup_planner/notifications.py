@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, time, timedelta
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
-from .notification_logic import messages, assignments, departure_minutes, departure_due, changed_assignments
+from .notification_logic import messages, assignments, departure_minutes, departure_due, change_message
 from .calendar_adapter import day_bounds
 from .conflict import check
 from .live_travel import LiveTravel
@@ -131,16 +131,13 @@ class MorningNotifications:
             rows = current.get(pid, {})
             if previous is not None and person.get("notify_changes"):
                 old, new = previous.get(pid, {}), full.get(pid, {})
-                for child in sorted(changed_assignments(old, new)):
-                    relevant = new.get(child) or old.get(child)
-                    target = datetime.combine(now.date(), time.fromisoformat(relevant), tzinfo=now.tzinfo)
-                    if target < now:
-                        continue
-                    body = children.get(child, child) + " · " + (new.get(child) or ("Abholung entfällt für dich" if de else "No longer assigned to you"))
-                    # Distinguish each observed transition; repeated identical
-                    # transitions on the same day are deliberately suppressed.
-                    key = f"change:{pid}:{child}:{old.get(child)}:{new.get(child)}"
-                    await self.send(key, service, "Abholplanung geändert" if de else "Pickup changed", body, today, settings)
+                # A single push covers all changes observed for this recipient.
+                # Honor legacy per-child attempt keys during the upgrade day.
+                attempted = {key for key, sent_day in self.sent.items() if sent_day == today}
+                message = change_message(pid, old, new, children, now, self.hass.config.language, attempted)
+                if message:
+                    key, title, body = message
+                    await self.send(key, service, title, body, today, settings)
             if not check_due or not rows or not (person.get("notify_departure") or person.get("notify_conflicts")):
                 continue
             calendar = person.get("calendar")

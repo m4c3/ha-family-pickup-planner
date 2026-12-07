@@ -1,5 +1,7 @@
 """Pure morning notification composition, independent of HA."""
-from datetime import datetime
+from datetime import datetime, time
+from hashlib import sha256
+import json
 
 
 def messages(settings, day, now, language="en"):
@@ -90,3 +92,35 @@ def departure_due(now, target, minutes):
 
 def changed_assignments(before, after):
     return {child for child in before.keys() | after.keys() if before.get(child) != after.get(child)}
+
+
+def change_message(person_id, before, after, children, now, language="en", attempted=None):
+    """Compose one message per recipient per observed batch of future changes."""
+    de = language.startswith("de")
+    groups = {}
+    transitions = []
+    for child in sorted(changed_assignments(before, after)):
+        old, new = before.get(child), after.get(child)
+        relevant = new or old
+        target = datetime.combine(now.date(), time.fromisoformat(relevant), tzinfo=now.tzinfo)
+        if target < now:
+            continue
+        legacy_key = f"change:{person_id}:{child}:{old}:{new}"
+        if attempted and legacy_key in attempted:
+            continue
+        transitions.append((child, old, new))
+        groups.setdefault((old, new), []).append(children.get(child, child))
+    if not transitions:
+        return None
+    lines = []
+    for (old, new), names in sorted(groups.items(), key=lambda item: (item[0][1] or item[0][0], item[0][0] or "", item[0][1] or "")):
+        label = " & ".join(sorted(names, key=str.casefold))
+        if new is None:
+            lines.append(f"Die Abholung von {label} um {old} Uhr entfällt für dich." if de else f"You no longer need to pick up {label} at {old}.")
+        elif old is None:
+            lines.append(f"Du holst heute {label} um {new} Uhr ab." if de else f"You are picking up {label} today at {new}.")
+        else:
+            lines.append(f"{label}: Abholzeit geändert von {old} auf {new} Uhr." if de else f"{label}: pickup time changed from {old} to {new}.")
+    digest = sha256(json.dumps(transitions, separators=(",", ":")).encode()).hexdigest()
+    key = f"change-batch:{person_id}:{digest}"
+    return key, "Abholplanung geändert" if de else "Pickup changed", "\n".join(lines)
