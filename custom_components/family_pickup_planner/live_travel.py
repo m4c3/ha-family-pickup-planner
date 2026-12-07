@@ -33,6 +33,7 @@ class LiveTravel:
     async def estimate(self, settings, person, child, now, target):
         override = settings.get("travel_overrides", {}).get(target.date().isoformat(), {}).get(person["id"])
         if override is not None:
+            _LOGGER.debug("[NOTIFY] Travel source=manual minutes=%s", override)
             return override
         if not person.get("live_travel") or not 0 <= (target-now).total_seconds() <= LOOKAHEAD_MINUTES * 60:
             return None
@@ -44,6 +45,7 @@ class LiveTravel:
         if not state or state.state in ("unknown", "unavailable") or not zone or not valid_coordinates(zone.attributes):
             return None
         if state.state == "home":
+            _LOGGER.debug("[NOTIFY] Travel source=home minutes=%s", settings["home_minutes"])
             return settings["home_minutes"]
         if not valid_coordinates(state.attributes):
             return None
@@ -55,6 +57,7 @@ class LiveTravel:
         self.cache = {k:v for k,v in self.cache.items() if now < v[0]}
         cached = self.cache.get(key)
         if cached is not None:
+            _LOGGER.debug("[NOTIFY] Travel source=waze_cache minutes=%s", cached[1])
             return cached[1]
         estimate = None
         try:
@@ -65,5 +68,6 @@ class LiveTravel:
             estimate = route_minutes(result)
         except Exception:
             _LOGGER.debug("Live pickup travel estimate unavailable; using configured fallback")
+        _LOGGER.debug("[NOTIFY] Travel source=waze minutes=%s", estimate)
         self.cache[key] = (now + timedelta(seconds=CACHE_SECONDS), estimate)
         return estimate
