@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.1-alpha.4
+
+### Improvements
+
+- Group pickup change notifications by caregiver and observed scheduler batch instead of sending a separate notification for each child.
+- Combine identical pickup transitions into a single line; retain separate lines for different pickup times, additions, removals and time changes.
+- Preserve duplicate suppression, including legacy per-child attempt keys during the upgrade day.
+- Introduce one global travel time buffer in General settings, applied once to configured workplace sensor routes and live Waze estimates. The default is five minutes; zero disables the buffer.
+- Remove individual workplace offsets. Fixed home travel time and manual overrides remain unchanged.
+- Apply buffer changes immediately to cached raw Waze estimates and log raw travel time, buffer and total separately.
+- Add regression tests for grouped notifications, travel buffers and migration.
+
+### Upgrade notes
+
+Existing pickup records and notification schedules are retained. The migration preserves an explicit global or previous live offset first, otherwise retains unanimous legacy workplace offsets; differing legacy offsets default to five minutes. Review the global travel buffer in General settings after updating. Restart Home Assistant and refresh the frontend if necessary.
+
+Change notifications are grouped within each observed 30-second scheduler cycle; changes observed in separate cycles can still produce separate pushes. Morning, conflict and departure notification scheduling is otherwise unchanged. Live verification of grouped notifications, departure reminders, unassigned pickup warnings, conflict alerts and dashboard navigation remains pending. This is an experimental prerelease.
+
 ## 0.1.1-alpha.3
 
 ### Improvements
