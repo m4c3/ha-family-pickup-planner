@@ -55,10 +55,10 @@ class LiveTravel:
         # Cache only estimates and opaque entity references, never coordinates.
         key = (origin, destination, region)
         self.cache = {k:v for k,v in self.cache.items() if now < v[0]}
-        offset = settings.get("live_travel_offset", 5)
+        offset = settings.get("travel_offset", 5)
         cached = self.cache.get(key)
         if cached is not None:
-            total = cached[1] + offset if cached[1] is not None else None
+            total = cached[1] + offset if cached[1] is not None and cached[1] + offset <= 1440 else None
             _LOGGER.debug("[NOTIFY] Travel source=waze_cache raw_min=%s offset_min=%s total_min=%s", cached[1], offset, total)
             return total
         estimate = None
@@ -71,6 +71,6 @@ class LiveTravel:
         except Exception:
             _LOGGER.debug("Live pickup travel estimate unavailable; using configured fallback")
         self.cache[key] = (now + timedelta(seconds=CACHE_SECONDS), estimate)
-        total = estimate + offset if estimate is not None else None
+        total = estimate + offset if estimate is not None and estimate + offset <= 1440 else None
         _LOGGER.debug("[NOTIFY] Travel source=waze raw_min=%s offset_min=%s total_min=%s", estimate, offset, total)
         return total

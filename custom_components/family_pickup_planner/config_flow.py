@@ -36,13 +36,14 @@ class PlannerForms:
     async def async_step_general(self, user_input=None):
         if user_input is not None:
             self.draft.update(home_location=user_input["home_location"], home_minutes=user_input["home_minutes"],
-                              holiday_calendar=user_input.get("holiday_calendar"), waze_region=user_input.get("waze_region", "eu"))
+                              holiday_calendar=user_input.get("holiday_calendar"), travel_offset=user_input.get("travel_offset", 5), waze_region=user_input.get("waze_region", "eu"))
             return await self.async_step_menu()
         return self._form("general", {
             vol.Required("home_location"): str, vol.Required("home_minutes"): number(),
             vol.Optional("holiday_calendar"): entity_selector("calendar"),
+            vol.Required("travel_offset", default=5): number(),
             vol.Required("waze_region", default="eu"): selector.SelectSelector(selector.SelectSelectorConfig(options=["eu","us","na","il","au"], mode=selector.SelectSelectorMode.DROPDOWN)),
-        }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar", "waze_region") and v is not None})
+        }, {k: v for k, v in self.draft.items() if k in ("home_location", "home_minutes", "holiday_calendar", "waze_region", "travel_offset") and v is not None})
 
     async def async_step_menu(self, user_input=None):
         return self.async_show_menu(step_id="menu", menu_options=["general", "child", "caregiver", "route", "profile", "notifications", "remove", "finish"])
@@ -134,12 +135,10 @@ class PlannerForms:
             vol.Optional("notify_service"): self._notify_choices(service),
             vol.Required("notify_time", default="07:00:00"): selector.TimeSelector(),
             vol.Optional("notify_dashboard"): str,
-            vol.Required("live_travel_offset", default=5): number(),
         }), {"collapsed": True})
         suggested["common"] = {
             "notify_time": self.draft.get("open_notify_time", "07:00") + ":00",
             "notify_dashboard": self.draft.get("notify_dashboard", ""),
-            "live_travel_offset": self.draft.get("live_travel_offset", 5),
         }
         if service:
             suggested["common"]["notify_service"] = service
@@ -159,7 +158,6 @@ class PlannerForms:
                     "open_notify_service": notification_service(common.get("notify_service")),
                     "open_notify_time": notification_time(cv.time(common["notify_time"]).strftime("%H:%M")),
                     "notify_dashboard": common.get("notify_dashboard", ""),
-                    "live_travel_offset": common.get("live_travel_offset", 5),
                 }
             except (ValidationError, vol.Invalid, ValueError, TypeError, KeyError):
                 error = "invalid_notification_service"
@@ -181,7 +179,7 @@ class PlannerForms:
         if user_input is not None:
             self._put(user_input)
             return await self.async_step_menu()
-        return self._form("route_details", {vol.Required("name"): str, vol.Required("sensor"): entity_selector("sensor"), vol.Required("offset", default=5): number()}, {k:v for k,v in old.items() if k in ("name","sensor","offset")})
+        return self._form("route_details", {vol.Required("name"): str, vol.Required("sensor"): entity_selector("sensor")}, {k:v for k,v in old.items() if k in ("name","sensor")})
 
     async def async_step_profile(self, user_input=None):
         if not self.draft["children"]:
