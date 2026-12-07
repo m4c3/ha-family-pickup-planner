@@ -22,15 +22,16 @@ def travel_minutes(settings, location, sensor_values, override=None):
     if not route:
         _LOGGER.debug("Travel source=unknown_route total_min=None")
         return None
+    offset = settings.get("travel_offset", 5)
     value = sensor_values.get(route["sensor"])
     if value is None:
-        _LOGGER.debug("Travel source=sensor sensor=%s reading=unavailable offset_min=%s total_min=None", route["sensor"], route["offset"])
+        _LOGGER.debug("Travel source=sensor sensor=%s reading=unavailable offset_min=%s total_min=None", route["sensor"], offset)
         return None
     try:
         number = float(value)
-        total = number + route["offset"]
+        total = number + offset
         result = total if isfinite(number) and number >= 0 and total <= 1440 else None
-        _LOGGER.debug("Travel source=sensor sensor=%s reading_min=%s offset_min=%s total_min=%s", route["sensor"], number, route["offset"], result)
+        _LOGGER.debug("Travel source=sensor sensor=%s reading_min=%s offset_min=%s total_min=%s", route["sensor"], number, offset, result)
         return result
     except (TypeError, ValueError):
         _LOGGER.debug("Travel source=sensor sensor=%s reading=invalid total_min=None", route["sensor"])

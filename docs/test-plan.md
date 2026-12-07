@@ -114,4 +114,4 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 
 - G14: Open notification settings in one form; expand each caregiver and common section, edit and save. Existing values remain populated, including disabled recipients. Save through main configuration menu; reopen and verify persistence. Debug logs show scheduler ticks, due messages, suppression and service-call results without message bodies or GPS coordinates.
 
-- G15: Set live Waze buffer in general notification settings (default 5 minutes, 0 disables). Verify live and cached Waze estimates include it once, while home, manual overrides and configured workplace fallback are unchanged. Invalid route responses remain unknown.
+- G15: Set the global travel buffer in General settings (default 5 minutes, 0 disables). Verify configured sensor routes and live/cached Waze estimates include it once, while home and manual overrides remain unchanged. Upgrade legacy routes: unanimous offsets are preserved; differing offsets use 5 minutes unless an explicit global or legacy live offset exists. Verify route forms no longer show separate offsets.

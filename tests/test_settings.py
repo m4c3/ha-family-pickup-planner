@@ -84,6 +84,20 @@ class ModelTests(unittest.TestCase):
             with self.assertRaises(m.ValidationError):
                 m.minutes(value)
 
+    def test_global_travel_offset_migration(self):
+        cfg = fixture()
+        cfg["routes"] = [{"id": "r", "name": "Office", "sensor": "sensor.route", "offset": 7}]
+        data = m.validate(cfg)
+        self.assertEqual(data["travel_offset"], 7)
+        self.assertNotIn("offset", data["routes"][0])
+        self.assertEqual(m.validate(data), data)
+        cfg["routes"].append({"id": "r2", "name": "Other", "sensor": "sensor.other", "offset": 9})
+        self.assertEqual(m.validate(cfg)["travel_offset"], 5)
+        cfg["live_travel_offset"] = 3
+        self.assertEqual(m.validate(cfg)["travel_offset"], 3)
+        cfg["travel_offset"] = 0
+        self.assertEqual(m.validate(cfg)["travel_offset"], 0)
+
     def test_missing_people(self):
         with self.assertRaises(m.ValidationError):
             m.validate(m.defaults())

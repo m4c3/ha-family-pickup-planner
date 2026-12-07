@@ -53,9 +53,9 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_configurable_offset_with_cached_raw_estimate(self):
         self.assertEqual(await self.estimate(), 24.5)
-        self.settings["live_travel_offset"] = 0
+        self.settings["travel_offset"] = 0
         self.assertEqual(await self.estimate(), 19.5)
-        self.settings["live_travel_offset"] = 8
+        self.settings["travel_offset"] = 8
         self.assertEqual(await self.estimate(), 27.5)
         self.assertEqual(len(self.hass.services.calls), 1)
 
@@ -65,7 +65,7 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(await self.estimate())
 
     def test_invalid_offset(self):
-        self.settings["live_travel_offset"] = -1
+        self.settings["travel_offset"] = -1
         with self.assertRaises(m.ValidationError):
             m.validate(self.settings)
 

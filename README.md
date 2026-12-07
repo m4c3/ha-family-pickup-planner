@@ -36,3 +36,5 @@ show_logo: true
 ```
 
 Set `show_conflict_reasons: false` (or disable it in the visual card editor) to hide detailed inline conflict reasons. Conflict indicators, summary labels and button tooltips remain available. Defaults to true.
+
+The global travel time buffer (default 5 minutes) applies once to configured workplace sensor routes and live Waze estimates. Fixed home travel time and manual overrides are already complete estimates and receive no extra buffer. On upgrade, matching legacy workplace offsets are retained; differing legacy offsets default to 5 minutes unless a global or previous live offset is already configured.

@@ -7,10 +7,12 @@
           "home_location": "Bezeichnung Homeoffice",
           "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
           "holiday_calendar": "Feiertagskalender (optional)",
-          "waze_region": "Waze-Region"
+          "waze_region": "Waze-Region",
+          "travel_offset": "Globaler Fahrtzeitzuschlag (Minuten)"
         },
         "data_description": {
-          "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird."
+          "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird.",
+          "travel_offset": "Wird einmalig auf Waze-Sensoren und dynamische Waze-Fahrtzeiten addiert. Pauschale Fahrtzeit von Zuhause und manuelle Fahrtzeiten bleiben unverändert."
         }
       },
       "child": {
@@ -70,8 +72,7 @@
         "title": "Arbeitsort hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "sensor": "Fahrtzeitsensor (Minuten)",
-          "offset": "Fahrtzeitzuschlag (Minuten)"
+          "sensor": "Fahrtzeitsensor (Minuten)"
         }
       },
       "profile_details": {
@@ -486,12 +487,9 @@
             "data": {
               "notify_service": "Benachrichtigungsdienst für offene Abholungen",
               "notify_time": "Uhrzeit für offene Abholungen",
-              "notify_dashboard": "Dashboard-Pfad (optional)",
-              "live_travel_offset": "Zuschlag für dynamische Waze-Fahrtzeit (Minuten)"
+              "notify_dashboard": "Dashboard-Pfad (optional)"
             },
-            "data_description": {
-              "live_travel_offset": "Nur für dynamische Waze-Abfragen. Zuhause, manuelle Fahrtzeiten und konfigurierte Arbeitsorte bleiben unverändert."
-            }
+            "data_description": {}
           }
         }
       }
@@ -532,10 +530,12 @@
           "home_location": "Bezeichnung Homeoffice",
           "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
           "holiday_calendar": "Feiertagskalender (optional)",
-          "waze_region": "Waze-Region"
+          "waze_region": "Waze-Region",
+          "travel_offset": "Globaler Fahrtzeitzuschlag (Minuten)"
         },
         "data_description": {
-          "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird."
+          "home_minutes": "Einfache Fahrtzeit, die bei Homeoffice für die Abholung berücksichtigt wird.",
+          "travel_offset": "Wird einmalig auf Waze-Sensoren und dynamische Waze-Fahrtzeiten addiert. Pauschale Fahrtzeit von Zuhause und manuelle Fahrtzeiten bleiben unverändert."
         }
       },
       "child": {
@@ -595,8 +595,7 @@
         "title": "Arbeitsort hinzufügen oder bearbeiten",
         "data": {
           "name": "Name",
-          "sensor": "Fahrtzeitsensor (Minuten)",
-          "offset": "Fahrtzeitzuschlag (Minuten)"
+          "sensor": "Fahrtzeitsensor (Minuten)"
         }
       },
       "profile_details": {
@@ -1011,12 +1010,9 @@
             "data": {
               "notify_service": "Benachrichtigungsdienst für offene Abholungen",
               "notify_time": "Uhrzeit für offene Abholungen",
-              "notify_dashboard": "Dashboard-Pfad (optional)",
-              "live_travel_offset": "Zuschlag für dynamische Waze-Fahrtzeit (Minuten)"
+              "notify_dashboard": "Dashboard-Pfad (optional)"
             },
-            "data_description": {
-              "live_travel_offset": "Nur für dynamische Waze-Abfragen. Zuhause, manuelle Fahrtzeiten und konfigurierte Arbeitsorte bleiben unverändert."
-            }
+            "data_description": {}
           }
         }
       }

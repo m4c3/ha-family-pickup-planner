@@ -7,10 +7,12 @@
           "home_location": "Home office location",
           "home_minutes": "Travel time from home to pickup location (minutes)",
           "holiday_calendar": "Holiday calendar (optional)",
-          "waze_region": "Waze region"
+          "waze_region": "Waze region",
+          "travel_offset": "Global travel time buffer (minutes)"
         },
         "data_description": {
-          "home_minutes": "One-way travel time used for pickups when working from home."
+          "home_minutes": "One-way travel time used for pickups when working from home.",
+          "travel_offset": "Added once to configured Waze sensor and live Waze estimates. Fixed home travel time and manual overrides remain unchanged."
         }
       },
       "child": {
@@ -70,8 +72,7 @@
         "title": "Add or edit workplace route",
         "data": {
           "name": "Name",
-          "sensor": "Travel time sensor (minutes)",
-          "offset": "Additional travel time (minutes)"
+          "sensor": "Travel time sensor (minutes)"
         }
       },
       "profile_details": {
@@ -486,12 +487,9 @@
             "data": {
               "notify_service": "Unassigned pickup notification action",
               "notify_time": "Time for unassigned pickups",
-              "notify_dashboard": "Dashboard path (optional)",
-              "live_travel_offset": "Live Waze travel time buffer (minutes)"
+              "notify_dashboard": "Dashboard path (optional)"
             },
-            "data_description": {
-              "live_travel_offset": "Only applied to live Waze estimates. Home, manual travel times and configured workplaces are unchanged."
-            }
+            "data_description": {}
           }
         }
       }
@@ -532,10 +530,12 @@
           "home_location": "Home office location",
           "home_minutes": "Travel time from home to pickup location (minutes)",
           "holiday_calendar": "Holiday calendar (optional)",
-          "waze_region": "Waze region"
+          "waze_region": "Waze region",
+          "travel_offset": "Global travel time buffer (minutes)"
         },
         "data_description": {
-          "home_minutes": "One-way travel time used for pickups when working from home."
+          "home_minutes": "One-way travel time used for pickups when working from home.",
+          "travel_offset": "Added once to configured Waze sensor and live Waze estimates. Fixed home travel time and manual overrides remain unchanged."
         }
       },
       "child": {
@@ -595,8 +595,7 @@
         "title": "Add or edit workplace route",
         "data": {
           "name": "Name",
-          "sensor": "Travel time sensor (minutes)",
-          "offset": "Additional travel time (minutes)"
+          "sensor": "Travel time sensor (minutes)"
         }
       },
       "profile_details": {
@@ -1011,12 +1010,9 @@
             "data": {
               "notify_service": "Unassigned pickup notification action",
               "notify_time": "Time for unassigned pickups",
-              "notify_dashboard": "Dashboard path (optional)",
-              "live_travel_offset": "Live Waze travel time buffer (minutes)"
+              "notify_dashboard": "Dashboard path (optional)"
             },
-            "data_description": {
-              "live_travel_offset": "Only applied to live Waze estimates. Home, manual travel times and configured workplaces are unchanged."
-            }
+            "data_description": {}
           }
         }
       }

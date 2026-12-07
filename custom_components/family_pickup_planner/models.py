@@ -125,9 +125,14 @@ def validate(settings):
     if data.get("holiday_calendar"):
         if entity(data["holiday_calendar"], "calendar") in pickups:
             raise ValidationError("duplicate_calendar")
+    # Prefer the global setting; migrate unanimous legacy route offsets.
+    legacy_offsets = [minutes(route["offset"]) for route in routes if "offset" in route]
+    legacy_default = legacy_offsets[0] if legacy_offsets and all(v == legacy_offsets[0] for v in legacy_offsets) else 5
+    data["travel_offset"] = minutes(data.get("travel_offset", data.get("live_travel_offset", legacy_default)))
+    data.pop("live_travel_offset", None)
     for route in routes:
         entity(route["sensor"], "sensor")
-        route["offset"] = minutes(route["offset"])
+        route.pop("offset", None)
     data["home_minutes"] = minutes(data["home_minutes"])
     data["home_location"] = name(data["home_location"])
     if any(r["name"].casefold() == data["home_location"].casefold() for r in routes):
@@ -156,7 +161,6 @@ def validate(settings):
     if region not in ("eu", "us", "na", "il", "au"):
         raise ValidationError("invalid_waze_region")
     data["waze_region"] = region
-    data["live_travel_offset"] = minutes(data.get("live_travel_offset", 5))
     return data
 
 

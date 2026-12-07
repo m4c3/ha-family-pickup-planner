@@ -11,6 +11,7 @@ class ConflictTests(unittest.TestCase):
     def setUp(self):
         self.settings = fixture()
         self.settings["routes"] = [{"name": "Office", "sensor": "sensor.route", "offset": 5}]
+        self.settings["travel_offset"] = 5
         self.person = self.settings["caregivers"][0]
 
     def event(self, title="Work", start=7, end=14, location="Office", busy=None):
@@ -37,6 +38,16 @@ class ConflictTests(unittest.TestCase):
         result = self.check([self.event()], {"sensor.route": 95})
         self.assertEqual(result["status"], "conflict")
         self.assertEqual(result["warnings"][0]["minutes"], 100)
+
+    def test_global_offset_for_all_routes(self):
+        self.settings["routes"].append({"name": "Other", "sensor": "sensor.other", "offset": 99})
+        self.settings["travel_offset"] = 8
+        self.assertEqual(c.travel_minutes(self.settings, "Office", {"sensor.route": 20}), 28)
+        self.assertEqual(c.travel_minutes(self.settings, "Other", {"sensor.other": 20}), 28)
+        self.assertEqual(c.travel_minutes(self.settings, "Homeoffice", {}), 10)
+        self.assertEqual(c.travel_minutes(self.settings, "Office", {}, 25), 25)
+        self.settings["travel_offset"] = 0
+        self.assertEqual(c.travel_minutes(self.settings, "Office", {"sensor.route": 20}), 20)
 
     def test_home_clear(self):
         self.assertEqual(self.check([self.event(location="Homeoffice")])["status"], "clear")
