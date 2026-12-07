@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1-alpha.3
+
+### Improvements
+
+- Add debug diagnostics for notification scheduler ticks, configured recipients, due messages, duplicate suppression, send attempts and travel estimates. No message bodies or GPS coordinates are logged.
+- Consolidate notification settings into a single native Home Assistant form with expandable caregiver and general sections, including the dashboard link.
+
+### Upgrade notes
+
+Existing notification settings and pickup records remain unchanged. The sending schedule and retry behavior are unchanged. Restart Home Assistant, enable debug logging for custom_components.family_pickup_planner.notifications and custom_components.family_pickup_planner.live_travel, and reproduce the missed notification. A completed service call does not confirm delivery to the phone. The new settings form needs live verification. This is an experimental prerelease.
+
 ## 0.1.1-alpha.2
 
 ### Improvements

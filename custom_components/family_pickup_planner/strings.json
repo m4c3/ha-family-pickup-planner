@@ -7,7 +7,6 @@
           "home_location": "Home office location",
           "home_minutes": "Travel time from home to pickup location (minutes)",
           "holiday_calendar": "Holiday calendar (optional)",
-          "notify_dashboard": "Dashboard path for push (optional)",
           "waze_region": "Waze region"
         },
         "data_description": {
@@ -127,21 +126,369 @@
         }
       },
       "notifications": {
-        "title": "Choose notification",
-        "data": {
-          "item": "Caregiver or unassigned pickups"
-        }
-      },
-      "notification_details": {
-        "title": "Morning push notification",
-        "description": "Select the notification action (e.g. Companion App) and time. Leave the action empty to disable notifications.",
-        "data": {
-          "notify_service": "Notification action (optional)",
-          "notify_time": "Time",
-          "notify_departure": "Departure reminder",
-          "notify_changes": "Notify about today's changes",
-          "notify_conflicts": "Notify about today's conflicts",
-          "live_travel": "Use live location for departure (GPS sent to Waze)"
+        "title": "Notifications",
+        "description": "Expand the sections. Leaving a notification action empty disables notifications for that recipient. Save through the main menu afterwards.",
+        "sections": {
+          "caregiver_0": {
+            "name": "{caregiver_0}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_1": {
+            "name": "{caregiver_1}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_2": {
+            "name": "{caregiver_2}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_3": {
+            "name": "{caregiver_3}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_4": {
+            "name": "{caregiver_4}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_5": {
+            "name": "{caregiver_5}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_6": {
+            "name": "{caregiver_6}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_7": {
+            "name": "{caregiver_7}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_8": {
+            "name": "{caregiver_8}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_9": {
+            "name": "{caregiver_9}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_10": {
+            "name": "{caregiver_10}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_11": {
+            "name": "{caregiver_11}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_12": {
+            "name": "{caregiver_12}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_13": {
+            "name": "{caregiver_13}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_14": {
+            "name": "{caregiver_14}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_15": {
+            "name": "{caregiver_15}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_16": {
+            "name": "{caregiver_16}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_17": {
+            "name": "{caregiver_17}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_18": {
+            "name": "{caregiver_18}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_19": {
+            "name": "{caregiver_19}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_20": {
+            "name": "{caregiver_20}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_21": {
+            "name": "{caregiver_21}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_22": {
+            "name": "{caregiver_22}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_23": {
+            "name": "{caregiver_23}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_24": {
+            "name": "{caregiver_24}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_25": {
+            "name": "{caregiver_25}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_26": {
+            "name": "{caregiver_26}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_27": {
+            "name": "{caregiver_27}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_28": {
+            "name": "{caregiver_28}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_29": {
+            "name": "{caregiver_29}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_30": {
+            "name": "{caregiver_30}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_31": {
+            "name": "{caregiver_31}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "common": {
+            "name": "General notifications",
+            "data": {
+              "notify_service": "Unassigned pickup notification action",
+              "notify_time": "Time for unassigned pickups",
+              "notify_dashboard": "Dashboard path (optional)"
+            }
+          }
         }
       }
     },
@@ -181,7 +528,6 @@
           "home_location": "Home office location",
           "home_minutes": "Travel time from home to pickup location (minutes)",
           "holiday_calendar": "Holiday calendar (optional)",
-          "notify_dashboard": "Dashboard path for push (optional)",
           "waze_region": "Waze region"
         },
         "data_description": {
@@ -301,21 +647,369 @@
         }
       },
       "notifications": {
-        "title": "Choose notification",
-        "data": {
-          "item": "Caregiver or unassigned pickups"
-        }
-      },
-      "notification_details": {
-        "title": "Morning push notification",
-        "description": "Select the notification action (e.g. Companion App) and time. Leave the action empty to disable notifications.",
-        "data": {
-          "notify_service": "Notification action (optional)",
-          "notify_time": "Time",
-          "notify_departure": "Departure reminder",
-          "notify_changes": "Notify about today's changes",
-          "notify_conflicts": "Notify about today's conflicts",
-          "live_travel": "Use live location for departure (GPS sent to Waze)"
+        "title": "Notifications",
+        "description": "Expand the sections. Leaving a notification action empty disables notifications for that recipient. Save through the main menu afterwards.",
+        "sections": {
+          "caregiver_0": {
+            "name": "{caregiver_0}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_1": {
+            "name": "{caregiver_1}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_2": {
+            "name": "{caregiver_2}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_3": {
+            "name": "{caregiver_3}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_4": {
+            "name": "{caregiver_4}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_5": {
+            "name": "{caregiver_5}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_6": {
+            "name": "{caregiver_6}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_7": {
+            "name": "{caregiver_7}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_8": {
+            "name": "{caregiver_8}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_9": {
+            "name": "{caregiver_9}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_10": {
+            "name": "{caregiver_10}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_11": {
+            "name": "{caregiver_11}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_12": {
+            "name": "{caregiver_12}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_13": {
+            "name": "{caregiver_13}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_14": {
+            "name": "{caregiver_14}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_15": {
+            "name": "{caregiver_15}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_16": {
+            "name": "{caregiver_16}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_17": {
+            "name": "{caregiver_17}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_18": {
+            "name": "{caregiver_18}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_19": {
+            "name": "{caregiver_19}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_20": {
+            "name": "{caregiver_20}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_21": {
+            "name": "{caregiver_21}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_22": {
+            "name": "{caregiver_22}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_23": {
+            "name": "{caregiver_23}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_24": {
+            "name": "{caregiver_24}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_25": {
+            "name": "{caregiver_25}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_26": {
+            "name": "{caregiver_26}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_27": {
+            "name": "{caregiver_27}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_28": {
+            "name": "{caregiver_28}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_29": {
+            "name": "{caregiver_29}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_30": {
+            "name": "{caregiver_30}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "caregiver_31": {
+            "name": "{caregiver_31}",
+            "data": {
+              "notify_service": "Notification action (optional)",
+              "notify_time": "Time",
+              "notify_departure": "Departure reminder",
+              "notify_changes": "Notify about today's changes",
+              "notify_conflicts": "Notify about today's conflicts",
+              "live_travel": "Use live location for departure (GPS sent to Waze)"
+            }
+          },
+          "common": {
+            "name": "General notifications",
+            "data": {
+              "notify_service": "Unassigned pickup notification action",
+              "notify_time": "Time for unassigned pickups",
+              "notify_dashboard": "Dashboard path (optional)"
+            }
+          }
         }
       }
     },

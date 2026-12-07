@@ -7,7 +7,6 @@
           "home_location": "Bezeichnung Homeoffice",
           "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
           "holiday_calendar": "Feiertagskalender (optional)",
-          "notify_dashboard": "Dashboard-Pfad für Push (optional)",
           "waze_region": "Waze-Region"
         },
         "data_description": {
@@ -127,21 +126,369 @@
         }
       },
       "notifications": {
-        "title": "Benachrichtigung auswählen",
-        "data": {
-          "item": "Abholperson oder offene Abholungen"
-        }
-      },
-      "notification_details": {
-        "title": "Morgendliche Push-Benachrichtigung",
-        "description": "Wähle die gewünschte Benachrichtigungsaktion (z. B. Companion App) und Uhrzeit. Ohne Aktion bleibt die Benachrichtigung deaktiviert.",
-        "data": {
-          "notify_service": "Benachrichtigungsaktion (optional)",
-          "notify_time": "Uhrzeit",
-          "notify_departure": "Erinnerung vor Abfahrt",
-          "notify_changes": "Heutige Änderungen melden",
-          "notify_conflicts": "Heutige Terminkonflikte melden",
-          "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+        "title": "Benachrichtigungen",
+        "description": "Klappe die Bereiche auf. Ohne Benachrichtigungsdienst werden keine Nachrichten für die Person gesendet. Speichere anschließend über das Hauptmenü.",
+        "sections": {
+          "caregiver_0": {
+            "name": "{caregiver_0}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_1": {
+            "name": "{caregiver_1}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_2": {
+            "name": "{caregiver_2}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_3": {
+            "name": "{caregiver_3}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_4": {
+            "name": "{caregiver_4}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_5": {
+            "name": "{caregiver_5}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_6": {
+            "name": "{caregiver_6}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_7": {
+            "name": "{caregiver_7}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_8": {
+            "name": "{caregiver_8}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_9": {
+            "name": "{caregiver_9}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_10": {
+            "name": "{caregiver_10}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_11": {
+            "name": "{caregiver_11}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_12": {
+            "name": "{caregiver_12}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_13": {
+            "name": "{caregiver_13}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_14": {
+            "name": "{caregiver_14}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_15": {
+            "name": "{caregiver_15}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_16": {
+            "name": "{caregiver_16}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_17": {
+            "name": "{caregiver_17}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_18": {
+            "name": "{caregiver_18}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_19": {
+            "name": "{caregiver_19}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_20": {
+            "name": "{caregiver_20}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_21": {
+            "name": "{caregiver_21}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_22": {
+            "name": "{caregiver_22}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_23": {
+            "name": "{caregiver_23}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_24": {
+            "name": "{caregiver_24}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_25": {
+            "name": "{caregiver_25}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_26": {
+            "name": "{caregiver_26}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_27": {
+            "name": "{caregiver_27}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_28": {
+            "name": "{caregiver_28}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_29": {
+            "name": "{caregiver_29}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_30": {
+            "name": "{caregiver_30}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_31": {
+            "name": "{caregiver_31}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "common": {
+            "name": "Allgemeine Benachrichtigungen",
+            "data": {
+              "notify_service": "Benachrichtigungsdienst für offene Abholungen",
+              "notify_time": "Uhrzeit für offene Abholungen",
+              "notify_dashboard": "Dashboard-Pfad (optional)"
+            }
+          }
         }
       }
     },
@@ -181,7 +528,6 @@
           "home_location": "Bezeichnung Homeoffice",
           "home_minutes": "Fahrtzeit von Zuhause zum Abholort (Minuten)",
           "holiday_calendar": "Feiertagskalender (optional)",
-          "notify_dashboard": "Dashboard-Pfad für Push (optional)",
           "waze_region": "Waze-Region"
         },
         "data_description": {
@@ -301,21 +647,369 @@
         }
       },
       "notifications": {
-        "title": "Benachrichtigung auswählen",
-        "data": {
-          "item": "Abholperson oder offene Abholungen"
-        }
-      },
-      "notification_details": {
-        "title": "Morgendliche Push-Benachrichtigung",
-        "description": "Wähle die gewünschte Benachrichtigungsaktion (z. B. Companion App) und Uhrzeit. Ohne Aktion bleibt die Benachrichtigung deaktiviert.",
-        "data": {
-          "notify_service": "Benachrichtigungsaktion (optional)",
-          "notify_time": "Uhrzeit",
-          "notify_departure": "Erinnerung vor Abfahrt",
-          "notify_changes": "Heutige Änderungen melden",
-          "notify_conflicts": "Heutige Terminkonflikte melden",
-          "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+        "title": "Benachrichtigungen",
+        "description": "Klappe die Bereiche auf. Ohne Benachrichtigungsdienst werden keine Nachrichten für die Person gesendet. Speichere anschließend über das Hauptmenü.",
+        "sections": {
+          "caregiver_0": {
+            "name": "{caregiver_0}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_1": {
+            "name": "{caregiver_1}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_2": {
+            "name": "{caregiver_2}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_3": {
+            "name": "{caregiver_3}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_4": {
+            "name": "{caregiver_4}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_5": {
+            "name": "{caregiver_5}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_6": {
+            "name": "{caregiver_6}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_7": {
+            "name": "{caregiver_7}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_8": {
+            "name": "{caregiver_8}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_9": {
+            "name": "{caregiver_9}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_10": {
+            "name": "{caregiver_10}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_11": {
+            "name": "{caregiver_11}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_12": {
+            "name": "{caregiver_12}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_13": {
+            "name": "{caregiver_13}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_14": {
+            "name": "{caregiver_14}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_15": {
+            "name": "{caregiver_15}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_16": {
+            "name": "{caregiver_16}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_17": {
+            "name": "{caregiver_17}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_18": {
+            "name": "{caregiver_18}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_19": {
+            "name": "{caregiver_19}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_20": {
+            "name": "{caregiver_20}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_21": {
+            "name": "{caregiver_21}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_22": {
+            "name": "{caregiver_22}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_23": {
+            "name": "{caregiver_23}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_24": {
+            "name": "{caregiver_24}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_25": {
+            "name": "{caregiver_25}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_26": {
+            "name": "{caregiver_26}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_27": {
+            "name": "{caregiver_27}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_28": {
+            "name": "{caregiver_28}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_29": {
+            "name": "{caregiver_29}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_30": {
+            "name": "{caregiver_30}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "caregiver_31": {
+            "name": "{caregiver_31}",
+            "data": {
+              "notify_service": "Benachrichtigungsaktion (optional)",
+              "notify_time": "Uhrzeit",
+              "notify_departure": "Erinnerung vor Abfahrt",
+              "notify_changes": "Heutige Änderungen melden",
+              "notify_conflicts": "Heutige Terminkonflikte melden",
+              "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            }
+          },
+          "common": {
+            "name": "Allgemeine Benachrichtigungen",
+            "data": {
+              "notify_service": "Benachrichtigungsdienst für offene Abholungen",
+              "notify_time": "Uhrzeit für offene Abholungen",
+              "notify_dashboard": "Dashboard-Pfad (optional)"
+            }
+          }
         }
       }
     },
