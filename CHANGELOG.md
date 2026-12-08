@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.1-alpha.6
+
+### Improvements
+
+- Evaluate departure reminders every 30-second scheduler tick rather than only during the two-minute calendar refresh cycle.
+- Cache personal calendar snapshots for two minutes per calendar, invalidating them when the local date or settings revision changes. Failed refreshes do not reuse stale calendar events.
+- Preserve the five-minute live Waze cache.
+- Send Companion App notifications with high priority to reduce Android background delivery delays.
+- Use zero TTL for time-critical departure reminders only; other notifications retain their default TTL. Preserve dashboard navigation and generic notify action payloads.
+- Add seven regression tests covering notification payloads and calendar snapshot behavior.
+
+### Upgrade notes
+
+Existing pickup records, settings, notification schedules and daily duplicate suppression remain unchanged. Restart Home Assistant after updating. No configuration changes are required.
+
+Departure reminders are no longer queued for later delivery when the mobile push transport cannot immediately deliver them. The 30-second check interval does not guarantee delivery within 30 seconds; calendar or network delays and device behavior may still affect timing. Verify actual delivery with a locked Android phone. This is an experimental prerelease.
+
 ## 0.1.1-alpha.5
 
 ### Bug fixes
