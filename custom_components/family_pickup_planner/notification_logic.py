@@ -124,3 +124,46 @@ def change_message(person_id, before, after, children, now, language="en", attem
     digest = sha256(json.dumps(transitions, separators=(",", ":")).encode()).hexdigest()
     key = f"change-batch:{person_id}:{digest}"
     return key, "Abholplanung geändert" if de else "Pickup changed", "\n".join(lines)
+
+
+def notification_payload(key, service, title, body, dashboard=None):
+    """Prioritize Companion App pushes without expiring non-departure messages."""
+    payload = {"title": title, "message": body}
+    data = {}
+    if dashboard:
+        data.update(clickAction=dashboard, url=dashboard)
+    if service.startswith("notify.mobile_app_"):
+        data["priority"] = "high"
+        if key.startswith("departure:"):
+            data["ttl"] = 0
+    if data:
+        payload["data"] = data
+    return payload
+
+
+class CalendarSnapshots:
+    """Short-lived calendar reads, independent of the departure check interval."""
+    def __init__(self):
+        self.scope = None
+        self.entries = {}
+
+    def reset_if_changed(self, day, revision):
+        scope = (day, revision)
+        if scope != self.scope:
+            self.scope = scope
+            self.entries.clear()
+
+    async def get(self, calendar, now, reader):
+        from datetime import timedelta
+        if not calendar:
+            return None, False
+        cached = self.entries.get(calendar)
+        if cached is not None and now < cached[0]:
+            return cached[1], False
+        try:
+            events = await reader(calendar)
+        except Exception:
+            # Never treat a failed refresh as a successfully read empty calendar.
+            events = None
+        self.entries[calendar] = (now + timedelta(minutes=2), events)
+        return events, True
