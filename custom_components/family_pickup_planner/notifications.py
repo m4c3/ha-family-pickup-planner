@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, time, timedelta
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
-from .notification_logic import messages, assignments, departure_minutes, departure_due, change_message
+from .notification_logic import messages, assignments, departure_minutes, departure_due, change_message, notification_payload, CalendarSnapshots
 from .calendar_adapter import day_bounds
 from .conflict import check
 from .live_travel import LiveTravel
@@ -18,7 +18,7 @@ class MorningNotifications:
         self.sent = {}
         self.observed = {}
         self.observed_day = None
-        self.next_check = None
+        self.calendar_snapshots = CalendarSnapshots()
         self.live = LiveTravel(hass)
         self.lock = asyncio.Lock()
         self.cancel = None
@@ -90,10 +90,7 @@ class MorningNotifications:
             if result is False:
                 raise OSError("storage_failed")
             self.sent = updated
-            payload = {"title": title, "message": body}
-            path = settings.get("notify_dashboard")
-            if path:
-                payload["data"] = {"clickAction": path, "url": path}
+            payload = notification_payload(key, service, title, body, settings.get("notify_dashboard"))
             stage = "service_call"
             await self.hass.services.async_call(domain, action, payload, blocking=True)
             _LOGGER.debug("[NOTIFY] Action completed key=%s service=%s (device delivery not confirmed)", key, service)
@@ -117,12 +114,12 @@ class MorningNotifications:
             state = self.hass.states.get(route["sensor"])
             if state and state.attributes.get("unit_of_measurement") in ("min", "minutes"):
                 values[route["sensor"]] = state.state
-        # Limit remote availability checks to once per two minutes.
-        check_due = self.next_check is None or now >= self.next_check
-        if check_due:
-            self.next_check = now + timedelta(minutes=2)
-        _LOGGER.debug("[NOTIFY] Advanced check_due=%s recipients_with_upcoming_pickups=%d", check_due, len(current))
-        snapshots = {}
+        # Re-evaluate departures every scheduler tick, while limiting remote
+        # calendar reads to once per two minutes per calendar and revision.
+        self.calendar_snapshots.reset_if_changed(today, revision)
+        _LOGGER.debug("[NOTIFY] Advanced recipients_with_upcoming_pickups=%d", len(current))
+        async def read_calendar(calendar):
+            return await self.planner.calendar.backend.events(calendar, *day_bounds(now.date(), self.planner.calendar.tz))
         for person in settings["caregivers"]:
             pid = person["id"]
             service = person.get("notify_service")
@@ -138,15 +135,11 @@ class MorningNotifications:
                 if message:
                     key, title, body = message
                     await self.send(key, service, title, body, today, settings)
-            if not check_due or not rows or not (person.get("notify_departure") or person.get("notify_conflicts")):
+            if not rows or not (person.get("notify_departure") or person.get("notify_conflicts")):
                 continue
             calendar = person.get("calendar")
-            if calendar and calendar not in snapshots:
-                try:
-                    snapshots[calendar] = await self.planner.calendar.backend.events(calendar, *day_bounds(now.date(), self.planner.calendar.tz))
-                except Exception:
-                    snapshots[calendar] = None
-            events = snapshots.get(calendar)
+            events, refreshed = await self.calendar_snapshots.get(calendar, now, read_calendar)
+            _LOGGER.debug("[NOTIFY] Calendar snapshot recipient=%s refreshed=%s available=%s", pid, refreshed, events is not None)
             if revision != self.planner.repository.snapshot()[0]:
                 return
             for pickup in sorted(set(rows.values())):
