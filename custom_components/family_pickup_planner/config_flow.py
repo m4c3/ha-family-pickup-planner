@@ -122,22 +122,22 @@ class PlannerForms:
             service = person.get("notify_service")
             fields = {
                 vol.Optional("notify_service"): self._notify_choices(service),
-                vol.Required("notify_time", default="07:00:00"): selector.TimeSelector(),
+                vol.Required("notify_time", default="07:00"): str,
                 **{vol.Optional(flag, default=False): selector.BooleanSelector() for flag in flags},
             }
             schema[vol.Required(key)] = section(vol.Schema(fields), {"collapsed": True})
-            suggested[key] = {"notify_time": person.get("notify_time", "07:00") + ":00",
+            suggested[key] = {"notify_time": person.get("notify_time", "07:00"),
                               **{flag: person.get(flag, False) for flag in flags}}
             if service:
                 suggested[key]["notify_service"] = service
         service = self.draft.get("open_notify_service")
         schema[vol.Required("common")] = section(vol.Schema({
             vol.Optional("notify_service"): self._notify_choices(service),
-            vol.Required("notify_time", default="07:00:00"): selector.TimeSelector(),
+            vol.Required("notify_time", default="07:00"): str,
             vol.Optional("notify_dashboard"): str,
         }), {"collapsed": True})
         suggested["common"] = {
-            "notify_time": self.draft.get("open_notify_time", "07:00") + ":00",
+            "notify_time": self.draft.get("open_notify_time", "07:00"),
             "notify_dashboard": self.draft.get("notify_dashboard", ""),
         }
         if service:
@@ -150,21 +150,23 @@ class PlannerForms:
                     values = user_input[f"caregiver_{index}"]
                     updates.append({
                         "notify_service": notification_service(values.get("notify_service")),
-                        "notify_time": notification_time(cv.time(values["notify_time"]).strftime("%H:%M")),
+                        "notify_time": notification_time(values["notify_time"]),
                         **{flag: values.get(flag, False) for flag in flags},
                     })
                 common = user_input["common"]
                 common_update = {
                     "open_notify_service": notification_service(common.get("notify_service")),
-                    "open_notify_time": notification_time(cv.time(common["notify_time"]).strftime("%H:%M")),
+                    "open_notify_time": notification_time(common["notify_time"]),
                     "notify_dashboard": common.get("notify_dashboard", ""),
                 }
-            except (ValidationError, vol.Invalid, ValueError, TypeError, KeyError):
-                error = "invalid_notification_service"
+            except (ValidationError, vol.Invalid, ValueError, TypeError, KeyError) as err:
+                error = str(err) if isinstance(err, ValidationError) and str(err) in ("invalid_notification_time", "invalid_notification_service") else "invalid_notification_time"
                 suggested = user_input
             else:
                 for person, update in zip(people, updates):
+                    _LOGGER.debug("[NOTIFY] Config recipient=%s previous_local=%s saved_local=%s", person["id"], person.get("notify_time"), update["notify_time"])
                     person.update(update)
+                _LOGGER.debug("[NOTIFY] Config open pickups previous_local=%s saved_local=%s", self.draft.get("open_notify_time"), common_update["open_notify_time"])
                 self.draft.update(common_update)
                 return await self.async_step_menu()
         return self.async_show_form(

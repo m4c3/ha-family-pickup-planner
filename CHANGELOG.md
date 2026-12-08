@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.1-alpha.5
+
+### Bug fixes
+
+- Replace notification time selectors with plain HH:MM local wall-clock text fields to avoid unexpected timezone conversions during configuration.
+- Validate notification times without timezone conversion, and add German and English input guidance and validation errors.
+- Log previous and newly entered local notification times during configuration.
+- Add regression tests for local morning and unassigned pickup notification times in winter and summer.
+
+### Upgrade notes
+
+Existing stored times are preserved, not automatically shifted. Review and correct morning and unassigned pickup times after updating, then save the configuration. Restart Home Assistant and refresh the frontend if necessary. Scheduler timing, daily duplicate suppression and pickup records remain unchanged. Live verification of the form and push delivery is still required. This is an experimental prerelease.
+
 ## 0.1.1-alpha.4
 
 ### Improvements

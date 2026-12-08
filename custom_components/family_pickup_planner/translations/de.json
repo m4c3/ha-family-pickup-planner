@@ -134,362 +134,460 @@
             "name": "{caregiver_0}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_1": {
             "name": "{caregiver_1}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_2": {
             "name": "{caregiver_2}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_3": {
             "name": "{caregiver_3}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_4": {
             "name": "{caregiver_4}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_5": {
             "name": "{caregiver_5}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_6": {
             "name": "{caregiver_6}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_7": {
             "name": "{caregiver_7}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_8": {
             "name": "{caregiver_8}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_9": {
             "name": "{caregiver_9}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_10": {
             "name": "{caregiver_10}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_11": {
             "name": "{caregiver_11}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_12": {
             "name": "{caregiver_12}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_13": {
             "name": "{caregiver_13}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_14": {
             "name": "{caregiver_14}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_15": {
             "name": "{caregiver_15}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_16": {
             "name": "{caregiver_16}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_17": {
             "name": "{caregiver_17}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_18": {
             "name": "{caregiver_18}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_19": {
             "name": "{caregiver_19}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_20": {
             "name": "{caregiver_20}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_21": {
             "name": "{caregiver_21}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_22": {
             "name": "{caregiver_22}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_23": {
             "name": "{caregiver_23}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_24": {
             "name": "{caregiver_24}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_25": {
             "name": "{caregiver_25}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_26": {
             "name": "{caregiver_26}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_27": {
             "name": "{caregiver_27}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_28": {
             "name": "{caregiver_28}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_29": {
             "name": "{caregiver_29}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_30": {
             "name": "{caregiver_30}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_31": {
             "name": "{caregiver_31}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "common": {
             "name": "Allgemeine Benachrichtigungen",
             "data": {
               "notify_service": "Benachrichtigungsdienst für offene Abholungen",
-              "notify_time": "Uhrzeit für offene Abholungen",
+              "notify_time": "Uhrzeit für offene Abholungen (HH:MM)",
               "notify_dashboard": "Dashboard-Pfad (optional)"
             },
-            "data_description": {}
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
+            }
           }
         }
       }
@@ -515,7 +613,8 @@
       "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden.",
       "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit",
       "invalid_notification_path": "Ungültiger lokaler Dashboard-Pfad (z. B. /lovelace/familie)",
-      "invalid_waze_region": "Ungültige Waze-Region"
+      "invalid_waze_region": "Ungültige Waze-Region",
+      "invalid_notification_time": "Ungültige Uhrzeit. Bitte HH:MM eingeben (z. B. 07:15)."
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",
@@ -657,362 +756,460 @@
             "name": "{caregiver_0}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_1": {
             "name": "{caregiver_1}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_2": {
             "name": "{caregiver_2}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_3": {
             "name": "{caregiver_3}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_4": {
             "name": "{caregiver_4}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_5": {
             "name": "{caregiver_5}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_6": {
             "name": "{caregiver_6}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_7": {
             "name": "{caregiver_7}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_8": {
             "name": "{caregiver_8}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_9": {
             "name": "{caregiver_9}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_10": {
             "name": "{caregiver_10}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_11": {
             "name": "{caregiver_11}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_12": {
             "name": "{caregiver_12}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_13": {
             "name": "{caregiver_13}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_14": {
             "name": "{caregiver_14}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_15": {
             "name": "{caregiver_15}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_16": {
             "name": "{caregiver_16}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_17": {
             "name": "{caregiver_17}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_18": {
             "name": "{caregiver_18}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_19": {
             "name": "{caregiver_19}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_20": {
             "name": "{caregiver_20}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_21": {
             "name": "{caregiver_21}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_22": {
             "name": "{caregiver_22}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_23": {
             "name": "{caregiver_23}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_24": {
             "name": "{caregiver_24}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_25": {
             "name": "{caregiver_25}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_26": {
             "name": "{caregiver_26}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_27": {
             "name": "{caregiver_27}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_28": {
             "name": "{caregiver_28}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_29": {
             "name": "{caregiver_29}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_30": {
             "name": "{caregiver_30}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "caregiver_31": {
             "name": "{caregiver_31}",
             "data": {
               "notify_service": "Benachrichtigungsaktion (optional)",
-              "notify_time": "Uhrzeit",
+              "notify_time": "Uhrzeit der Morgenbenachrichtigung (HH:MM)",
               "notify_departure": "Erinnerung vor Abfahrt",
               "notify_changes": "Heutige Änderungen melden",
               "notify_conflicts": "Heutige Terminkonflikte melden",
               "live_travel": "Live-Standort für Abfahrt verwenden (GPS an Waze)"
+            },
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
             }
           },
           "common": {
             "name": "Allgemeine Benachrichtigungen",
             "data": {
               "notify_service": "Benachrichtigungsdienst für offene Abholungen",
-              "notify_time": "Uhrzeit für offene Abholungen",
+              "notify_time": "Uhrzeit für offene Abholungen (HH:MM)",
               "notify_dashboard": "Dashboard-Pfad (optional)"
             },
-            "data_description": {}
+            "data_description": {
+              "notify_time": "Lokale Uhrzeit, z. B. 07:15. Keine Zeitzonenumrechnung."
+            }
           }
         }
       }
@@ -1038,7 +1235,8 @@
       "invalid_remove_item": "Der ausgewählte Eintrag ist nicht mehr vorhanden.",
       "invalid_notification_service": "Ungültige Benachrichtigungsaktion oder Uhrzeit",
       "invalid_notification_path": "Ungültiger lokaler Dashboard-Pfad (z. B. /lovelace/familie)",
-      "invalid_waze_region": "Ungültige Waze-Region"
+      "invalid_waze_region": "Ungültige Waze-Region",
+      "invalid_notification_time": "Ungültige Uhrzeit. Bitte HH:MM eingeben (z. B. 07:15)."
     },
     "abort": {
       "already_configured": "Eine Abholplanung existiert bereits",

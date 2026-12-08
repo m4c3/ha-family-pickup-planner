@@ -66,7 +66,14 @@ def notification_service(value):
 
 
 def notification_time(value):
-    return profile("2026-01-01", dict.fromkeys(DAYS, value))["times"]["monday"] or "07:00"
+    """Validate a recurring local wall-clock time without timezone conversion."""
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{2}:[0-9]{2}", value):
+        raise ValidationError("invalid_notification_time")
+    try:
+        time.fromisoformat(value)
+    except ValueError as err:
+        raise ValidationError("invalid_notification_time") from err
+    return value
 
 
 def validate(settings):
