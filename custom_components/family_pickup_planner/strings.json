@@ -134,362 +134,460 @@
             "name": "{caregiver_0}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_1": {
             "name": "{caregiver_1}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_2": {
             "name": "{caregiver_2}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_3": {
             "name": "{caregiver_3}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_4": {
             "name": "{caregiver_4}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_5": {
             "name": "{caregiver_5}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_6": {
             "name": "{caregiver_6}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_7": {
             "name": "{caregiver_7}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_8": {
             "name": "{caregiver_8}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_9": {
             "name": "{caregiver_9}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_10": {
             "name": "{caregiver_10}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_11": {
             "name": "{caregiver_11}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_12": {
             "name": "{caregiver_12}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_13": {
             "name": "{caregiver_13}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_14": {
             "name": "{caregiver_14}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_15": {
             "name": "{caregiver_15}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_16": {
             "name": "{caregiver_16}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_17": {
             "name": "{caregiver_17}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_18": {
             "name": "{caregiver_18}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_19": {
             "name": "{caregiver_19}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_20": {
             "name": "{caregiver_20}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_21": {
             "name": "{caregiver_21}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_22": {
             "name": "{caregiver_22}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_23": {
             "name": "{caregiver_23}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_24": {
             "name": "{caregiver_24}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_25": {
             "name": "{caregiver_25}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_26": {
             "name": "{caregiver_26}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_27": {
             "name": "{caregiver_27}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_28": {
             "name": "{caregiver_28}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_29": {
             "name": "{caregiver_29}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_30": {
             "name": "{caregiver_30}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_31": {
             "name": "{caregiver_31}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "common": {
             "name": "General notifications",
             "data": {
               "notify_service": "Unassigned pickup notification action",
-              "notify_time": "Time for unassigned pickups",
+              "notify_time": "Unassigned pickup time (HH:MM)",
               "notify_dashboard": "Dashboard path (optional)"
             },
-            "data_description": {}
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
+            }
           }
         }
       }
@@ -515,7 +613,8 @@
       "invalid_remove_item": "The selected item no longer exists.",
       "invalid_notification_service": "Invalid notification action or time",
       "invalid_notification_path": "Invalid local dashboard path (e.g. /lovelace/family)",
-      "invalid_waze_region": "Invalid Waze region"
+      "invalid_waze_region": "Invalid Waze region",
+      "invalid_notification_time": "Invalid time. Enter HH:MM (e.g. 07:15)."
     },
     "abort": {
       "already_configured": "A planner already exists",
@@ -657,362 +756,460 @@
             "name": "{caregiver_0}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_1": {
             "name": "{caregiver_1}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_2": {
             "name": "{caregiver_2}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_3": {
             "name": "{caregiver_3}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_4": {
             "name": "{caregiver_4}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_5": {
             "name": "{caregiver_5}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_6": {
             "name": "{caregiver_6}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_7": {
             "name": "{caregiver_7}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_8": {
             "name": "{caregiver_8}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_9": {
             "name": "{caregiver_9}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_10": {
             "name": "{caregiver_10}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_11": {
             "name": "{caregiver_11}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_12": {
             "name": "{caregiver_12}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_13": {
             "name": "{caregiver_13}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_14": {
             "name": "{caregiver_14}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_15": {
             "name": "{caregiver_15}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_16": {
             "name": "{caregiver_16}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_17": {
             "name": "{caregiver_17}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_18": {
             "name": "{caregiver_18}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_19": {
             "name": "{caregiver_19}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_20": {
             "name": "{caregiver_20}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_21": {
             "name": "{caregiver_21}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_22": {
             "name": "{caregiver_22}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_23": {
             "name": "{caregiver_23}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_24": {
             "name": "{caregiver_24}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_25": {
             "name": "{caregiver_25}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_26": {
             "name": "{caregiver_26}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_27": {
             "name": "{caregiver_27}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_28": {
             "name": "{caregiver_28}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_29": {
             "name": "{caregiver_29}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_30": {
             "name": "{caregiver_30}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "caregiver_31": {
             "name": "{caregiver_31}",
             "data": {
               "notify_service": "Notification action (optional)",
-              "notify_time": "Time",
+              "notify_time": "Morning notification time (HH:MM)",
               "notify_departure": "Departure reminder",
               "notify_changes": "Notify about today's changes",
               "notify_conflicts": "Notify about today's conflicts",
               "live_travel": "Use live location for departure (GPS sent to Waze)"
+            },
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
             }
           },
           "common": {
             "name": "General notifications",
             "data": {
               "notify_service": "Unassigned pickup notification action",
-              "notify_time": "Time for unassigned pickups",
+              "notify_time": "Unassigned pickup time (HH:MM)",
               "notify_dashboard": "Dashboard path (optional)"
             },
-            "data_description": {}
+            "data_description": {
+              "notify_time": "Local wall-clock time, e.g. 07:15. No timezone conversion."
+            }
           }
         }
       }
@@ -1038,7 +1235,8 @@
       "invalid_remove_item": "The selected item no longer exists.",
       "invalid_notification_service": "Invalid notification action or time",
       "invalid_notification_path": "Invalid local dashboard path (e.g. /lovelace/family)",
-      "invalid_waze_region": "Invalid Waze region"
+      "invalid_waze_region": "Invalid Waze region",
+      "invalid_notification_time": "Invalid time. Enter HH:MM (e.g. 07:15)."
     },
     "abort": {
       "already_configured": "A planner already exists",

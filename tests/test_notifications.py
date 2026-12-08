@@ -1,6 +1,7 @@
 """Notification configuration and content tests."""
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from test_settings import fixture, load, m
 
 n = load("notification_logic")
@@ -14,6 +15,29 @@ class NotificationTests(unittest.TestCase):
         self.settings = m.validate(self.settings)
         self.now = datetime(2026, 12, 7, 7, 0)
         self.day = {"holidays": [], "children": [{"child_id":"c","status":"pickup","caregiver_id":"p","actual_time":"15:00"}]}
+
+    def test_notification_time_validation(self):
+        for value in ("00:00", "07:15", "10:36", "23:59"):
+            self.assertEqual(m.notification_time(value), value)
+        for value in ("", "7:15", "24:00", "07:60", "07:15:00", "07:15+01:00", "07:15Z", None, 715):
+            with self.assertRaises(m.ValidationError):
+                m.notification_time(value)
+
+    def test_local_notification_times_winter_and_summer(self):
+        self.settings["caregivers"][0]["notify_time"] = "07:15"
+        self.settings["open_notify_time"] = "07:15"
+        berlin = ZoneInfo("Europe/Berlin")
+        for month, utc_hour in ((1, 6), (7, 5)):
+            with self.subTest(month=month):
+                local = datetime(2026, month, 5, utc_hour, 15, tzinfo=timezone.utc).astimezone(berlin)
+                self.assertEqual(local.strftime("%H:%M"), "07:15")
+                saved = m.validate(self.settings)
+                self.assertEqual(saved["caregivers"][0]["notify_time"], "07:15")
+                self.assertEqual(saved["open_notify_time"], "07:15")
+                self.assertEqual(len(n.messages(saved, self.day, local)), 1)
+                self.assertEqual(n.messages(saved, self.day, local.replace(hour=8)), [])
+                open_day = {"holidays": [], "children": [{"child_id":"c","status":"open","regular_time":"15:00"}]}
+                self.assertEqual([x[0] for x in n.messages(saved, open_day, local)], ["__open__"])
 
     def test_assigned_person(self):
         result = n.messages(self.settings, self.day, self.now, "de")
