@@ -16,7 +16,7 @@ npm exec --yes --package=eslint@9.28.0 -- eslint custom_components/family_pickup
 node tests/test_frontend_translations.cjs
 ```
 
-The Tests workflow also runs the frontend behavior regressions and synthetic planner benchmark. The HA runtime workflow runs the runtime suites using real HA packages with controlled dependencies on 2026.3.0 and stable. It combines branch and statement coverage with the unit measurements using relative source paths. Download the combined-python-coverage artifact to inspect HTML and XML. The initial measured combined coverage was approximately 68%; the enforced floor is 67%, allowing for rounding and small source changes. Raise the floor as additional tests improve the baseline. Do not equate this metric with full end-to-end testing.
+The Tests workflow also runs the frontend behavior regressions and synthetic planner benchmark. The HA runtime workflow runs the runtime suites using real HA packages with controlled dependencies on 2026.3.0 and stable. It combines branch and statement coverage with the unit measurements using relative source paths. Download the combined-python-coverage artifact to inspect HTML and XML. The validated combined coverage is approximately 73%; the enforced floor is 72%, allowing for rounding and small source changes. Raise the floor as additional tests improve the baseline. Do not equate this metric with full end-to-end testing.
 
 See [performance](performance.md) and [acceptance tests](test-plan.md). HA Store restore tests exercise serialized settings and plan snapshots, not full system backup archives. Live Companion App delivery, calendar providers, concurrent interactive clients and full HA backup restore still require acceptance testing.
 
