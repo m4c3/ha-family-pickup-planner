@@ -244,7 +244,12 @@ class PlannerForms:
                         _LOGGER.debug("Invalid pickup time for %s (type %s)", day, type(raw).__name__)
                         return self._form("profile_details", schema, user_input, "invalid_profile_" + day)
                 p = profile(effective, times)
-                child["profiles"] = sorted([x for x in child["profiles"] if x["from"] != p["from"]] + [p], key=lambda x:x["from"])
+                if selected and selected["from"] != effective and any(x["from"] == effective for x in child["profiles"]):
+                    return self._form("profile_details", schema, user_input, "invalid_profile_date")
+                replaced = {p["from"]}
+                if selected:
+                    replaced.add(selected["from"])
+                child["profiles"] = sorted([x for x in child["profiles"] if x["from"] not in replaced] + [p], key=lambda x:x["from"])
                 return await self.async_step_menu()
             except ValidationError as err:
                 return self._form("profile_details", schema, user_input, str(err))

@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
+const fs = require("node:fs");
+const coverage = [];
 
 (async () => {
  const browser = await chromium.launch({headless:true});
@@ -12,6 +14,7 @@ const path = require("node:path");
    try {
     const errors = [];
     page.on("pageerror", e => errors.push(String(e)));
+    await page.coverage.startJSCoverage({resetOnNavigation:false});
     await page.goto(pathToFileURL(path.resolve("docs/demo/index.html")).href + "?lang=en");
     const card = page.locator("family-pickup-planner-card");
     await card.locator(".day").nth(4).waitFor();
@@ -58,7 +61,36 @@ const path = require("node:path");
     });
     assert.equal(await card.locator(".day").count(), 5);
     assert.deepEqual(errors, []);
+    coverage.push(...(await page.coverage.stopJSCoverage()).filter(entry => entry.url.endsWith("/pickup-planner-card.js")));
    } finally { await page.close(); }
   }
+  assert.ok(coverage.length, "No frontend coverage collected");
+  // Playwright exposes raw V8 functions and nested ranges, not Puppeteer ranges.
+  const source = coverage[0].source;
+  assert.ok(typeof source === "string" && source.length > 0, "Missing frontend source");
+  assert.ok(coverage.every(entry => entry.source === source), "Frontend source changed between runs");
+  const union = new Uint8Array(source.length);
+  for (const entry of coverage) {
+   const mask = new Uint8Array(source.length);
+   const ranges = entry.functions.flatMap(fn => fn.ranges)
+    .sort((a,b) => (b.endOffset-b.startOffset)-(a.endOffset-a.startOffset));
+   // Outer executed ranges must not hide unexecuted nested functions or blocks.
+   for (const range of ranges) {
+    assert.ok(range.startOffset >= 0 && range.endOffset <= source.length);
+    mask.fill(range.count > 0 ? 1 : 0, range.startOffset, range.endOffset);
+   }
+   for (let i=0; i<mask.length; i++) union[i] |= mask[i];
+  }
+  const merged = [];
+  for (let i=0; i<union.length;) {
+   if (!union[i]) { i++; continue; }
+   const start = i;
+   while (i<union.length && union[i]) i++;
+   merged.push({start,end:i});
+  }
+  const covered = merged.reduce((sum, range) => sum + range.end-range.start, 0);
+  const report = {metric:"V8 executed source characters (not line or branch coverage)", covered, total:source.length, percent:Number((100*covered/source.length).toFixed(2)), ranges:merged};
+  fs.writeFileSync("browser-coverage.json", JSON.stringify(report,null,2)+"\n");
+  console.log("Frontend source coverage:", report.percent+"%");
  } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
