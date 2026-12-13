@@ -85,15 +85,15 @@ class ConfigTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_edit_profile_effective_date_moves_original(self):
         child = self.form.draft["children"][0]
-        child["profiles"] = [profile("2026-12-07", {"monday": "15:00"})]
+        child["profiles"] = [profile("2026-12-07", {d: "15:00" if d == "monday" else None for d in DAYS})]
         self.form.profile_child, self.form.profile_date = "c", "2026-12-07"
         result = await self.form.async_step_profile_details({"from": "2026-12-14", "monday": "16:00"})
         self.assertEqual(result["type"], "menu")
-        self.assertEqual(child["profiles"], [profile("2026-12-14", {"monday": "16:00"})])
+        self.assertEqual(child["profiles"], [profile("2026-12-14", {d: "16:00" if d == "monday" else None for d in DAYS})])
 
     async def test_edit_profile_cannot_overwrite_another_effective_date(self):
         child = self.form.draft["children"][0]
-        child["profiles"] = [profile(day, {"monday": "15:00"}) for day in ("2026-12-07", "2026-12-14")]
+        child["profiles"] = [profile(day, {d: "15:00" if d == "monday" else None for d in DAYS}) for day in ("2026-12-07", "2026-12-14")]
         before = deepcopy(self.form.draft)
         self.form.profile_child, self.form.profile_date = "c", "2026-12-07"
         result = await self.form.async_step_profile_details({"from": "2026-12-14", "monday": "16:00"})
@@ -102,7 +102,7 @@ class ConfigTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_delete_profile_preserves_other_profiles(self):
         child = self.form.draft["children"][0]
-        child["profiles"] = [profile(day, {"monday": "15:00"}) for day in ("2026-12-07", "2026-12-14")]
+        child["profiles"] = [profile(day, {d: "15:00" if d == "monday" else None for d in DAYS}) for day in ("2026-12-07", "2026-12-14")]
         self.form.profile_child, self.form.profile_date = "c", "2026-12-07"
         result = await self.form.async_step_profile_details({"delete_profile": True})
         self.assertEqual(result["type"], "menu")
