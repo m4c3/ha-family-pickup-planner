@@ -65,14 +65,28 @@ const coverage = [];
    } finally { await page.close(); }
   }
   assert.ok(coverage.length, "No frontend coverage collected");
-  const source = coverage[0].text;
-  assert.ok(coverage.every(entry => entry.text === source), "Frontend source changed between runs");
-  const ranges = coverage.flatMap(entry => entry.ranges).sort((a,b) => a.start-b.start || a.end-b.end);
+  // Playwright exposes raw V8 functions and nested ranges, not Puppeteer ranges.
+  const source = coverage[0].source;
+  assert.ok(typeof source === "string" && source.length > 0, "Missing frontend source");
+  assert.ok(coverage.every(entry => entry.source === source), "Frontend source changed between runs");
+  const union = new Uint8Array(source.length);
+  for (const entry of coverage) {
+   const mask = new Uint8Array(source.length);
+   const ranges = entry.functions.flatMap(fn => fn.ranges)
+    .sort((a,b) => (b.endOffset-b.startOffset)-(a.endOffset-a.startOffset));
+   // Outer executed ranges must not hide unexecuted nested functions or blocks.
+   for (const range of ranges) {
+    assert.ok(range.startOffset >= 0 && range.endOffset <= source.length);
+    mask.fill(range.count > 0 ? 1 : 0, range.startOffset, range.endOffset);
+   }
+   for (let i=0; i<mask.length; i++) union[i] |= mask[i];
+  }
   const merged = [];
-  for (const range of ranges) {
-   const last = merged.at(-1);
-   if (last && range.start <= last.end) last.end = Math.max(last.end, range.end);
-   else merged.push({...range});
+  for (let i=0; i<union.length;) {
+   if (!union[i]) { i++; continue; }
+   const start = i;
+   while (i<union.length && union[i]) i++;
+   merged.push({start,end:i});
   }
   const covered = merged.reduce((sum, range) => sum + range.end-range.start, 0);
   const report = {metric:"V8 executed source characters (not line or branch coverage)", covered, total:source.length, percent:Number((100*covered/source.length).toFixed(2)), ranges:merged};
