@@ -11,10 +11,6 @@ from .listeners import ChangeListeners
 PREFIX = "local_pickup:"
 
 
-def local_id(child):
-    return PREFIX + child["id"]
-
-
 class LocalBackend:
     def __init__(self, store, external):
         self.store = store
