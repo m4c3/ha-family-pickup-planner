@@ -1,10 +1,9 @@
 """Shared pickup invariants and adoption through planner boundary."""
 import unittest
-from datetime import timezone
 from copy import deepcopy
 from test_settings import fixture
 from test_calendar_adapter import DAY, m
-from test_calendar_group import MultiBackend, setup_local
+from test_calendar_group import setup_local
 from test_planner import p
 
 

@@ -1,5 +1,4 @@
 """Planner boundary tests with simulated calendars."""
-from datetime import timezone
 import unittest
 from test_settings import fixture, load
 from test_calendar_group import MultiBackend, setup_local
@@ -35,7 +34,6 @@ class PlannerTests(unittest.IsolatedAsyncioTestCase):
             await self.planner.assign(self.settings, DAY, [{**self.assignment, "caregiver_id": "other"}])
 
     async def test_absence_protected(self):
-        event = m.absence_payload("c", DAY, "Holiday")
         await self.planner.absence_range(self.settings, DAY, DAY, [{"child_id":"c","date":DAY.isoformat(),"expected":None}], "Holiday")
         _, current = await self.planner.calendar.read_day("local_pickup:c", "c", DAY)
         with self.assertRaisesRegex(m.CalendarConflict, "absence_requires"):

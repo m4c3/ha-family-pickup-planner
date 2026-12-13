@@ -1,7 +1,7 @@
 """Range absence and role-neutral appearance tests."""
-from datetime import timedelta, timezone
+from datetime import timedelta
 import unittest
-from test_settings import fixture, load, m as models
+from test_settings import fixture, m as models
 from test_calendar_adapter import DAY, m
 from test_calendar_group import MultiBackend, setup_local
 from test_planner import p

@@ -1,5 +1,5 @@
 """No external reads for local pickups."""
-from datetime import timedelta, timezone
+from datetime import timedelta
 import unittest
 from test_settings import fixture, m as models
 from test_calendar_adapter import DAY

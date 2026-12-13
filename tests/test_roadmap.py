@@ -1,4 +1,3 @@
-from datetime import date
 import unittest
 from test_settings import m, fixture
 

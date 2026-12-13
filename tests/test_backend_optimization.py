@@ -1,8 +1,7 @@
 """Day reads and immutable cached local events."""
 import unittest
-from datetime import timedelta, timezone
 from test_settings import fixture, m as models
-from test_calendar_adapter import DAY, m as adapter
+from test_calendar_adapter import DAY
 from test_calendar_group import setup_local, MultiBackend
 from test_planner import p
 

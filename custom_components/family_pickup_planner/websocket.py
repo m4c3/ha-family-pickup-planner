@@ -90,7 +90,7 @@ async def ws_week(hass, connection, msg):
 async def ws_assign(hass, connection, msg):
     with measure("websocket.assign"):
         try:
-            planner, revision, settings = context(hass, msg)
+            planner, _, _ = context(hass, msg)
             async with planner.repository.locked_snapshot(msg["revision"]) as settings:
                 for item in msg["assignments"]:
                     lookup(settings["children"], item["child_id"])
@@ -155,7 +155,7 @@ async def ws_absence_targets(hass, connection, msg):
 async def ws_absence(hass, connection, msg):
     with measure("websocket.absence"):
         try:
-            planner, revision, settings = context(hass, msg)
+            planner, _, _ = context(hass, msg)
             async with planner.repository.locked_snapshot(msg["revision"]) as settings:
                 for target in msg["targets"]:
                     lookup(settings["children"], target["child_id"])
@@ -191,7 +191,7 @@ async def ws_absence(hass, connection, msg):
 async def ws_copy_week(hass, connection, msg):
     with measure("websocket.copy_week"):
         try:
-            planner, revision, settings = context(hass, msg)
+            planner, _, _ = context(hass, msg)
             async with planner.repository.locked_snapshot(msg["revision"]) as settings:
                 authorize(connection, settings)
                 result = await planner.copy_week(settings, parse_day(msg["monday"]), msg["targets"])
