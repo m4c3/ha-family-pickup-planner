@@ -14,6 +14,21 @@ jobs:
         ha: ['2026.3.0', 'stable']
     steps:
       - uses: actions/checkout@v6
-      - name: Check integration imports and runtime boundaries in HA container
+      - name: Check HA runtime boundaries with branch coverage
         run: |
-          docker run --rm --entrypoint python -v "$PWD:/workspace:ro" -w /workspace ghcr.io/home-assistant/home-assistant:${{ matrix.ha }} -c 'import custom_components.family_pickup_planner; import custom_components.family_pickup_planner.config_flow; import unittest; suite = unittest.defaultTestLoader.discover("tests", pattern="runtime_*.py"); assert suite.countTestCases() > 0; result = unittest.TextTestRunner(verbosity=2).run(suite); raise SystemExit(0 if result.wasSuccessful() else 1)'
+          mkdir -p runtime-coverage
+          docker run --rm --entrypoint sh -v "$PWD:/workspace:ro" -v "$PWD/runtime-coverage:/reports" -w /workspace ghcr.io/home-assistant/home-assistant:${{ matrix.ha }} -c '
+            set -eu
+            python -m pip install --target /tmp/planner-test-deps coverage==7.8.2
+            export PYTHONPATH="/tmp/planner-test-deps:${PYTHONPATH:-}"
+            export COVERAGE_FILE=/reports/.coverage
+            python -m coverage run --branch --source=custom_components/family_pickup_planner -m unittest discover -s tests -p "runtime_*.py" -v
+            python -m coverage report -m
+            python -m coverage xml -o /reports/coverage.xml
+          '
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ha-runtime-coverage-${{ matrix.ha }}
+          path: runtime-coverage/
+          include-hidden-files: true
