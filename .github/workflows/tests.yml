@@ -24,3 +24,12 @@ jobs:
       - run: TZ=Europe/Berlin node tests/test_planning_week.cjs
       - run: node tests/test_pickup_display.cjs
       - run: node tests/test_dialog_lifecycle.cjs
+
+      - name: Synthetic planner benchmark
+        run: |
+          set -o pipefail
+          python tools/benchmark_planner.py | tee planner-benchmark.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: planner-benchmark
+          path: planner-benchmark.json
