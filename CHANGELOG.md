@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.1
+
+### Improvements
+
+- Enforce Python and JavaScript static analysis and validate frontend translation keys against backend warning codes.
+- Expand automated testing to 138 unit tests and 41 Home Assistant runtime tests per supported test environment (2026.3.0 and stable).
+- Cover serialized storage restoration, integration lifecycle, calendar projection, notification persistence, resource registration, configuration forms and WebSocket boundaries.
+- Combine unit and runtime branch coverage, reaching approximately 73%, with a 72% minimum gate.
+- Configure grouped weekly GitHub Actions dependency updates and document development quality gates.
+
+### Bug fixes
+
+- Add German and English translations for the invalid calendar event timezone warning.
+- Remove unused Python imports and redundant WebSocket variable bindings.
+
+### Upgrade notes
+
+No configuration or storage migration is required. Restart Home Assistant and refresh the dashboard. Automated runtime tests use controlled dependencies; live calendar providers, notification delivery and full Home Assistant backup restoration still require acceptance testing.
+
 ## 0.3.0
 
 ### Improvements
