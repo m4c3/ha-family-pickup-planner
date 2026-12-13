@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2-alpha.3
+
+### Improvements
+
+- Index cached local events by date, restricting short-range reads to nearby dates and retaining exact overlap checks for long events and timezone boundaries.
+- Keep the existing storage format and update the index only after successful persistence.
+- Combine Home Assistant import and permission tests into one container invocation and reduce release polling intervals. All existing validation jobs remain required.
+
+### Upgrade notes
+
+No storage migration is needed. Actual CI and planner speed improvements will be measured on the new candidate. Existing releases remain unchanged.
+
 ## 0.1.2-alpha.2
 
 ### Improvements

@@ -10,9 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Check integration import in HA container
+      - name: Check integration imports and permissions in HA container
         run: |
-          docker run --rm --entrypoint python -v "$PWD:/workspace:ro" -w /workspace ghcr.io/home-assistant/home-assistant:2026.3.0 -c 'import custom_components.family_pickup_planner; import custom_components.family_pickup_planner.config_flow; print("Integration imports successfully")'
-      - name: Check shared planner permissions in HA container
-        run: |
-          docker run --rm --entrypoint python -v "$PWD:/workspace:ro" -w /workspace ghcr.io/home-assistant/home-assistant:2026.3.0 -m unittest discover -s tests -p runtime_permissions.py -v
+          docker run --rm --entrypoint python -v "$PWD:/workspace:ro" -w /workspace ghcr.io/home-assistant/home-assistant:2026.3.0 -c 'import custom_components.family_pickup_planner; import custom_components.family_pickup_planner.config_flow; import unittest; suite = unittest.defaultTestLoader.discover("tests", pattern="runtime_permissions.py"); assert suite.countTestCases() > 0; result = unittest.TextTestRunner(verbosity=2).run(suite); raise SystemExit(0 if result.wasSuccessful() else 1)'

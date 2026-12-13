@@ -1,5 +1,6 @@
 """Local pickup calendar backend. External calendars are read-only."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from bisect import bisect_left, bisect_right
 from uuid import uuid4
 from .calendar_adapter import Event, CalendarConflict
 from .planner import overlaps_day
@@ -19,12 +20,14 @@ class LocalBackend:
         self.external = external
         self.rows = {}
         self._events = {}
+        self._date_index = {}
 
     async def load(self):
         saved = await self.store.async_load()
         if saved is not None:
             self.rows = saved["rows"]
         self._events = self._decode(self.rows)
+        self._date_index = self._index(self._events)
 
     async def events(self, calendar, start, end):
         if not calendar.startswith(PREFIX):
@@ -43,9 +46,34 @@ class LocalBackend:
             result[calendar] = tuple(events)
         return result
 
+    @staticmethod
+    def _index(events):
+        # Index only single-day events. Long or unusual events retain exact
+        # overlap checks; one-day padding covers timezone and midnight edges.
+        result = {}
+        for calendar, records in events.items():
+            buckets, other = {}, []
+            for event in records:
+                start = event.start.date() if isinstance(event.start, datetime) else event.start
+                end = event.end.date() if isinstance(event.end, datetime) else event.end
+                if end - start > timedelta(days=1):
+                    other.append(event)
+                else:
+                    buckets.setdefault(start, []).append(event)
+            result[calendar] = (sorted(buckets), buckets, other)
+        return result
+
     def local_events(self, calendar, start, end):
-        # Parsed immutable events are cached; preserve the on-disk format.
-        return [event for event in self._events.get(calendar, ()) if overlaps_day(event, start, end)]
+        dates, buckets, other = self._date_index.get(calendar, ([], {}, []))
+        # Stored local offsets and query timezone may differ after DST or a
+        # timezone change. Two days of padding safely covers UTC offset limits
+        # plus a record crossing midnight. The final overlap check is unchanged.
+        first = start.date() - timedelta(days=2)
+        last = end.date() + timedelta(days=2)
+        candidates = [event for day in dates[bisect_left(dates, first):bisect_right(dates, last)]
+                      for event in buckets[day]]
+        candidates.extend(other)
+        return [event for event in candidates if overlaps_day(event, start, end)]
 
     @staticmethod
     def encode(uid, payload):
@@ -57,13 +85,17 @@ class LocalBackend:
     async def save(self, rows):
         events = dict(self._events)
         changed = {key: value for key, value in rows.items() if value is not self.rows.get(key)}
-        events.update(self._decode(changed))
+        decoded = self._decode(changed)
+        events.update(decoded)
+        index = dict(self._date_index)
+        index.update(self._index(decoded))
         with measure("local_plan.save", records=sum(len(v) for v in rows.values())):
             result = await self.store.async_save({"rows": rows})
             if result is False:
                 raise OSError("storage_failed")
         self.rows = rows
         self._events = events
+        self._date_index = index
 
 
 class LocalPickupCalendar:

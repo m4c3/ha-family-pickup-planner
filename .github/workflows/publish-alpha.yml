@@ -15,7 +15,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TARGET: ${{ github.sha }}
-      TAG: v0.1.2-alpha.2
+      TAG: v0.1.2-alpha.3
     steps:
       - uses: actions/checkout@v6
       - name: Verify corrected candidate and publish prerelease
@@ -27,10 +27,10 @@ jobs:
             for attempt in $(seq 1 60); do
               run=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?head_sha=$TARGET&event=push" --jq '.workflow_runs[0].id // empty')
               if [ -n "$run" ]; then break; fi
-              sleep 5
+              sleep 2
             done
             test -n "$run"
-            gh run watch "$run" --exit-status --interval 10
+            gh run watch "$run" --exit-status --interval 3
             gh api "repos/$GH_REPO/actions/runs/$run" | jq -e --arg sha "$TARGET" '.head_sha == $sha and .conclusion == "success"' >/dev/null
             gh api "repos/$GH_REPO/actions/runs/$run/jobs" | jq -e '(.jobs | length > 0) and all(.jobs[]; .conclusion == "success")' >/dev/null
           done
@@ -47,7 +47,7 @@ jobs:
             found { print }
           ' CHANGELOG.md > "$notes"
           test -s "$notes"
-          gh release create "$TAG" --target "$TARGET" --prerelease --title "Efficient dashboard refresh and absence range preflight" --notes-file "$notes"
+          gh release create "$TAG" --target "$TARGET" --prerelease --title "Faster CI and local calendar date indexing" --notes-file "$notes"
           # Promote the exact tested commit without forcing or overwriting diverged history.
           main=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
           if [ "$main" != "$TARGET" ]; then
