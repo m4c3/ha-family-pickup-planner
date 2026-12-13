@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1-alpha.7
+
+### Bug fixes
+
+- Allow authenticated active non-admin Home Assistant users with the required holiday calendar read permission to assign or clear pickups, edit pickup times, manage absences, copy weeks and set or remove daily travel overrides.
+- Preserve entity read permission checks, revision and fingerprint validation, local-only writes and administrator-only native integration configuration.
+- Add authorization regression tests in the Home Assistant runtime container.
+
+### Upgrade notes
+
+Existing records and settings are retained. Restart Home Assistant after updating. All active authenticated HA users with the required holiday calendar read permission share editing access to the planner; no additional administrator privileges are required. No custom per-user planner ACL is introduced. Verify actual non-admin dashboard edits after installation.
+
 ## 0.1.1-alpha.6
 
 ### Improvements

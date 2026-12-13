@@ -29,10 +29,9 @@ def context(hass, msg):
     return planner, revision, settings
 
 
-def authorize(connection, settings, write_ids=()):
-    # Local plans are shared by authenticated Home Assistant users.
-    # Writes require administrator privileges pending a dedicated ACL model.
-    if write_ids and not connection.user.is_admin:
+def authorize(connection, settings):
+    """Shared local planning is available to authenticated HA users with holiday read access."""
+    if not connection.user or not connection.user.is_active:
         raise Unauthorized()
     holiday = settings.get("holiday_calendar")
     if holiday and not connection.user.permissions.check_entity(holiday, POLICY_READ):
@@ -95,7 +94,7 @@ async def ws_assign(hass, connection, msg):
             async with planner.repository.locked_snapshot(msg["revision"]) as settings:
                 for item in msg["assignments"]:
                     lookup(settings["children"], item["child_id"])
-                authorize(connection, settings, {item["child_id"] for item in msg["assignments"]})
+                authorize(connection, settings)
                 results = await planner.assign(settings, parse_day(msg["date"]), msg["assignments"])
             connection.send_result(msg["id"], {"results": results})
         except (CalendarConflict, ValidationError, ValueError) as err:
@@ -129,7 +128,7 @@ async def ws_absence(hass, connection, msg):
             async with planner.repository.locked_snapshot(msg["revision"]) as settings:
                 for target in msg["targets"]:
                     lookup(settings["children"], target["child_id"])
-                authorize(connection, settings, {t["child_id"] for t in msg["targets"]})
+                authorize(connection, settings)
                 try:
                     start, end = date.fromisoformat(msg["from"]), date.fromisoformat(msg["to"])
                 except ValueError as err:
@@ -163,7 +162,7 @@ async def ws_copy_week(hass, connection, msg):
         try:
             planner, revision, settings = context(hass, msg)
             async with planner.repository.locked_snapshot(msg["revision"]) as settings:
-                authorize(connection, settings, {c["id"] for c in settings["children"]})
+                authorize(connection, settings)
                 result = await planner.copy_week(settings, parse_day(msg["monday"]), msg["targets"])
             connection.send_result(msg["id"], result)
         except (CalendarConflict, ValidationError, ValueError) as err:
@@ -328,9 +327,7 @@ async def ws_availability(hass, connection, msg):
 @websocket_api.async_response
 async def ws_travel_override(hass, connection, msg):
     try:
-        # This changes persistent settings, not calendar data.
-        if not connection.user.is_admin:
-            raise Unauthorized()
+        # Daily travel overrides are shared planning data, not general configuration.
         planner, revision, settings = context(hass, msg)
         authorize(connection, settings)
         day = parse_day(msg["date"]).isoformat()

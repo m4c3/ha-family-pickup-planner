@@ -41,7 +41,8 @@ Record exact commit/tag, HA version, device, outcome and anonymized logs. Use di
 | D11 | Free vs busy all-day event | Correct advisory status |
 | D12 | Real Waze sensors | Debug reading, offset, arrival match |
 | E01 | HA restart while dashboard open | Automatic recovery |
-| E02 | Non-admin user attempts mutation | Server denies |
+| E02 | Active non-admin with holiday read access assigns/clears pickups, changes times, manages absences, copies week and sets/removes travel override | All changes persist; native integration configuration remains admin-only |
+| E09 | User lacks holiday calendar read access or is inactive | Planning access denied; no writes |
 | E03 | Restricted personal calendar/sensor | No private event content, unknown result |
 | E04 | Native calendar entity | Local assignments/absences visible; no write features |
 | E05 | Native calendar refresh after assignment | Correct upcoming/current event |

@@ -15,7 +15,7 @@
 - planner.py: weekly view, assignments, absences, copy week, shared-time invariants.
 - calendar.py: read-only native HA calendar projection; not the source of truth.
 - conflict.py: advisory availability and travel calculation.
-- websocket.py: authenticated API; shared plan readable by authenticated HA users subject to holiday calendar read permission; planning writes and travel overrides admin-only pending dedicated ACL. Respect personal calendar and sensor read permissions; never return private appointment titles.
+- websocket.py: authenticated API; shared plan readable and editable by active authenticated HA users subject to holiday calendar read permission; native integration configuration remains admin-only. Respect personal calendar and sensor read permissions; never return private appointment titles.
 - resources.py: versioned Lovelace module registration for storage mode; leave YAML and unrelated resources alone.
 - frontend/pickup-planner-card.js: dependency-free responsive card, DE/EN, native person images, compact phone layout, silent polling.
 
@@ -38,7 +38,7 @@
 
 ## Remaining work
 - Morning summary, open-assignment warnings, optional departure, same-day changes, confirmed conflict alerts and local dashboard links implemented; verify live Companion App behavior. No external sync.
-- Keep current HA administrator-only write policy; no custom permission model requested.
+- Shared planning writes are available to active authenticated HA users with holiday read access; no custom permission model requested.
 - Validate native calendar projection refresh, HA Store persistence error behavior, actual Waze sensors and startup recovery in live HA.
 - Expand automated HA and browser tests, performance measurements, refresh screenshots.
 
