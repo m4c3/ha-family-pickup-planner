@@ -27,7 +27,8 @@ class SettingsRepository:
                 self._revision = saved["revision"]
             else:
                 data = validate(initial)
-                await self._store.async_save({"revision": 1, "settings": data})
+                if await self._store.async_save({"revision": 1, "settings": data}) is False:
+                    raise OSError("storage_failed")
                 self._data, self._revision = data, 1
 
     def snapshot(self):
@@ -52,7 +53,8 @@ class SettingsRepository:
             normalized = validate(data)
             revision = self._revision + 1
             with measure('settings.save'):
-                await self._store.async_save({"revision": revision, "settings": normalized})
+                if await self._store.async_save({"revision": revision, "settings": normalized}) is False:
+                    raise OSError("storage_failed")
             self._data, self._revision = normalized, revision
             _LOGGER.info('Planner settings saved revision=%s children=%s caregivers=%s routes=%s', revision, len(normalized['children']), len(normalized['caregivers']), len(normalized['routes']))
             return revision

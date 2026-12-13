@@ -38,7 +38,6 @@ def messages(settings, day, now, language="en"):
 
 def assignments(settings, day, now):
     """Today's upcoming pickups, grouped by caregiver, with stable child IDs."""
-    from datetime import time
     result = {}
     if day["holidays"]:
         return result
@@ -80,14 +79,6 @@ def departure_minutes(settings, person, target, events, values):
     if len(locations) != 1:
         return None
     return travel_minutes(settings, locations.pop(), values)
-
-
-def departure_due(now, target, minutes):
-    from datetime import timedelta
-    if minutes is None:
-        return False
-    departure = target - timedelta(minutes=minutes)
-    return departure <= now < min(target + timedelta(seconds=1), departure + timedelta(minutes=2))
 
 
 def changed_assignments(before, after):

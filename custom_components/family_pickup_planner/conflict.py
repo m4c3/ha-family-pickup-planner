@@ -54,6 +54,7 @@ def check(settings, caregiver, day, pickup, tz, events, sensor_values, override=
         item = {"code": code, **details}
         if item not in warnings:
             warnings.append(item)
+    prior = []
     for event in events:
         title = event.summary.strip().casefold()
         is_work = title in WORK
@@ -73,28 +74,28 @@ def check(settings, caregiver, day, pickup, tz, events, sensor_values, override=
             continue
         if event.busy is False:
             continue
-        if is_work:
-            if event.start >= finish:
-                continue
-            minutes = travel_minutes(settings, event.location, sensor_values, override)
-            _LOGGER.debug("Travel calculation type=work end=%s pickup=%s travel_min=%s arrival=%s slack_min=%s", event.end.astimezone(tz).isoformat(), target.isoformat(), minutes, (event.end + timedelta(minutes=minutes)).astimezone(tz).isoformat() if minutes is not None else None, (target - event.end).total_seconds() / 60 - minutes if minutes is not None else None)
-            if event.start < finish and event.end > target:
+        if event.start < finish and event.end > target:
+            if is_work:
                 warn("work_overlap", end=event.end.astimezone(tz).isoformat())
-            elif minutes is None:
-                # Unknown route is advisory, never silently zero.
-                warn("travel_unknown")
-            elif event.end + timedelta(minutes=minutes) > target:
-                warn("travel_conflict", arrival=(event.end + timedelta(minutes=minutes)).astimezone(tz).isoformat(),
-                     minutes=minutes)
-        else:
-            if event.start < finish and event.end > target:
+            else:
                 warn("appointment_overlap")
-            elif event.end <= target:
-                minutes = travel_minutes(settings, event.location, sensor_values, override)
-                _LOGGER.debug("Travel calculation type=appointment end=%s pickup=%s travel_min=%s arrival=%s slack_min=%s", event.end.astimezone(tz).isoformat(), target.isoformat(), minutes, (event.end + timedelta(minutes=minutes)).astimezone(tz).isoformat() if minutes is not None else None, (target - event.end).total_seconds() / 60 - minutes if minutes is not None else None)
-                if minutes is None:
-                    warn("travel_unknown")
-                elif event.end + timedelta(minutes=minutes) > target:
+        elif event.end <= target:
+            prior.append(event)
+    # Only the last relevant appointment determines the departure location.
+    if prior:
+        latest = max(event.end for event in prior)
+        last = [event for event in prior if event.end == latest]
+        locations = {(event.location or "").strip().casefold() for event in last}
+        if len(locations) != 1 and override is None:
+            warn("travel_unknown")
+        else:
+            minutes = travel_minutes(settings, last[0].location, sensor_values, override)
+            if minutes is None:
+                warn("travel_unknown")
+            elif latest + timedelta(minutes=minutes) > target:
+                if any(event.summary.strip().casefold() in WORK for event in last):
+                    warn("travel_conflict", arrival=(latest + timedelta(minutes=minutes)).astimezone(tz).isoformat(), minutes=minutes)
+                else:
                     warn("appointment_travel_conflict", minutes=minutes)
     hard = {"all_day_busy", "work_overlap", "travel_conflict", "appointment_overlap", "appointment_travel_conflict"}
     status = "conflict" if any(w["code"] in hard for w in warnings) else "unknown" if warnings else "clear"

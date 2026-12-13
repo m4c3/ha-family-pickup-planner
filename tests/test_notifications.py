@@ -69,12 +69,6 @@ class NotificationTests(unittest.TestCase):
                 m.notification_service(service)
 
 
-    def test_departure_window(self):
-        target = self.now.replace(hour=15)
-        self.assertTrue(n.departure_due(self.now.replace(hour=14, minute=50), target, 10))
-        self.assertFalse(n.departure_due(self.now.replace(hour=14, minute=49), target, 10))
-        self.assertFalse(n.departure_due(self.now.replace(hour=14, minute=50), target, None))
-
     def test_manual_departure_without_calendar(self):
         person = self.settings["caregivers"][0]
         self.settings["travel_overrides"] = {"2026-12-07": {"p": 25}}

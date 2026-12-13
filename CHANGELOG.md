@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.1-alpha.9
+
+### Bug fixes
+
+- Reject failed settings persistence before publishing a new in-memory revision, including initial setup.
+- Determine travel feasibility from the last relevant appointment while retaining overlapping appointment checks.
+- Use timezone-independent HH:MM text fields for regular pickup profiles, including the Monday copy action.
+- Skip advanced notification evaluation on uncertain plan reads rather than interpreting missing assignments as cancellations.
+
+### Improvements
+
+- Remove the obsolete departure-window helper and its outdated test.
+
+### Upgrade notes
+
+Existing records, profiles and notification schedules are retained. Review local pickup profile times when editing. No storage format change. Verify actual HA forms and notification behavior after restart.
+
 ## 0.1.1-alpha.8
 
 ### Improvements

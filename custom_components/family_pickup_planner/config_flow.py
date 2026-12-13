@@ -208,14 +208,14 @@ class PlannerForms:
         child = next(x for x in self.draft["children"] if x["id"] == self.profile_child)
         schema = {vol.Required("from", default=dt_util.now().date().isoformat()): selector.DateSelector(),
                   vol.Optional("copy_monday", default=False): selector.BooleanSelector(),
-                  **{vol.Optional(day): selector.TimeSelector() for day in DAYS}}
+                  **{vol.Optional(day): str for day in DAYS}}
         selected = next((p for p in child["profiles"] if p["from"] == self.profile_date), None)
         suggested = {}
         if selected:
-            suggested = {"from": selected["from"], **{k:v + ":00" for k,v in selected["times"].items() if v is not None}}
+            suggested = {"from": selected["from"], **{k:v for k,v in selected["times"].items() if v is not None}}
             schema[vol.Optional("delete_profile", default=False)] = selector.BooleanSelector()
         elif child["profiles"]:
-            suggested = {k:v + ":00" for k,v in max(child["profiles"], key=lambda p:p["from"])["times"].items() if v is not None}
+            suggested = {k:v for k,v in max(child["profiles"], key=lambda p:p["from"])["times"].items() if v is not None}
         if user_input is not None:
             if selected and user_input.get("delete_profile"):
                 child["profiles"] = [p for p in child["profiles"] if p["from"] != selected["from"]]
@@ -227,13 +227,11 @@ class PlannerForms:
                     return self._form("profile_details", schema, user_input, "invalid_profile_date")
                 if user_input.get("copy_monday"):
                     try:
-                        monday = cv.time(user_input.get("monday"))
-                        if monday.second or monday.microsecond or monday.tzinfo is not None:
-                            raise ValueError("minute precision required")
+                        monday = notification_time(user_input.get("monday"))
                     except (vol.Invalid, TypeError, ValueError):
                         return self._form("profile_details", schema, user_input, "invalid_profile_monday")
                     suggested = {"from": effective, "copy_monday": False,
-                                 **{day: monday.strftime("%H:%M:00") for day in DAYS}}
+                                 **{day: monday for day in DAYS}}
                     return self._form("profile_details", schema, suggested)
                 times = {}
                 for day in DAYS:
@@ -242,10 +240,7 @@ class PlannerForms:
                         times[day] = None
                         continue
                     try:
-                        parsed = cv.time(raw)
-                        if parsed.second or parsed.microsecond or parsed.tzinfo is not None:
-                            raise ValueError("minute precision required")
-                        times[day] = parsed.strftime("%H:%M")
+                        times[day] = notification_time(raw)
                     except (vol.Invalid, TypeError, ValueError):
                         _LOGGER.debug("Invalid pickup time for %s (type %s)", day, type(raw).__name__)
                         return self._form("profile_details", schema, user_input, "invalid_profile_" + day)

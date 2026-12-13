@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, time, timedelta
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
-from .notification_logic import messages, assignments, departure_minutes, departure_due, change_message, notification_payload, CalendarSnapshots
+from .notification_logic import messages, assignments, departure_minutes, change_message, notification_payload, CalendarSnapshots
 from .calendar_adapter import day_bounds
 from .conflict import check
 from .live_travel import LiveTravel
@@ -108,6 +108,9 @@ class MorningNotifications:
         # list of future pickups that would falsely report completed pickups.
         full = assignments(settings, day, now.replace(hour=0, minute=0, second=0, microsecond=0))
         previous = self.observed if self.observed_day == today else None
+        if any(row["status"] in ("unavailable", "unrecognized") for row in day["children"]):
+            _LOGGER.debug("[NOTIFY] Advanced checks skipped: plan state uncertain")
+            return
         self.observed, self.observed_day = full, today
         values = {}
         for route in settings["routes"]:
