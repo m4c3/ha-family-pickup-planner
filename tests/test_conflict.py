@@ -91,3 +91,34 @@ class ConflictTests(unittest.TestCase):
     def test_invalid_sensor(self):
         for value in ("unavailable", "nan", -1, "inf"):
             self.assertEqual(self.check([self.event()], {"sensor.route": value})["status"], "unknown")
+
+
+    def test_boolean_sensor_is_not_a_duration(self):
+        for value in (True, False):
+            with self.subTest(value=value):
+                self.assertIsNone(c.travel_minutes(self.settings, "Office", {"sensor.route": value}))
+                self.assertEqual(self.check([self.event()], {"sensor.route": value})["status"], "unknown")
+
+    def test_travel_arrival_boundary(self):
+        for duration, status in ((54.9, "clear"), (55, "clear"), (55.1, "conflict")):
+            with self.subTest(duration=duration):
+                self.assertEqual(self.check([self.event()], {"sensor.route": duration})["status"], status)
+
+    def test_simultaneous_appointments_with_different_locations(self):
+        events = [self.event(location="Office"), self.event(location="Homeoffice")]
+        for ordered in (events, list(reversed(events))):
+            self.assertEqual(self.check(ordered, {"sensor.route": 10})["status"], "unknown")
+            self.assertEqual(self.check(ordered, override=20)["status"], "clear")
+
+    def test_naive_event_does_not_confirm_availability(self):
+        event = m.Event("x", "Appointment", datetime(2026, 12, 7, 9), datetime(2026, 12, 7, 10))
+        result = self.check([event])
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn({"code": "invalid_event_timezone"}, result["warnings"])
+
+    def test_pickup_overlap_boundaries(self):
+        for start, end, expected in ((14, 15, "clear"), (15, 16, "conflict"),
+                                     (15 + 5/60, 16, "clear")):
+            with self.subTest(start=start, end=end):
+                result = self.check([self.event("Appointment", start, end, "Homeoffice")], override=0)
+                self.assertEqual(result["status"], expected)
