@@ -108,3 +108,45 @@ class WebSocketTests(unittest.IsolatedAsyncioTestCase):
         self.planner.repository.save.assert_awaited_once_with(self.settings, 1)
         self.assertEqual(self.settings["travel_overrides"]["2026-12-07"]["p"], 17)
         self.connection.send_result.assert_called_once_with(42, {"revision": 2})
+
+
+    async def test_unreadable_holiday_blocks_week_before_provider_read(self):
+        from homeassistant.exceptions import Unauthorized
+        self.settings["holiday_calendar"] = "calendar.private"
+        with self.assertRaises(Unauthorized):
+            await self.invoke(api.ws_week)
+        self.planner.week.assert_not_awaited()
+        self.connection.send_result.assert_not_called()
+
+    async def test_stale_assignment_never_reaches_planner(self):
+        @asynccontextmanager
+        async def locked(revision):
+            raise ValueError("stale_settings")
+            yield
+        self.planner.repository.locked_snapshot = locked
+        self.planner.assign = AsyncMock()
+        await self.invoke(api.ws_assign, revision=2, date="2026-12-07", assignments=[])
+        self.planner.assign.assert_not_awaited()
+        self.connection.send_error.assert_called_once_with(42, "stale_settings", "Planner request rejected")
+
+    async def test_assignment_storage_error_does_not_expose_details(self):
+        @asynccontextmanager
+        async def locked(revision):
+            yield self.settings
+        self.planner.repository.locked_snapshot = locked
+        self.planner.assign = AsyncMock(side_effect=OSError("private storage path"))
+        await self.invoke(api.ws_assign, revision=1, date="2026-12-07", assignments=[
+            {"child_id": "c", "caregiver_id": "p", "expected": None}])
+        self.connection.send_error.assert_called_once_with(42, "write_uncertain", "Reload calendar before retrying")
+        self.connection.send_result.assert_not_called()
+
+    async def test_availability_provider_failure_is_unknown(self):
+        self.settings["caregivers"][0]["calendar"] = "calendar.personal"
+        self.settings["routes"] = []
+        self.connection.user.permissions.check_entity.return_value = True
+        events = AsyncMock(side_effect=OSError("private appointment data"))
+        self.planner.calendar = SimpleNamespace(tz=timezone.utc, backend=SimpleNamespace(events=events))
+        await self.invoke(api.ws_availability, revision=1, slots=[{"date": "2026-12-07", "time": "15:00"}])
+        result = self.connection.send_result.call_args.args[1]["results"][0]
+        self.assertEqual(result["status"], "unknown")
+        self.assertNotIn("private appointment data", str(result))
