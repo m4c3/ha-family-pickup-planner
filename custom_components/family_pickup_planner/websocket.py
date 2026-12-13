@@ -62,6 +62,8 @@ async def ws_week(hass, connection, msg):
             planner, revision, settings = context(hass, msg)
             authorize(connection, settings)
             days = await planner.week(settings, parse_day(msg["monday"]))
+            if planner.repository.revision != revision:
+                raise CalendarConflict("stale_settings")
             connection.send_result(msg["id"], {"revision": revision, "days": days,
                 "children": [public_person(connection, c) for c in settings["children"]],
                 "caregivers": [public_person(connection, c) for c in settings["caregivers"]]})
@@ -360,6 +362,8 @@ async def ws_absence_overview(hass, connection, msg):
                                         "fingerprint": event.fingerprint()})
             except Exception:
                 unavailable.append(child["id"])
+        if planner.repository.revision != revision:
+            raise CalendarConflict("stale_settings")
         connection.send_result(msg["id"], {"revision": revision, "results": results, "unavailable": unavailable})
     except (CalendarConflict, ValidationError, ValueError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
