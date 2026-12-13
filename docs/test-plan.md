@@ -57,7 +57,7 @@ Record exact commit/tag, HA version, device, outcome and anonymized logs. Use di
 Enable DEBUG for custom_components.family_pickup_planner through logger.set_level. Disable after tests. Never publish raw private logs.
 
 ## Release gate
-All safety, persistence and authorization tests must pass. CI must succeed on exact candidate. Live HA tests and storage failure behavior remain unverified. Push notification tests will be added when notifications are implemented.
+All safety, persistence and authorization tests must pass. CI must succeed on exact candidate. Live HA tests and storage failure behavior remain unverified. Notification acceptance tests are listed below; live Companion App delivery remains to be verified.
 
 ## G — Morning push notifications
 
