@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.2-alpha.4
+
+### Improvements
+
+- Refresh the native read-only calendar entity after successfully committed plan or settings changes.
+- Retain time-based polling for event start/end transitions.
+- Register and remove change listeners with the calendar entity lifecycle. Listener errors cannot invalidate committed data.
+- Add regression tests for successful persistence, failed persistence and listener isolation.
+
+### Upgrade notes
+
+Existing records and configuration remain unchanged. Restart Home Assistant after upgrading. Verify the calendar entity and any separate calendar dashboard refresh behavior in a running HA instance.
+
+
 ## 0.1.2-alpha.3
 
 ### Improvements

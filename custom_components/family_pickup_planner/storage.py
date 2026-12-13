@@ -4,6 +4,7 @@ from copy import deepcopy
 from contextlib import asynccontextmanager
 
 from .models import validate
+from .listeners import ChangeListeners
 from .diagnostics import measure
 import logging
 
@@ -18,6 +19,7 @@ class SettingsRepository:
         self._lock = asyncio.Lock()
         self._data = None
         self._revision = 0
+        self.changes = ChangeListeners()
 
     async def load(self, initial):
         async with self._lock:
@@ -61,4 +63,5 @@ class SettingsRepository:
                     raise OSError("storage_failed")
             self._data, self._revision = normalized, revision
             _LOGGER.info('Planner settings saved revision=%s children=%s caregivers=%s routes=%s', revision, len(normalized['children']), len(normalized['caregivers']), len(normalized['routes']))
+            self.changes.notify()
             return revision

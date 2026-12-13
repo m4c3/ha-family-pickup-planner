@@ -5,6 +5,7 @@ from uuid import uuid4
 from .calendar_adapter import Event, CalendarConflict
 from .planner import overlaps_day
 from .diagnostics import measure
+from .listeners import ChangeListeners
 
 
 PREFIX = "local_pickup:"
@@ -21,6 +22,7 @@ class LocalBackend:
         self.rows = {}
         self._events = {}
         self._date_index = {}
+        self.changes = ChangeListeners()
 
     async def load(self):
         saved = await self.store.async_load()
@@ -96,6 +98,7 @@ class LocalBackend:
         self.rows = rows
         self._events = events
         self._date_index = index
+        self.changes.notify()
 
 
 class LocalPickupCalendar:
