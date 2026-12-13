@@ -7,7 +7,7 @@ const path = require("node:path");
 (async () => {
  const browser = await chromium.launch({headless:true});
  try {
-  for (const viewport of [{width:390,height:844},{width:1440,height:950}]) {
+  for (const viewport of [{width:320,height:640},{width:390,height:844},{width:1920,height:1080},{width:1440,height:950}]) {
    const page = await browser.newPage({viewport});
    try {
     const errors = [];
@@ -44,6 +44,19 @@ const path = require("node:path");
     });
     await page.waitForFunction(() => window.reconnectReads > 0);
     await card.locator(".day").nth(4).waitFor();
+    // Repeated menu dismissal must not leave stale dialogs or block navigation.
+    for (let attempt = 0; attempt < 3; attempt++) {
+     await card.locator(".week-menu").click();
+     await card.locator("dialog[open]").waitFor();
+     await page.keyboard.press("Escape");
+     await card.locator("dialog[open]").waitFor({state:"detached"});
+    }
+    await card.locator(".navigation button").filter({hasText:"›"}).click();
+    await page.waitForFunction(() => {
+     const el = document.querySelector("family-pickup-planner-card");
+     return el._loadedWeek === "2027-01-18" && !el._busy;
+    });
+    assert.equal(await card.locator(".day").count(), 5);
     assert.deepEqual(errors, []);
    } finally { await page.close(); }
   }
