@@ -78,7 +78,11 @@ const hass={language,states:{},user:{is_admin:true},config:{time_zone:"Australia
  async callWS(request){
   const action=request.type.split("/").at(-1);
   if(action==="discover")return ["demo"];
-  if(action==="week")return {revision:1,children,caregivers:persons,days};
+  if(action==="week"){
+   const offset=(Date.parse(request.monday)-Date.parse(demoMonday))/86400000;
+   const move=value=>{const d=new Date(value.slice(0,10)+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)+value.slice(10);};
+   return {revision:1,children,caregivers:persons,days:days.map(day=>({...day,date:move(day.date),children:day.children.map(row=>({...row,event:row.event?{...row.event,start:move(row.event.start),end:move(row.event.end)}:null}))}))};
+  }
   if(action==="availability"){
    return {results:request.slots.flatMap(slot=>persons.map(p=>{
     const warnings=[];
