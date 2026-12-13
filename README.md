@@ -17,6 +17,19 @@ A Home Assistant integration and responsive dashboard card for coordinating chil
 All examples use synthetic family names and colored initials, not real household data or character artwork. Screenshots are rendered by the actual planner card using [the standalone demo](docs/demo/README.md).
 
 <!-- demo-screenshots:start -->
+
+**Desktop – weekly view**
+
+![Weekly planner desktop](docs/screenshots/desktop.png)
+
+**Mobile – dark mode and German interface**
+
+<img src="docs/screenshots/mobile.png" alt="Mobile weekly planner" width="390">
+
+**Individual pickup time and scheduling conflict**
+
+<img src="docs/screenshots/conflict.png" alt="Pickup time override and conflict warning" width="390">
+
 <!-- demo-screenshots:end -->
 
 ## Installation
