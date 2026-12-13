@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+### Improvements
+
+- Remove the obsolete single-slot conflict WebSocket command; the dashboard already uses batched availability.
+- Add a runtime regression test covering the nine supported registered commands.
+- Update availability and WebSocket API documentation.
+
+### Upgrade notes
+
+External clients using the removed conflicts command must migrate to the availability command. The shipped dashboard requires no configuration changes. No storage migration is required. Restart Home Assistant and refresh the dashboard.
+
 ## 0.2.3
 
 ### Improvements
