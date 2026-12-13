@@ -90,6 +90,7 @@ def check(settings, caregiver, day, pickup, tz, events, sensor_values, override=
             warn("travel_unknown")
         else:
             minutes = travel_minutes(settings, last[0].location, sensor_values, override)
+            _LOGGER.debug("Travel calculation type=latest end=%s pickup=%s travel_min=%s arrival=%s slack_min=%s", latest.astimezone(tz).isoformat(), target.isoformat(), minutes, (latest + timedelta(minutes=minutes)).astimezone(tz).isoformat() if minutes is not None else None, (target - latest).total_seconds() / 60 - minutes if minutes is not None else None)
             if minutes is None:
                 warn("travel_unknown")
             elif latest + timedelta(minutes=minutes) > target:

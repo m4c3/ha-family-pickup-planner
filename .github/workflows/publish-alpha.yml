@@ -18,7 +18,7 @@ jobs:
       TAG: v0.1.1-alpha.9
     steps:
       - uses: actions/checkout@v6
-      - name: Verify final commit and publish prerelease
+      - name: Verify corrected candidate and publish prerelease
         shell: bash
         run: |
           set -euo pipefail
