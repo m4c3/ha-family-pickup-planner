@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.3
+
+### Improvements
+
+- Remove unused internal calendar helper and obsolete dashboard translations while retaining existing WebSocket compatibility.
+- Validate native German and English translation keys and placeholders in CI.
+- Add reproducible synthetic backend and Chromium performance benchmarks, including checks for unnecessary dashboard redraws.
+- Update architecture and acceptance documentation for local storage.
+
+### Upgrade notes
+
+No configuration or storage migration is required. Restart Home Assistant and refresh the dashboard. Synthetic benchmarks do not replace live device, calendar provider and notification delivery testing.
+
 ## 0.2.2
 
 ### Improvements
