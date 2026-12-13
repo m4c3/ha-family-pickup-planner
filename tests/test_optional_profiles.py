@@ -1,8 +1,8 @@
 """Regression: setup is valid without a regular pickup profile."""
 from datetime import date
 import unittest
-from test_settings import fixture
-from test_calendar_adapter import DAY, m as adapter
+from test_settings import fixture, m
+from test_calendar_adapter import DAY
 from test_calendar_group import setup_local
 from test_planner import p
 
