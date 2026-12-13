@@ -54,7 +54,7 @@ jobs:
             cp "$directory/.coverage" ".coverage.$(basename "$directory")"
           done
           coverage combine --keep
-          coverage report -m
+          coverage report -m --fail-under=67
           coverage xml -o combined-coverage.xml
           coverage html -d combined-coverage-html
       - uses: actions/upload-artifact@v6
