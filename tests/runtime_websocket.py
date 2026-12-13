@@ -225,3 +225,29 @@ class WebSocketTests(unittest.IsolatedAsyncioTestCase):
         await self.invoke(api.ws_travel_override, revision=1, date="2026-12-07", caregiver_id="p", minutes=None)
         self.assertEqual(self.settings["travel_overrides"], {"2026-12-07": {"q": 25}})
         self.connection.send_result.assert_called_once_with(42, {"revision": 2})
+
+
+    async def test_week_rejects_settings_change_during_read(self):
+        async def read(*args):
+            self.planner.repository.revision = 2
+            return []
+        self.planner.week.side_effect = read
+        await self.invoke(api.ws_week)
+        self.connection.send_error.assert_called_once_with(42, "stale_settings", "Planner request rejected")
+        self.connection.send_result.assert_not_called()
+
+    async def test_absence_overview_rejects_settings_change_during_read(self):
+        self.settings["children"][0]["calendar"] = "calendar.child"
+        async def read(*args):
+            self.planner.repository.revision = 2
+            return []
+        self.planner.calendar = SimpleNamespace(tz=timezone.utc, backend=SimpleNamespace(events=AsyncMock(side_effect=read)))
+        await self.invoke(api.ws_absence_overview, **{"from": "2026-12-07", "to": "2026-12-08"})
+        self.connection.send_error.assert_called_once_with(42, "stale_settings", "Planner request rejected")
+        self.connection.send_result.assert_not_called()
+
+    async def test_absence_overview_reports_unavailable_child(self):
+        self.settings["children"][0]["calendar"] = "calendar.child"
+        self.planner.calendar = SimpleNamespace(tz=timezone.utc, backend=SimpleNamespace(events=AsyncMock(side_effect=OSError("private details"))))
+        await self.invoke(api.ws_absence_overview, **{"from": "2026-12-07", "to": "2026-12-08"})
+        self.connection.send_result.assert_called_once_with(42, {"revision": 1, "results": [], "unavailable": ["c"]})
