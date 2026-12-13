@@ -95,3 +95,48 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
     def test_response(self):
         self.assertIsNone(live.route_minutes({"routes":[{"duration":True},{"duration":float("nan")},{"duration":-1}]}))
         self.assertEqual(live.route_minutes({"routes":[{"duration":0}]}),0)
+
+
+    def test_coordinate_boundaries(self):
+        for latitude, longitude in ((90, 180), (-90, -180), (0, 0)):
+            self.assertTrue(live.valid_coordinates({"latitude": latitude, "longitude": longitude}))
+        for invalid in (None, True, "48", float("nan"), float("inf"), 91, -91):
+            self.assertFalse(live.valid_coordinates({"latitude": invalid, "longitude": 13}))
+        for invalid in (181, -181, False, None):
+            self.assertFalse(live.valid_coordinates({"latitude": 48, "longitude": invalid}))
+
+    async def test_invalid_coordinates_never_call_external_service(self):
+        self.hass.states.data["person.parent"].attributes["latitude"] = float("nan")
+        self.assertIsNone(await self.estimate())
+        self.hass.states.data["person.parent"].attributes["latitude"] = 48
+        self.hass.states.data["zone.care"].attributes["longitude"] = 181
+        self.assertIsNone(await self.estimate())
+        self.assertEqual(self.hass.services.calls, [])
+
+    async def test_service_exception_is_cached_and_recovery_is_possible(self):
+        original = self.hass.services.async_call
+        async def broken(*args, **kwargs):
+            self.hass.services.calls.append(args)
+            raise OSError("service unavailable")
+        self.hass.services.async_call = broken
+        self.assertIsNone(await self.estimate())
+        self.hass.services.async_call = original
+        self.assertIsNone(await self.estimate(self.now + timedelta(minutes=4)))
+        self.assertEqual(len(self.hass.services.calls), 1)
+        self.assertEqual(await self.estimate(self.now + timedelta(minutes=5)), 24.5)
+        self.assertEqual(len(self.hass.services.calls), 2)
+
+    async def test_region_change_invalidates_cached_route(self):
+        self.assertEqual(await self.estimate(), 24.5)
+        self.settings["waze_region"] = "us"
+        self.hass.services.response = {"routes": [{"duration": 30}]}
+        self.assertEqual(await self.estimate(), 35)
+        self.assertEqual(len(self.hass.services.calls), 2)
+        self.assertEqual(self.hass.services.calls[-1][2]["region"], "us")
+
+    async def test_offset_overflow_not_reported_as_valid_route(self):
+        self.hass.services.response = {"routes": [{"duration": 1439}]}
+        self.assertIsNone(await self.estimate())
+        self.settings["travel_offset"] = 1
+        self.assertEqual(await self.estimate(), 1440)
+        self.assertEqual(len(self.hass.services.calls), 1)
