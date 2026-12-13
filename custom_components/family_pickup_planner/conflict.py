@@ -24,7 +24,7 @@ def travel_minutes(settings, location, sensor_values, override=None):
         return None
     offset = settings.get("travel_offset", 5)
     value = sensor_values.get(route["sensor"])
-    if value is None:
+    if value is None or isinstance(value, bool):
         _LOGGER.debug("Travel source=sensor sensor=%s reading=unavailable offset_min=%s total_min=None", route["sensor"], offset)
         return None
     try:
