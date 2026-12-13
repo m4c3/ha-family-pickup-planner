@@ -82,26 +82,26 @@ class NotificationTests(unittest.TestCase):
         self.assertEqual(n.changed_assignments({"c":"15:00"}, {"c":"15:00"}), set())
 
     def test_grouped_change_added(self):
-        names = {"a": "Bluey", "b": "Bingo"}
+        names = {"a": "Bingo", "b": "Bluey"}
         key, title, body = n.change_message("p", {}, {"a":"15:00","b":"15:00"}, names, self.now, "de")
         self.assertEqual(title, "Abholplanung geändert")
-        self.assertEqual(body, "Du holst heute Bluey & Bingo um 15:00 Uhr ab.")
+        self.assertEqual(body, "Du holst heute Bingo & Bluey um 15:00 Uhr ab.")
         self.assertEqual(key, n.change_message("p", {}, {"b":"15:00","a":"15:00"}, names, self.now, "de")[0])
         self.assertNotEqual(key, n.change_message("other", {}, {"a":"15:00","b":"15:00"}, names, self.now, "de")[0])
 
     def test_grouped_change_removed(self):
-        message = n.change_message("p", {"a":"15:00","b":"15:00"}, {}, {"a":"Bluey","b":"Bingo"}, self.now, "de")
-        self.assertEqual(message[2], "Die Abholung von Bluey & Bingo um 15:00 Uhr entfällt für dich.")
+        message = n.change_message("p", {"a":"15:00","b":"15:00"}, {}, {"a":"Bingo","b":"Bluey"}, self.now, "de")
+        self.assertEqual(message[2], "Die Abholung von Bingo & Bluey um 15:00 Uhr entfällt für dich.")
 
     def test_mixed_changes_single_message(self):
-        message = n.change_message("p", {"a":"15:00","b":"15:00"}, {"a":"16:30","c":"14:00"}, {"a":"Bluey","b":"Bingo","c":"Child"}, self.now, "de")
+        message = n.change_message("p", {"a":"15:00","b":"15:00"}, {"a":"16:30","c":"14:00"}, {"a":"Bingo","b":"Bluey","c":"Child"}, self.now, "de")
         self.assertEqual(len(message[2].splitlines()), 3)
         self.assertIn("von 15:00 auf 16:30", message[2])
         self.assertIn("entfällt", message[2])
         self.assertIn("14:00", message[2])
 
     def test_different_times_one_message(self):
-        message = n.change_message("p", {}, {"a":"15:00","b":"16:30"}, {"a":"Bluey","b":"Bingo"}, self.now)
+        message = n.change_message("p", {}, {"a":"15:00","b":"16:30"}, {"a":"Bingo","b":"Bluey"}, self.now)
         self.assertEqual(len(message[2].splitlines()), 2)
         self.assertIn("15:00", message[2])
         self.assertIn("16:30", message[2])
@@ -111,10 +111,10 @@ class NotificationTests(unittest.TestCase):
         self.assertIsNone(n.change_message("p", {"a":"06:00"}, {}, {}, self.now))
 
     def test_legacy_attempts_respected(self):
-        names = {"a":"Bluey","b":"Bingo"}
+        names = {"a":"Bingo","b":"Bluey"}
         msg = n.change_message("p", {}, {"a":"15:00","b":"15:00"}, names, self.now, "de", {"change:p:a:None:15:00"})
-        self.assertNotIn("Bluey", msg[2])
-        self.assertIn("Bingo", msg[2])
+        self.assertNotIn("Bingo", msg[2])
+        self.assertIn("Bluey", msg[2])
         self.assertIsNone(n.change_message("p", {}, {"a":"15:00"}, names, self.now, "de", {"change:p:a:None:15:00"}))
 
     def test_future_assignments(self):

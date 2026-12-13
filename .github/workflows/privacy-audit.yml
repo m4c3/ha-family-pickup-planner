@@ -1,0 +1,21 @@
+name: Privacy audit
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'tools/privacy_audit.py'
+      - '.github/workflows/privacy-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python tools/privacy_audit.py

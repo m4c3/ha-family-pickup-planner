@@ -12,6 +12,13 @@ A Home Assistant integration and responsive dashboard card for coordinating chil
 - Optional live Waze departure estimates
 - German and English interface
 
+## Screenshots
+
+All examples use synthetic family names and colored initials, not real household data or character artwork. Screenshots are rendered by the actual planner card using [the standalone demo](docs/demo/README.md).
+
+<!-- demo-screenshots:start -->
+<!-- demo-screenshots:end -->
+
 ## Installation
 Install the custom integration through HACS using this repository, restart Home Assistant, then add Family Pickup Planner under Devices & services. Configure children, caregivers, optional personal calendars, holiday calendar and travel routes. No separate pickup calendars are required.
 

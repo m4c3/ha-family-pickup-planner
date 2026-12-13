@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Pickup Planner demo</title>
+<style>
+:root {
+  color-scheme: light;
+  --primary-text-color:#212121; --secondary-text-color:#727272;
+  --primary-color:#03a9f4; --text-primary-color:#fff;
+  --card-background-color:#fff; --secondary-background-color:#f5f5f5;
+  --divider-color:#e0e0e0; --success-color:#388e3c;
+  --error-color:#db4437; --warning-color:#ef9c00;
+  --demo-background:#f4f4f4;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --primary-text-color:#e1e1e1; --secondary-text-color:#b0b0b0;
+  --primary-color:#03a9f4; --text-primary-color:#fff;
+  --card-background-color:#1c1c1c; --secondary-background-color:#272727;
+  --divider-color:#363636; --success-color:#66bb6a;
+  --error-color:#ef5350; --warning-color:#ffa726;
+  --demo-background:#111;
+}
+* {box-sizing:border-box}
+body {margin:0;padding:16px;background:var(--demo-background);color:var(--primary-text-color);font:14px/1.45 Arial,sans-serif}
+family-pickup-planner-card {display:block;max-width:1450px;margin:auto}
+ha-card {display:block;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:12px;box-shadow:none}
+ha-icon {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+@media(max-width:480px){body{padding:8px}}
+</style>
+<script src="../../custom_components/family_pickup_planner/frontend/pickup-planner-card.js"></script>
+</head>
+<body>
+<script>
+/* This is a standalone demo of the real custom card, not a second UI.
+ * The mock HA connection contains only synthetic data and never calls HA.
+ */
+const params=new URLSearchParams(location.search);
+const dark=params.get("theme")==="dark";
+const language=params.get("lang")==="de"?"de":"en";
+document.documentElement.dataset.theme=dark?"dark":"light";
+document.documentElement.lang=language;
+const persons=[
+ {id:"bandit",name:"Bandit",color:"#3282C4"},
+ {id:"chilli",name:"Chilli",color:"#E5833E"},
+ {id:"stripe",name:"Stripe",color:"#7E69B0"},
+ {id:"nana",name:"Nana",color:"#52A68F"}
+].map(p=>({...p,person_entity:null}));
+const children=[
+ {id:"bluey",name:"Bluey",color:"#67A9DC",person_entity:null},
+ {id:"bingo",name:"Bingo",color:"#F3A259",person_entity:null}
+];
+const monday="2027-01-11";
+const iso=i=>"2027-01-"+String(11+i);
+function row(id,day,caregiver,actual="15:00",regular="15:00"){
+ const assigned=Boolean(caregiver);
+ return {child_id:id,regular_time:regular,actual_time:assigned?actual:null,caregiver_id:caregiver,
+  status:assigned?"pickup":"open",fingerprint:assigned?"demo-"+day+"-"+id:null,
+  event:assigned?{summary:persons.find(p=>p.id===caregiver).name+" picks up",start:iso(day)+"T"+actual+":00+10:00",end:iso(day)+"T"+actual+":00+10:00"}:null,
+  profile_configured:true,differs_from_profile:assigned&&actual!==regular,intentional_override:assigned&&actual!==regular};
+}
+const days=[
+ [row("bluey",0,"bandit"),row("bingo",0,"bandit")],
+ [row("bluey",1,"chilli"),row("bingo",1,"chilli")],
+ [row("bluey",2,"nana"),row("bingo",2,"nana")],
+ [row("bluey",3,"bandit"),row("bingo",3,"stripe","16:15","16:30")],
+ [{...row("bluey",4,null),status:"absence",fingerprint:"demo-absence"},row("bingo",4,null)]
+].map((children,i)=>({date:iso(i),holidays:[],children}));
+if(!customElements.get("ha-icon"))customElements.define("ha-icon",class extends HTMLElement {
+ connectedCallback(){
+  const glyph=this.getAttribute("icon")==="mdi:menu"?"☰":"›";
+  this.textContent=glyph;this.style.fontSize="20px";this.style.lineHeight="1";
+ }
+});
+const hass={language,states:{},user:{is_admin:true},config:{time_zone:"Australia/Brisbane"},
+ async callWS(request){
+  const action=request.type.split("/").at(-1);
+  if(action==="discover")return ["demo"];
+  if(action==="week")return {revision:1,children,caregivers:persons,days};
+  if(action==="availability"){
+   return {results:request.slots.flatMap(slot=>persons.map(p=>{
+    const warnings=[];
+    let status=["stripe","nana"].includes(p.id)?"not_configured":"clear";
+    if(p.id==="bandit"&&slot.date===iso(3)&&slot.time==="15:00"){status="conflict";warnings.push({code:"work_overlap"});}
+    if(p.id==="chilli"&&slot.date===iso(4)){status="unknown";warnings.push({code:"travel_unknown"});}
+    return {...slot,caregiver_id:p.id,status,warnings,travel_override:null};
+   }))};
+  }
+  throw Error("Read-only demo: "+action);
+ }
+};
+const card=document.createElement("family-pickup-planner-card");
+card._week=monday;card._followDefaultWeek=false;
+card.setConfig({entry_id:"demo",show_title:true,show_logo:false,show_conflict_reasons:true});
+card.hass=hass;
+document.body.append(card);
+</script>
+</body>
+</html>
