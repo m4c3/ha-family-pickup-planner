@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright@1.52.0
@@ -32,7 +32,7 @@ jobs:
       - name: Browser interaction regression tests
         run: node tests/test_browser_interactions.cjs
       - run: node tools/benchmark_browser.cjs
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: browser-benchmark
           path: browser-benchmark.json
