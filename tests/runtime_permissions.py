@@ -1,9 +1,10 @@
 """Authorization regression tests run inside the actual HA runtime container."""
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from homeassistant.exceptions import Unauthorized
 from homeassistant.auth.permissions.const import POLICY_READ
+from custom_components.family_pickup_planner import websocket as planner_api
 from custom_components.family_pickup_planner.websocket import authorize
 
 
@@ -36,6 +37,20 @@ class PermissionsTests(unittest.TestCase):
         for conn in (self.connection(active=False), SimpleNamespace(user=None)):
             with self.assertRaises(Unauthorized):
                 authorize(conn, {})
+
+
+class RegistrationTests(unittest.TestCase):
+    def test_registered_commands(self):
+        hass = Mock()
+        with patch.object(planner_api.websocket_api, "async_register_command") as register:
+            planner_api.register(hass)
+        commands = [call.args[1] for call in register.call_args_list]
+        expected = {"discover", "week", "availability", "assign", "absence_targets",
+                    "absence", "copy_week", "travel_override", "absence_overview"}
+        self.assertEqual(len(commands), len(expected))
+        self.assertEqual({command.__name__ for command in commands},
+                         {"ws_" + name for name in expected})
+        self.assertTrue(all(call.args[0] is hass for call in register.call_args_list))
 
 
 if __name__ == "__main__":
