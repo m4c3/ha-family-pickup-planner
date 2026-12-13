@@ -46,7 +46,7 @@ def public_person(connection, item):
 
 
 def register(hass):
-    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_availability, ws_travel_override, ws_absence_overview, ws_absence_targets, ws_discover):
+    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_availability, ws_travel_override, ws_absence_overview, ws_absence_targets, ws_discover):
         websocket_api.async_register_command(hass, command)
 
 
@@ -203,54 +203,6 @@ async def ws_copy_week(hass, connection, msg):
         except Exception:
             _LOGGER.exception("Planner week copy failed")
             connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")
-
-@websocket_api.websocket_command({
-    vol.Required("type"): DOMAIN + "/conflicts",
-    vol.Required("entry_id"): cv.string,
-    vol.Required("date"): cv.string,
-    vol.Required("child_id"): cv.string,
-    vol.Required("caregiver_id"): cv.string,
-    vol.Optional("time"): cv.string,
-    vol.Optional("travel_override"): vol.All(vol.Any(int, float), vol.Range(min=0, max=1440)),
-})
-@websocket_api.async_response
-async def ws_conflicts(hass, connection, msg):
-    with measure("websocket.conflicts"):
-        try:
-            from .models import pickup_time, profile, DAYS
-            planner, revision, settings = context(hass, msg)
-            authorize(connection, settings)
-            child = lookup(settings["children"], msg["child_id"])
-            caregiver = lookup(settings["caregivers"], msg["caregiver_id"])
-            day = parse_day(msg["date"])
-            pickup = msg.get("time") or pickup_time(child, day)
-            if not pickup:
-                raise CalendarConflict("missing_pickup_time")
-            pickup = profile(day.isoformat(), dict.fromkeys(DAYS, pickup))["times"][DAYS[0]]
-            values = {}
-            for route in settings["routes"]:
-                entity = route["sensor"]
-                if connection.user.permissions.check_entity(entity, POLICY_READ):
-                    state = hass.states.get(entity)
-                    if state and state.attributes.get("unit_of_measurement") in ("min", "minutes"):
-                        values[entity] = state.state
-            events = None
-            calendar = caregiver.get("calendar")
-            if calendar and connection.user.permissions.check_entity(calendar, POLICY_READ):
-                try:
-                    events = await planner.calendar.backend.events(calendar, *day_bounds(day, planner.calendar.tz))
-                except Exception:
-                    _LOGGER.debug("Availability calendar read failed", exc_info=True)
-            result = check(settings, caregiver, day, pickup, planner.calendar.tz, events, values,
-                           msg.get("travel_override", settings.get("travel_overrides", {}).get(day.isoformat(), {}).get(caregiver["id"])))
-            connection.send_result(msg["id"], result)
-        except (CalendarConflict, ValidationError, ValueError) as err:
-            connection.send_error(msg["id"], str(err), "Planner request rejected")
-        except Unauthorized:
-            raise
-        except Exception:
-            _LOGGER.exception("Planner conflict check failed")
-            connection.send_error(msg["id"], "read_failed", "Availability read failed")
 
 @websocket_api.websocket_command({
     vol.Required("type"): DOMAIN + "/discover",
