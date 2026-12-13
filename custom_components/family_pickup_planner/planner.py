@@ -73,40 +73,54 @@ class Planner:
             except Exception:
                 snapshots[child["id"]] = None
         await asyncio.gather(*(read_week(child) for child in settings["children"]))
-        result = []
-        for offset in range(5):
-            day = monday + timedelta(days=offset)
-            children = []
-            for child in settings["children"]:
-                row = {"child_id": child["id"], "regular_time": pickup_time(child, day),
-                       "status": "open", "fingerprint": None, "event": None,
-                       "profile_configured": any(p["from"] <= day.isoformat() for p in child["profiles"])}
-                try:
-                    snapshot = snapshots[child["id"]]
-                    if snapshot is None:
-                        raise CalendarConflict("calendar_unavailable")
-                    start, end = day_bounds(day, self.calendar.tz)
-                    events = [event for event in snapshot if overlaps_day(event, start, end)]
-                    current = find_owned(events, child["id"], day)
-                    if any(e is not current for e in events):
-                        row["status"] = "unrecognized"
-                    if current:
-                        row["fingerprint"] = current.fingerprint()
-                        row["event"] = {"summary": current.summary, "start": current.start.isoformat(),
-                                        "end": current.end.isoformat()}
-                        if row["status"] != "unrecognized":
-                            row["status"] = "pickup" if isinstance(current.start, datetime) else "absence"
-                            if row["status"] == "pickup":
-                                row["caregiver_id"] = caregiver_for_event(settings, current)
-                                actual = current.start.astimezone(self.calendar.tz).strftime("%H:%M")
-                                row["actual_time"] = actual
-                                row["differs_from_profile"] = actual != row["regular_time"]
-                                row["intentional_override"] = "[family_pickup_planner:time_override]" in current.description.splitlines()
-                except Exception:
-                    row["status"] = "unavailable"
-                children.append(row)
-            result.append({"date": day.isoformat(), "holidays": holidays.get(day, []), "children": children})
-        return result
+        return [self._day_row(settings, monday + timedelta(days=offset), holidays, snapshots)
+                for offset in range(5)]
+
+    def _day_row(self, settings, day, holidays, snapshots):
+        children = []
+        for child in settings["children"]:
+            row = {"child_id": child["id"], "regular_time": pickup_time(child, day),
+                   "status": "open", "fingerprint": None, "event": None,
+                   "profile_configured": any(p["from"] <= day.isoformat() for p in child["profiles"])}
+            try:
+                snapshot = snapshots[child["id"]]
+                if snapshot is None:
+                    raise CalendarConflict("calendar_unavailable")
+                start, end = day_bounds(day, self.calendar.tz)
+                events = [event for event in snapshot if overlaps_day(event, start, end)]
+                current = find_owned(events, child["id"], day)
+                if any(e is not current for e in events):
+                    row["status"] = "unrecognized"
+                if current:
+                    row["fingerprint"] = current.fingerprint()
+                    row["event"] = {"summary": current.summary, "start": current.start.isoformat(),
+                                    "end": current.end.isoformat()}
+                    if row["status"] != "unrecognized":
+                        row["status"] = "pickup" if isinstance(current.start, datetime) else "absence"
+                        if row["status"] == "pickup":
+                            row["caregiver_id"] = caregiver_for_event(settings, current)
+                            actual = current.start.astimezone(self.calendar.tz).strftime("%H:%M")
+                            row["actual_time"] = actual
+                            row["differs_from_profile"] = actual != row["regular_time"]
+                            row["intentional_override"] = "[family_pickup_planner:time_override]" in current.description.splitlines()
+            except Exception:
+                row["status"] = "unavailable"
+            children.append(row)
+
+        return {"date": day.isoformat(), "holidays": holidays.get(day, []), "children": children}
+
+    async def day(self, settings, day, holidays=None):
+        """Read one day, using a supplied successful holiday snapshot if available."""
+        if holidays is None:
+            holidays = await self.holidays(settings, day, day + timedelta(days=1))
+        snapshots = {}
+        for child in settings["children"]:
+            try:
+                snapshots[child["id"]] = await self.calendar.backend.events(
+                    child["calendar"], *day_bounds(day, self.calendar.tz))
+            except Exception:
+                snapshots[child["id"]] = None
+        return self._day_row(settings, day, holidays, snapshots)
 
     async def assign(self, settings, day, assignments):
         with measure("planner.holidays"):

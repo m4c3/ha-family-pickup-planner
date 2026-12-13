@@ -19,6 +19,8 @@ class MorningNotifications:
         self.observed = {}
         self.observed_day = None
         self.calendar_snapshots = CalendarSnapshots()
+        self.holiday_snapshots = CalendarSnapshots()
+        self.logged_revision = None
         self.live = LiveTravel(hass)
         self.lock = asyncio.Lock()
         self.cancel = None
@@ -48,22 +50,23 @@ class MorningNotifications:
             advanced = any(p.get('notify_service') and any(p.get(flag) for flag in ('notify_departure', 'notify_changes', 'notify_conflicts')) for p in settings['caregivers'])
             morning_due = any(p.get("notify_service") and p.get("notify_time") == minute for p in settings["caregivers"]) or (settings.get("open_notify_service") and settings.get("open_notify_time") == minute)
             _LOGGER.debug("[NOTIFY] Tick local=%s revision=%s morning_due=%s advanced=%s", now.isoformat(), revision, bool(morning_due), advanced)
-            for person in settings["caregivers"]:
-                _LOGGER.debug("[NOTIFY] Recipient id=%s service=%s scheduled=%s departure=%s changes=%s conflicts=%s live=%s", person["id"], person.get("notify_service"), person.get("notify_time"), person.get("notify_departure"), person.get("notify_changes"), person.get("notify_conflicts"), person.get("live_travel"))
-            _LOGGER.debug("[NOTIFY] Open pickups service=%s scheduled=%s", settings.get("open_notify_service"), settings.get("open_notify_time"))
+            if self.logged_revision != revision:
+                self.logged_revision = revision
+                for person in settings["caregivers"]:
+                    _LOGGER.debug("[NOTIFY] Recipient id=%s service=%s scheduled=%s departure=%s changes=%s conflicts=%s live=%s", person["id"], person.get("notify_service"), person.get("notify_time"), person.get("notify_departure"), person.get("notify_changes"), person.get("notify_conflicts"), person.get("live_travel"))
+                _LOGGER.debug("[NOTIFY] Open pickups service=%s scheduled=%s", settings.get("open_notify_service"), settings.get("open_notify_time"))
             if not morning_due and not advanced:
                 return
             today = now.date().isoformat()
             try:
-                week = await self.planner.week(settings, now.date() - timedelta(days=now.weekday()))
+                day = await self.read_day(settings, revision, now)
             except Exception as err:
                 _LOGGER.debug("[NOTIFY] Plan read failed error_type=%s", type(err).__name__)
                 _LOGGER.warning("Morning pickup notifications skipped: plan unavailable")
                 return
-            if revision != self.planner.repository.snapshot()[0]:
+            if revision != self.planner.repository.revision:
                 _LOGGER.debug("[NOTIFY] Tick skipped: settings revision changed")
                 return
-            day = week[now.weekday()]
             _LOGGER.debug("[NOTIFY] Today holiday=%s rows=%s", bool(day["holidays"]), [(row["status"], row.get("caregiver_id"), row.get("actual_time"), row.get("regular_time")) for row in day["children"]])
             due_messages = messages(settings, day, now, self.hass.config.language)
             _LOGGER.debug("[NOTIFY] Morning messages due=%d", len(due_messages))
@@ -71,6 +74,19 @@ class MorningNotifications:
                 await self.send(key, service, title, body, today, settings)
             if advanced:
                 await self.advanced(settings, revision, day, now)
+
+    async def read_day(self, settings, revision, now):
+        today = now.date()
+        self.holiday_snapshots.reset_if_changed(today, revision)
+        entity = settings.get("holiday_calendar")
+        holidays = {}
+        if entity:
+            async def read(_entity):
+                return await self.planner.holidays(settings, today, today + timedelta(days=1))
+            holidays, _ = await self.holiday_snapshots.get(entity, now, read)
+            if holidays is None:
+                raise ValueError("holiday_calendar_unavailable")
+        return await self.planner.day(settings, today, holidays)
 
     async def send(self, key, service, title, body, today, settings):
         if self.sent.get(key) == today:
@@ -143,7 +159,7 @@ class MorningNotifications:
             calendar = person.get("calendar")
             events, refreshed = await self.calendar_snapshots.get(calendar, now, read_calendar)
             _LOGGER.debug("[NOTIFY] Calendar snapshot recipient=%s refreshed=%s available=%s", pid, refreshed, events is not None)
-            if revision != self.planner.repository.snapshot()[0]:
+            if revision != self.planner.repository.revision:
                 return
             for pickup in sorted(set(rows.values())):
                 target = datetime.combine(now.date(), time.fromisoformat(pickup), tzinfo=now.tzinfo)
@@ -175,7 +191,7 @@ class MorningNotifications:
                                 _LOGGER.debug("[NOTIFY] Departure skipped recipient=%s pickup=%s reason=calendar_conflict", pid, pickup)
                                 continue
                             minutes = departure_minutes(settings, person, target, events, values)
-                        if self.planner.repository.snapshot()[0] != revision:
+                        if self.planner.repository.revision != revision:
                             return
                         # Allow a reminder immediately when traffic suddenly makes
                         # the departure overdue; persistent keys prevent repeats.
@@ -184,9 +200,13 @@ class MorningNotifications:
                         if minutes is not None and actual_now <= target and actual_now >= target - timedelta(minutes=minutes):
                             # Re-read plan before sending after a potentially slow Waze request.
                             _, fresh = self.planner.repository.snapshot()
-                            fresh_week = await self.planner.week(fresh, now.date() - timedelta(days=now.weekday()))
-                            fresh_rows = assignments(fresh, fresh_week[now.weekday()], actual_now).get(pid, {})
-                            if self.planner.repository.snapshot()[0] != revision or any(fresh_rows.get(cid) != pickup for cid in ids):
+                            try:
+                                fresh_day = await self.read_day(fresh, revision, actual_now)
+                            except Exception:
+                                _LOGGER.debug("[NOTIFY] Departure skipped: fresh plan unavailable")
+                                continue
+                            fresh_rows = assignments(fresh, fresh_day, actual_now).get(pid, {})
+                            if self.planner.repository.revision != revision or any(fresh_rows.get(cid) != pickup for cid in ids):
                                 continue
                             names_for_zone = ", ".join(children[cid] for cid in ids)
                             body = f"{pickup} · {names_for_zone} ({minutes:g} min)"

@@ -31,6 +31,10 @@ class SettingsRepository:
                     raise OSError("storage_failed")
                 self._data, self._revision = data, 1
 
+    @property
+    def revision(self):
+        return self._revision
+
     def snapshot(self):
         return self._revision, deepcopy(self._data)
 

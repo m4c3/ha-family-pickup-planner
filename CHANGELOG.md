@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.2-alpha.1
+
+### Improvements
+
+- Read only the current planning day during notification checks and departure revalidation, sharing row construction with weekly planning.
+- Cache holiday reads for two minutes per date and settings revision. Failed refreshes do not silently imply no holiday. Mutation validation remains uncached.
+- Cache decoded immutable local events and copy only affected calendar mappings during writes; preserve atomic save-before-publish behavior and the existing storage format.
+- Read the settings revision without copying the complete settings snapshot for revision checks.
+- Log notification configuration once per settings revision instead of every scheduler tick.
+
+### Upgrade notes
+
+Existing records and settings remain unchanged. The scheduler retains its 30-second interval. Holiday changes may take up to two minutes to affect notification evaluation. Actual runtime performance and device delivery still require verification. No storage migration is needed.
+
 ## 0.1.1-alpha.9
 
 ### Bug fixes

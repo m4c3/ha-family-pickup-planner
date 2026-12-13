@@ -1,5 +1,4 @@
 """Local pickup calendar backend. External calendars are read-only."""
-from copy import deepcopy
 from datetime import date, datetime
 from uuid import uuid4
 from .calendar_adapter import Event, CalendarConflict
@@ -19,26 +18,34 @@ class LocalBackend:
         self.store = store
         self.external = external
         self.rows = {}
+        self._events = {}
 
     async def load(self):
         saved = await self.store.async_load()
         if saved is not None:
             self.rows = saved["rows"]
+        self._events = self._decode(self.rows)
 
     async def events(self, calendar, start, end):
         if not calendar.startswith(PREFIX):
             return await self.external.events(calendar, start, end)
         return self.local_events(calendar, start, end)
 
-    def local_events(self, calendar, start, end):
-        result = []
-        for row in self.rows.get(calendar, {}).values():
-            convert = datetime.fromisoformat if row["timed"] else date.fromisoformat
-            event = Event(row["uid"], row["summary"], convert(row["start"]),
-                          convert(row["end"]), row["description"], row["location"])
-            if overlaps_day(event, start, end):
-                result.append(event)
+    @staticmethod
+    def _decode(rows):
+        result = {}
+        for calendar, records in rows.items():
+            events = []
+            for row in records.values():
+                convert = datetime.fromisoformat if row["timed"] else date.fromisoformat
+                events.append(Event(row["uid"], row["summary"], convert(row["start"]),
+                                    convert(row["end"]), row["description"], row["location"]))
+            result[calendar] = tuple(events)
         return result
+
+    def local_events(self, calendar, start, end):
+        # Parsed immutable events are cached; preserve the on-disk format.
+        return [event for event in self._events.get(calendar, ()) if overlaps_day(event, start, end)]
 
     @staticmethod
     def encode(uid, payload):
@@ -48,11 +55,15 @@ class LocalBackend:
                 "description": payload.get("description", ""), "location": payload.get("location", "")}
 
     async def save(self, rows):
+        events = dict(self._events)
+        changed = {key: value for key, value in rows.items() if value is not self.rows.get(key)}
+        events.update(self._decode(changed))
         with measure("local_plan.save", records=sum(len(v) for v in rows.values())):
             result = await self.store.async_save({"rows": rows})
             if result is False:
                 raise OSError("storage_failed")
         self.rows = rows
+        self._events = events
 
 
 class LocalPickupCalendar:
@@ -70,7 +81,8 @@ class LocalPickupCalendar:
     async def change_group(self, changes):
         from .calendar_adapter import marker
         async with self.lock:
-            rows = deepcopy(self.backend.rows)
+            rows = dict(self.backend.rows)
+            copied = set()
             seen, results = set(), []
             for change in changes:
                 calendar, child, day = (change[k] for k in ("calendar", "child_id", "day"))
@@ -88,7 +100,10 @@ class LocalPickupCalendar:
                 if change.get("protect_absence") and current and not isinstance(current.start, datetime):
                     raise CalendarConflict("absence_requires_explicit_removal")
                 payload = change["payload"]
-                target = rows.setdefault(calendar, {})
+                if calendar not in copied:
+                    rows[calendar] = dict(rows.get(calendar, {}))
+                    copied.add(calendar)
+                target = rows[calendar]
                 if payload is None:
                     if current:
                         target.pop(current.uid)
