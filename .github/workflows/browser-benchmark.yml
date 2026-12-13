@@ -1,0 +1,29 @@
+name: Browser benchmark
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'custom_components/family_pickup_planner/frontend/**'
+      - 'docs/demo/**'
+      - 'tools/benchmark_browser.cjs'
+      - '.github/workflows/browser-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.52.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/benchmark_browser.cjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: browser-benchmark
+          path: browser-benchmark.json
+          if-no-files-found: error
