@@ -13,7 +13,7 @@ jobs:
       matrix:
         ha: ['2026.3.0', 'stable']
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Check HA runtime boundaries with branch coverage
         run: |
           mkdir -p runtime-coverage
@@ -27,7 +27,7 @@ jobs:
             python -m coverage report -m
             python -m coverage xml -o /reports/coverage.xml
           '
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ha-runtime-coverage-${{ matrix.ha }}
@@ -37,12 +37,12 @@ jobs:
     needs: smoke
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - run: python -m pip install coverage==7.8.2
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: ha-runtime-coverage-*
           path: coverage-input
@@ -57,7 +57,7 @@ jobs:
           coverage report -m --fail-under=72
           coverage xml -o combined-coverage.xml
           coverage html -d combined-coverage-html
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: combined-python-coverage
           path: |

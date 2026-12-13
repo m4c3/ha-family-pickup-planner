@@ -13,14 +13,14 @@ jobs:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright@1.52.0
       - run: npx playwright install --with-deps chromium
       - run: node docs/demo/screenshots.cjs
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: planner-demo-screenshots
           path: docs/screenshots/*.png

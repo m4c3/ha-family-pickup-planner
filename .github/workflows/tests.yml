@@ -8,8 +8,8 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - run: python -m compileall -q custom_components tests
@@ -25,7 +25,7 @@ jobs:
           coverage report -m
           coverage xml -o coverage.xml
           coverage html -d coverage-html
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: python-quality
@@ -35,7 +35,7 @@ jobs:
             coverage-html/
       - run: python -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('custom_components').rglob('*.json')]"
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: node --check custom_components/family_pickup_planner/frontend/pickup-planner-card.js
@@ -43,7 +43,7 @@ jobs:
         run: |
           npm exec --yes --package=eslint@9.28.0 -- eslint custom_components/family_pickup_planner/frontend/pickup-planner-card.js -f json -o eslint-report.json
           cat eslint-report.json
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: javascript-quality
@@ -58,7 +58,7 @@ jobs:
         run: |
           set -o pipefail
           python tools/benchmark_planner.py | tee planner-benchmark.json
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: planner-benchmark
           path: planner-benchmark.json
