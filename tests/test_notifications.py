@@ -1,6 +1,7 @@
 """Notification configuration and content tests."""
 import unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 from test_settings import fixture, load, m
 
@@ -127,6 +128,62 @@ class NotificationTests(unittest.TestCase):
         self.settings["notify_dashboard"] = "https://example.com"
         with self.assertRaises(m.ValidationError):
             m.validate(self.settings)
+
+
+    def departure_event(self, title="Work", start=9, end=14, location="Office", busy=None):
+        return SimpleNamespace(summary=title, start=self.now.replace(hour=start, tzinfo=timezone.utc),
+                               end=self.now.replace(hour=end, tzinfo=timezone.utc), location=location, busy=busy)
+
+    def estimate(self, events, values=None):
+        self.settings["routes"] = [{"name": "Office", "sensor": "sensor.route"}]
+        return n.departure_minutes(self.settings, self.settings["caregivers"][0],
+                                   self.now.replace(hour=15, tzinfo=timezone.utc), events, values or {})
+
+    def test_departure_uses_latest_relevant_appointment(self):
+        old = self.departure_event(end=12, location="Unknown")
+        latest = self.departure_event(start=13, end=14)
+        self.assertEqual(self.estimate([latest, old], {"sensor.route": 20}), 25)
+        self.assertEqual(self.estimate([old, latest], {"sensor.route": 20}), 25)
+
+    def test_departure_ignores_free_and_transparent_appointments(self):
+        self.assertEqual(self.estimate([self.departure_event("Vacation", end=16),
+                                        self.departure_event("Appointment", end=16, busy=False)]), 10)
+
+    def test_departure_rejects_overlapping_appointment(self):
+        self.assertIsNone(self.estimate([self.departure_event(end=16)], {"sensor.route": 20}))
+
+    def test_departure_rejects_naive_appointment(self):
+        event = self.departure_event()
+        event.start = event.start.replace(tzinfo=None)
+        self.assertIsNone(self.estimate([event]))
+
+    def test_departure_rejects_ambiguous_latest_locations(self):
+        self.assertIsNone(self.estimate([self.departure_event(), self.departure_event(location="Other")],
+                                        {"sensor.route": 20}))
+
+    def test_departure_all_day_availability(self):
+        for title, busy, expected in (("Work", None, None), ("Appointment", True, None),
+                                      ("Vacation", True, 10), ("Appointment", False, 10),
+                                      ("Appointment", None, 10)):
+            with self.subTest(title=title, busy=busy):
+                event = SimpleNamespace(summary=title, start=date(2026, 12, 7),
+                                        end=date(2026, 12, 8), busy=busy, location="")
+                self.assertEqual(self.estimate([event]), expected)
+
+    def test_departure_empty_calendar_uses_home_duration(self):
+        self.assertEqual(self.estimate([]), 10)
+
+    def test_departure_unknown_route_or_sensor(self):
+        self.assertIsNone(self.estimate([self.departure_event(location="Unknown")]))
+        self.assertIsNone(self.estimate([self.departure_event()], {"sensor.route": "unavailable"}))
+
+    def test_uncertain_pickup_is_reported_as_open(self):
+        for status in ("unavailable", "unrecognized"):
+            with self.subTest(status=status):
+                self.day["children"][0].update(status=status, actual_time=None, regular_time=None)
+                result = n.messages(self.settings, self.day, self.now)
+                self.assertEqual([x[0] for x in result], ["__open__"])
+                self.assertIn("? · Child", result[0][3])
 
 
 class CalendarSnapshotTests(unittest.IsolatedAsyncioTestCase):
