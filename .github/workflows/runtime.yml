@@ -8,8 +8,12 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ha: ['2026.3.0', 'stable']
     steps:
       - uses: actions/checkout@v6
       - name: Check integration imports and permissions in HA container
         run: |
-          docker run --rm --entrypoint python -v "$PWD:/workspace:ro" -w /workspace ghcr.io/home-assistant/home-assistant:2026.3.0 -c 'import custom_components.family_pickup_planner; import custom_components.family_pickup_planner.config_flow; import unittest; suite = unittest.defaultTestLoader.discover("tests", pattern="runtime_permissions.py"); assert suite.countTestCases() > 0; result = unittest.TextTestRunner(verbosity=2).run(suite); raise SystemExit(0 if result.wasSuccessful() else 1)'
+          docker run --rm --entrypoint python -v "$PWD:/workspace:ro" -w /workspace ghcr.io/home-assistant/home-assistant:${{ matrix.ha }} -c 'import custom_components.family_pickup_planner; import custom_components.family_pickup_planner.config_flow; import unittest; suite = unittest.defaultTestLoader.discover("tests", pattern="runtime_permissions.py"); assert suite.countTestCases() > 0; result = unittest.TextTestRunner(verbosity=2).run(suite); raise SystemExit(0 if result.wasSuccessful() else 1)'
