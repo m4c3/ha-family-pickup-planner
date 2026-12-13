@@ -128,3 +128,54 @@ class NotificationRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.planner.holidays.assert_awaited_once()
         self.planner.day.assert_not_awaited()
         self.services.async_call.assert_not_awaited()
+
+
+    def advanced_fixture(self):
+        self.settings["caregivers"] = [{"id": "p", "notify_service": "notify.mobile_app_test",
+                                        "notify_departure": True, "notify_changes": True}]
+        self.settings["children"] = [{"id": "a", "name": "Child", "pickup_zone": "zone.care"}]
+        self.planner.calendar = SimpleNamespace(tz=timezone.utc)
+        self.scheduler.live.estimate = AsyncMock(return_value=20)
+        now = NOW.replace(hour=14, minute=45)
+        day = {"holidays": [], "children": [
+            {"child_id": "a", "status": "pickup", "caregiver_id": "p", "actual_time": "15:00"}]}
+        self.planner.day.return_value = day
+        return now, day
+
+    async def test_departure_is_sent_once_after_fresh_plan_read(self):
+        now, day = self.advanced_fixture()
+        with patch.object(module.dt_util, "now", return_value=now):
+            await self.scheduler.advanced(self.settings, 1, day, now)
+            await self.scheduler.advanced(self.settings, 1, day, now)
+        self.planner.day.assert_awaited_once()
+        self.services.async_call.assert_awaited_once()
+        self.assertEqual(self.scheduler.sent, {"departure:p:15:00:zone.care": TODAY})
+
+    async def test_departure_suppressed_if_assignment_changed_during_route_read(self):
+        now, day = self.advanced_fixture()
+        self.planner.day.return_value = {"holidays": [], "children": [
+            {"child_id": "a", "status": "open", "regular_time": "15:00"}]}
+        with patch.object(module.dt_util, "now", return_value=now):
+            await self.scheduler.advanced(self.settings, 1, day, now)
+        self.planner.day.assert_awaited_once()
+        self.services.async_call.assert_not_awaited()
+
+    async def test_departure_suppressed_if_settings_changed_during_route_read(self):
+        now, day = self.advanced_fixture()
+        async def route(*args):
+            self.repository.revision = 2
+            return 20
+        self.scheduler.live.estimate.side_effect = route
+        with patch.object(module.dt_util, "now", return_value=now):
+            await self.scheduler.advanced(self.settings, 1, day, now)
+        self.planner.day.assert_not_awaited()
+        self.services.async_call.assert_not_awaited()
+
+    async def test_uncertain_plan_preserves_previous_observations(self):
+        now, day = self.advanced_fixture()
+        self.scheduler.observed = {"p": {"a": "15:00"}}
+        self.scheduler.observed_day = TODAY
+        day["children"][0]["status"] = "unavailable"
+        await self.scheduler.advanced(self.settings, 1, day, now)
+        self.assertEqual(self.scheduler.observed, {"p": {"a": "15:00"}})
+        self.services.async_call.assert_not_awaited()
