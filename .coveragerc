@@ -1,0 +1,11 @@
+[run]
+relative_files = True
+branch = True
+source =
+    custom_components/family_pickup_planner
+
+[paths]
+source =
+    custom_components/family_pickup_planner
+    /workspace/custom_components/family_pickup_planner
+    */custom_components/family_pickup_planner
