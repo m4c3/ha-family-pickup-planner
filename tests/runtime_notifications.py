@@ -80,3 +80,51 @@ class NotificationRuntimeTests(unittest.IsolatedAsyncioTestCase):
             await self.scheduler.tick(NOW)
         self.planner.day.assert_awaited_once()
         self.services.async_call.assert_not_awaited()
+
+
+    async def test_revision_change_during_batch_stops_remaining_messages(self):
+        self.settings["caregivers"] = [
+            {"id": pid, "notify_service": "notify.mobile_app_" + pid, "notify_time": "07:00"}
+            for pid in ("p", "q")]
+        self.settings["children"] = [{"id": cid, "name": cid} for cid in ("a", "b")]
+        self.planner.day.return_value = {"holidays": [], "children": [
+            {"child_id": cid, "status": "pickup", "caregiver_id": pid, "actual_time": "15:00"}
+            for cid, pid in (("a", "p"), ("b", "q"))]}
+        async def change_revision(*args, **kwargs):
+            self.repository.revision = 2
+        self.services.async_call.side_effect = change_revision
+        with patch.object(module.dt_util, "now", return_value=NOW):
+            await self.scheduler.tick(NOW)
+        self.services.async_call.assert_awaited_once()
+        self.assertEqual(self.services.async_call.call_args.args[1], "mobile_app_p")
+        self.assertEqual(self.scheduler.sent, {"p": TODAY})
+
+    async def test_old_attempts_pruned_on_new_day(self):
+        self.scheduler.sent = {"morning:p": "2026-12-06", "old": "2026-12-05", "other": TODAY}
+        await self.send()
+        self.assertEqual(self.scheduler.sent, {"morning:p": TODAY, "other": TODAY})
+        self.services.async_call.assert_awaited_once()
+
+    async def test_storage_rejection_allows_later_retry(self):
+        self.store.async_save.return_value = False
+        await self.send()
+        self.store.async_save.return_value = None
+        await self.send()
+        self.services.async_call.assert_awaited_once()
+        self.assertEqual(self.scheduler.sent, {"morning:p": TODAY})
+
+    async def test_overlapping_tick_skips_repository_read(self):
+        async with self.scheduler.lock:
+            await self.scheduler.tick(NOW)
+        self.repository.snapshot.assert_not_called()
+        self.planner.day.assert_not_awaited()
+
+    async def test_holiday_provider_failure_blocks_notification(self):
+        self.settings["caregivers"] = [{"id": "p", "notify_service": "notify.mobile_app_test", "notify_time": "07:00"}]
+        self.settings["holiday_calendar"] = "calendar.holidays"
+        self.planner.holidays = AsyncMock(side_effect=OSError("unavailable"))
+        with patch.object(module.dt_util, "now", return_value=NOW):
+            await self.scheduler.tick(NOW)
+        self.planner.holidays.assert_awaited_once()
+        self.planner.day.assert_not_awaited()
+        self.services.async_call.assert_not_awaited()
