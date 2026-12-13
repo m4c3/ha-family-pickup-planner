@@ -33,7 +33,7 @@ ha-icon {display:inline-flex;align-items:center;justify-content:center;vertical-
 <script src="../../custom_components/family_pickup_planner/frontend/pickup-planner-card.js"></script>
 </head>
 <body>
-<script>
+<script type="module">
 /* This is a standalone demo of the real custom card, not a second UI.
  * The mock HA connection contains only synthetic data and never calls HA.
  */
@@ -52,7 +52,7 @@ const children=[
  {id:"bluey",name:"Bluey",color:"#67A9DC",person_entity:null},
  {id:"bingo",name:"Bingo",color:"#F3A259",person_entity:null}
 ];
-const monday="2027-01-11";
+const demoMonday="2027-01-11";
 const iso=i=>"2027-01-"+String(11+i);
 function row(id,day,caregiver,actual="15:00",regular="15:00"){
  const assigned=Boolean(caregiver);
@@ -92,7 +92,7 @@ const hass={language,states:{},user:{is_admin:true},config:{time_zone:"Australia
  }
 };
 const card=document.createElement("family-pickup-planner-card");
-card._week=monday;card._followDefaultWeek=false;
+card._week=demoMonday;card._followDefaultWeek=false;
 card.setConfig({entry_id:"demo",show_title:true,show_logo:false,show_conflict_reasons:true});
 card.hass=hass;
 document.body.append(card);
