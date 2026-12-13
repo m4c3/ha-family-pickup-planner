@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2-alpha.2
+
+### Improvements
+
+- Skip background dashboard redraws when weekly data and availability results remain unchanged.
+- Query availability only for effective pickup times, and skip empty availability requests.
+- Collect absence range fingerprints in one bounded authenticated API request instead of sequential weekly requests. Preserve explicit confirmation, holiday exclusion, revision and fingerprint checks.
+
+### Upgrade notes
+
+Restart Home Assistant and refresh the dashboard so the new frontend and backend are loaded together. Existing records and settings remain unchanged. Live mobile performance and dialog behavior require verification.
+
 ## 0.1.2-alpha.1
 
 ### Improvements

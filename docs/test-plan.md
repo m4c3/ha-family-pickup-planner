@@ -124,3 +124,6 @@ All safety, persistence and authorization tests must pass. CI must succeed on ex
 - G18: Verify departure checks run every 30 seconds with personal calendar snapshots refreshed every two minutes and Waze estimates cached for five minutes. Settings revision/day changes invalidate calendar snapshots; a failed refresh does not reuse stale events. Android Companion App pushes use high priority, departure pushes additionally use ttl=0, preserving the dashboard link and other notification actions. Verify actual delivery with screen locked.
 
 - J10: A regular 16:30 pickup overridden to 16:15 shows editable 16:15 and muted Regular: 16:30 beneath it on the same child row. Equal times show no secondary label. Restoring the regular time removes the secondary label. Verify mobile/desktop and German/English; non-admin daily travel override is visible.
+
+- J11: Background refresh with unchanged plan and availability does not rebuild the DOM. Changed plan, availability, error or recovery still refreshes the UI. Verify on mobile and desktop.
+- C06: Range preflight uses one absence_targets request, preserves holiday/weekend exclusion and fingerprints; an intervening edit is rejected at actual save.

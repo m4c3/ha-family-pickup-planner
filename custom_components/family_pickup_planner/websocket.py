@@ -46,7 +46,7 @@ def public_person(connection, item):
 
 
 def register(hass):
-    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_availability, ws_travel_override, ws_absence_overview, ws_discover):
+    for command in (ws_week, ws_assign, ws_absence, ws_copy_week, ws_conflicts, ws_availability, ws_travel_override, ws_absence_overview, ws_absence_targets, ws_discover):
         websocket_api.async_register_command(hass, command)
 
 
@@ -104,6 +104,37 @@ async def ws_assign(hass, connection, msg):
         except Exception:
             _LOGGER.exception("Planner write failed")
             connection.send_error(msg["id"], "write_uncertain", "Reload calendar before retrying")
+
+@websocket_api.websocket_command({
+    vol.Required("type"): DOMAIN + "/absence_targets",
+    vol.Required("entry_id"): cv.string,
+    vol.Required("revision"): vol.All(int, vol.Range(min=1)),
+    vol.Required("from"): cv.string,
+    vol.Required("to"): cv.string,
+    vol.Required("children"): vol.All([cv.string], vol.Length(min=1, max=1000)),
+})
+@websocket_api.async_response
+async def ws_absence_targets(hass, connection, msg):
+    try:
+        planner, revision, settings = context(hass, msg)
+        authorize(connection, settings)
+        if revision != msg["revision"]:
+            raise CalendarConflict("stale_settings")
+        start, end = date.fromisoformat(msg["from"]), date.fromisoformat(msg["to"])
+        if start.isoformat() != msg["from"] or end.isoformat() != msg["to"]:
+            raise CalendarConflict("invalid_range")
+        targets = await planner.absence_targets(settings, start, end, msg["children"])
+        if planner.repository.revision != revision:
+            raise CalendarConflict("stale_settings")
+        connection.send_result(msg["id"], {"revision": revision, "targets": targets})
+    except (CalendarConflict, ValidationError, ValueError) as err:
+        connection.send_error(msg["id"], str(err), "Planner request rejected")
+    except Unauthorized:
+        raise
+    except Exception:
+        _LOGGER.exception("Planner absence targets read failed")
+        connection.send_error(msg["id"], "read_failed", "Calendar read failed")
+
 
 @websocket_api.websocket_command({
     vol.Required("type"): DOMAIN + "/absence",

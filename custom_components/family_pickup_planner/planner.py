@@ -122,6 +122,34 @@ class Planner:
                 snapshots[child["id"]] = None
         return self._day_row(settings, day, holidays, snapshots)
 
+    async def absence_targets(self, settings, start, end, child_ids):
+        """Collect fresh range fingerprints in one bounded, read-only request."""
+        if start > end or (end - start).days > 365:
+            raise CalendarConflict("invalid_range")
+        if not child_ids or len(set(child_ids)) != len(child_ids):
+            raise CalendarConflict("invalid_absence_target")
+        children = [lookup(settings["children"], key) for key in child_ids]
+        holidays = await self.holidays(settings, start, end + timedelta(days=1))
+        scoped = {**settings, "children": children}
+        snapshots = {}
+        for child in children:
+            snapshots[child["id"]] = await self.calendar.backend.events(
+                child["calendar"], day_bounds(start, self.calendar.tz)[0],
+                day_bounds(end + timedelta(days=1), self.calendar.tz)[0])
+        targets = []
+        for offset in range((end - start).days + 1):
+            day = start + timedelta(days=offset)
+            if day.weekday() >= 5 or day in holidays:
+                continue
+            for row in self._day_row(scoped, day, holidays, snapshots)["children"]:
+                if row["status"] not in ("open", "pickup", "absence"):
+                    raise CalendarConflict("calendar_unavailable")
+                targets.append({"child_id": row["child_id"], "date": day.isoformat(),
+                                "expected": row["fingerprint"]})
+                if len(targets) > 1000:
+                    raise CalendarConflict("invalid_absence_target")
+        return targets
+
     async def assign(self, settings, day, assignments):
         with measure("planner.holidays"):
             holidays = await self.holidays(settings, day, day + timedelta(days=1))

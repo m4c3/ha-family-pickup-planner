@@ -41,6 +41,7 @@ class FamilyPickupPlannerCard extends HTMLElement {
  async load(preserve=false,background=false){
   if(background&&(this._busy||this._refreshing||this._dialogCancel))return;
   clearTimeout(this._retryTimer);const seq=++this._seq,week=this._week;this._refreshing=true;
+  let redraw=!background;
   if(!background){this._busy=true;if(!preserve)this._notice="";this.render();}
   try{
    if(!this._entryId){const ids=await this._hass.callWS({type:DOMAIN+"/discover"});if(seq!==this._seq)return;if(ids.length!==1)throw Error("No unique accessible planner configured");this._entryId=ids[0];}
@@ -48,6 +49,7 @@ class FamilyPickupPlannerCard extends HTMLElement {
    if(seq!==this._seq)return;
    if(this._dialogCancel&&background)return;
    const previous=this._data,checks={};
+   redraw=redraw||this._loadedWeek!==week||JSON.stringify(previous)!==JSON.stringify(data)||!!this._refreshError;
    if(previous&&this._loadedWeek===week&&previous.revision===data.revision){
     for(const day of data.days)for(const row of day.children){
      const old=previous.days.find(d=>d.date===day.date)?.children.find(r=>r.child_id===row.child_id);
@@ -60,7 +62,7 @@ class FamilyPickupPlannerCard extends HTMLElement {
    if(this._refreshError){this._refreshError=false;if(!this._writeError)this._notice="";}
   }catch(e){
    if(seq!==this._seq)return;
-   this._data=null;this._checks={};this._availability={};this._refreshError=true;
+   redraw=true;this._data=null;this._checks={};this._availability={};this._refreshError=true;
    const code=e.code||e.message||"";
    this._retryCount++;
    const transient=["unknown_command","planner_unavailable","calendar_unavailable","read_failed","connection_lost","disconnected"].some(x=>String(code).includes(x));
@@ -68,7 +70,7 @@ class FamilyPickupPlannerCard extends HTMLElement {
    else if(!this._writeError)this._notice=this.t("connectionFailed")+" ("+code+")";
    if(this.isConnected)this._retryTimer=setTimeout(()=>{if(this.isConnected&&!this._busy&&!this._refreshing&&!this._dialogCancel)this.load(true,true);},this._retryCount<=12?5000:60000);
   }finally{
-   if(seq===this._seq){this._refreshing=false;this._busy=false;this._pendingDay=null;this.render();}
+   if(seq===this._seq){this._refreshing=false;this._busy=false;this._pendingDay=null;if(redraw)this.render();}
   }
   if(seq===this._seq&&this._data)this.checkAll(seq);
  }
@@ -77,11 +79,11 @@ class FamilyPickupPlannerCard extends HTMLElement {
   const data=this._data,slots=new Map(),availability={},checks={};
   for(const day of data.days)if(!day.holidays.length)for(const row of day.children){
    if(!["open","pickup"].includes(row.status))continue;
-   for(const time of new Set([row.actual_time,row.regular_time].filter(Boolean)))slots.set(JSON.stringify([day.date,time]),{date:day.date,time});
+   const time=row.actual_time||row.regular_time;if(time)slots.set(JSON.stringify([day.date,time]),{date:day.date,time});
   }
   try{
-   const result=await this.rpc("availability",{monday:this._week,revision:data.revision,slots:[...slots.values()]});
-   for(const r of result.results)availability[this.slotKey(r.date,r.time,r.caregiver_id)]=r;
+   if(slots.size){const result=await this.rpc("availability",{monday:this._week,revision:data.revision,slots:[...slots.values()]});
+   for(const r of result.results)availability[this.slotKey(r.date,r.time,r.caregiver_id)]=r;}
   }catch(e){
    for(const slot of slots.values())for(const person of data.caregivers)availability[this.slotKey(slot.date,slot.time,person.id)]={status:"unknown",warnings:[]};
   }
@@ -89,7 +91,8 @@ class FamilyPickupPlannerCard extends HTMLElement {
   for(const day of data.days)for(const row of day.children){
    if(row.status==="pickup"&&row.caregiver_id)checks[day.date+row.child_id]=availability[this.slotKey(day.date,row.actual_time||row.regular_time,row.caregiver_id)];
   }
-  this._availability=availability;this._checks=checks;this.render();
+  const changed=JSON.stringify(this._availability)!==JSON.stringify(availability)||JSON.stringify(this._checks)!==JSON.stringify(checks);
+  this._availability=availability;this._checks=checks;if(changed)this.render();
  }
  availabilityFor(day,rows,person){
   const checks=rows.map(r=>this._availability[this.slotKey(day.date,r.actual_time||r.regular_time,person)]);
@@ -173,9 +176,9 @@ class FamilyPickupPlannerCard extends HTMLElement {
    const read=this.absenceFields(body);body.append(this.node("p",this.t("absenceConfirm"),"muted"));return ()=>({from:from.value,to:to.value,selected:children.filter(x=>x[1].checked).map(x=>x[0]),...read()});
   },v=>!v.selected.length?this.t("selectChild"):!v.from||!v.to||v.from>v.to||(Date.parse(v.to)-Date.parse(v.from))/86400000>365?this.t("invalidRange"):true);
   if(!data)return;const {from,to,selected,reason,note}=data;this._busy=true;this.render();
-  try{const targets=[];let w=monday(new Date(from+"T12:00:00")),count=0;
-   while(w<=to){if(++count>54)throw Error(this.t("invalidRange"));const week=await this.rpc("week",{monday:w});if(week.revision!==this._data.revision)throw Error("stale_settings");
-    for(const d of week.days)if(d.date>=from&&d.date<=to&&!d.holidays.length)for(const r of d.children)if(selected.includes(r.child_id)){if(!["open","pickup","absence"].includes(r.status))throw Error(this.t("unknown"));targets.push({child_id:r.child_id,date:d.date,expected:r.fingerprint});}w=shift(w,7);}
+  try{const result=await this.rpc("absence_targets",{from,to,children:selected,revision:this._data.revision});
+   if(result.revision!==this._data.revision)throw Error("stale_settings");
+   const targets=result.targets;
    this._busy=false;if(targets.length)await this.write("absence",{from,to,reason,note,confirmed:true,targets});else this.render();
   }catch(e){this._busy=false;this._notice=this.t("error")+": "+e.message;this.render();}
  }
