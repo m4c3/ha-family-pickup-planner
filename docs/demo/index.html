@@ -45,7 +45,7 @@ document.documentElement.lang=language;
 const persons=[
  {id:"bandit",name:"Bandit",color:"#3282C4"},
  {id:"chilli",name:"Chilli",color:"#E5833E"},
- {id:"stripe",name:"Stripe",color:"#7E69B0"},
+ {id:"rusty",name:"Rusty",color:"#7E69B0"},
  {id:"nana",name:"Nana",color:"#52A68F"}
 ].map(p=>({...p,person_entity:null}));
 const children=[
@@ -65,7 +65,7 @@ const days=[
  [row("bluey",0,"bandit"),row("bingo",0,"bandit")],
  [row("bluey",1,"chilli"),row("bingo",1,"chilli")],
  [row("bluey",2,"nana"),row("bingo",2,"nana")],
- [row("bluey",3,"bandit"),row("bingo",3,"stripe","16:15","16:30")],
+ [row("bluey",3,"bandit"),row("bingo",3,"rusty","16:15","16:30")],
  [{...row("bluey",4,null),status:"absence",fingerprint:"demo-absence"},row("bingo",4,null)]
 ].map((children,i)=>({date:iso(i),holidays:[],children}));
 if(!customElements.get("ha-icon"))customElements.define("ha-icon",class extends HTMLElement {
@@ -82,7 +82,7 @@ const hass={language,states:{},user:{is_admin:true},config:{time_zone:"Australia
   if(action==="availability"){
    return {results:request.slots.flatMap(slot=>persons.map(p=>{
     const warnings=[];
-    let status=["stripe","nana"].includes(p.id)?"not_configured":"clear";
+    let status=["rusty","nana"].includes(p.id)?"not_configured":"clear";
     if(p.id==="bandit"&&slot.date===iso(3)&&slot.time==="15:00"){status="conflict";warnings.push({code:"work_overlap"});}
     if(p.id==="chilli"&&slot.date===iso(4)){status="unknown";warnings.push({code:"travel_unknown"});}
     return {...slot,caregiver_id:p.id,status,warnings,travel_override:null};
