@@ -135,3 +135,46 @@ class StorageTests(unittest.IsolatedAsyncioTestCase):
         results = await asyncio.gather(repo.save(data, rev), repo.save(data, rev), return_exceptions=True)
         self.assertEqual(sum(isinstance(x, ValueError) for x in results), 1)
         self.assertEqual(repo.snapshot()[0], 2)
+
+
+    async def test_false_save_does_not_publish_revision_or_notify(self):
+        class RejectingStore(FakeStore):
+            async def async_save(self, data):
+                if self.fail:
+                    return False
+                await super().async_save(data)
+
+        store = RejectingStore()
+        repo = s.SettingsRepository(store)
+        await repo.load(fixture())
+        revision, data = repo.snapshot()
+        seen = []
+        repo.changes.subscribe(lambda: seen.append(repo.revision))
+        data["home_minutes"] = 42
+        store.fail = True
+        with self.assertRaisesRegex(OSError, "storage_failed"):
+            await repo.save(data, revision)
+        self.assertEqual(repo.revision, revision)
+        self.assertEqual(repo.snapshot()[1]["home_minutes"], 10)
+        self.assertEqual(seen, [])
+        store.fail = False
+        await repo.save(data, revision)
+        self.assertEqual(seen, [revision + 1])
+        self.assertEqual(repo.snapshot()[1]["home_minutes"], 42)
+
+    async def test_failed_initial_save_can_be_retried(self):
+        class RejectingStore(FakeStore):
+            async def async_save(self, data):
+                if self.fail:
+                    return False
+                await super().async_save(data)
+
+        store = RejectingStore()
+        repo = s.SettingsRepository(store)
+        store.fail = True
+        with self.assertRaisesRegex(OSError, "storage_failed"):
+            await repo.load(fixture())
+        self.assertEqual(repo.snapshot(), (0, None))
+        store.fail = False
+        await repo.load(fixture())
+        self.assertEqual(repo.snapshot(), (1, m.validate(fixture())))
