@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
+const fs = require("node:fs");
+const coverage = [];
 
 (async () => {
  const browser = await chromium.launch({headless:true});
@@ -12,6 +14,7 @@ const path = require("node:path");
    try {
     const errors = [];
     page.on("pageerror", e => errors.push(String(e)));
+    await page.coverage.startJSCoverage({resetOnNavigation:false});
     await page.goto(pathToFileURL(path.resolve("docs/demo/index.html")).href + "?lang=en");
     const card = page.locator("family-pickup-planner-card");
     await card.locator(".day").nth(4).waitFor();
@@ -58,7 +61,22 @@ const path = require("node:path");
     });
     assert.equal(await card.locator(".day").count(), 5);
     assert.deepEqual(errors, []);
+    coverage.push(...(await page.coverage.stopJSCoverage()).filter(entry => entry.url.endsWith("/pickup-planner-card.js")));
    } finally { await page.close(); }
   }
+  assert.ok(coverage.length, "No frontend coverage collected");
+  const source = coverage[0].text;
+  assert.ok(coverage.every(entry => entry.text === source), "Frontend source changed between runs");
+  const ranges = coverage.flatMap(entry => entry.ranges).sort((a,b) => a.start-b.start || a.end-b.end);
+  const merged = [];
+  for (const range of ranges) {
+   const last = merged.at(-1);
+   if (last && range.start <= last.end) last.end = Math.max(last.end, range.end);
+   else merged.push({...range});
+  }
+  const covered = merged.reduce((sum, range) => sum + range.end-range.start, 0);
+  const report = {metric:"V8 executed source characters (not line or branch coverage)", covered, total:source.length, percent:Number((100*covered/source.length).toFixed(2)), ranges:merged};
+  fs.writeFileSync("browser-coverage.json", JSON.stringify(report,null,2)+"\n");
+  console.log("Frontend source coverage:", report.percent+"%");
  } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
