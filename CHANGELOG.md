@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.2
+
+### Improvements
+
+- Add reproducible desktop and mobile documentation screenshots using the production dashboard card and synthetic example data.
+- Include a focused example of pickup-time overrides and scheduling conflicts.
+- Add a read-only repository privacy audit and replace historical personal test fixtures with fictional names.
+- Keep notification assertions consistent with sorted display names.
+
+### Upgrade notes
+
+No configuration or storage migration is required. Restart Home Assistant and refresh the dashboard after updating. Live notification delivery and mobile interactions still require verification in a running installation.
+
 ## 0.2.1
 
 ### Improvements
