@@ -30,7 +30,7 @@ def historical_terms():
                     if isinstance(stmt, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "names" for t in stmt.targets):
                         names = ast.literal_eval(stmt.value)
                         terms.update(v for v in names.values() if isinstance(v, str) and v.casefold() not in {"bluey", "bingo", "child", "parent"})
-        except (ValueError, SyntaxError, UBlueydeDecodeError, AttributeError):
+        except (ValueError, SyntaxError, UnicodeDecodeError, AttributeError):
             continue
     return terms
 
@@ -66,7 +66,7 @@ def main():
             continue
         try:
             body = raw.decode("utf-8")
-        except UBlueydeDecodeError:
+        except UnicodeDecodeError:
             binary += 1
             continue
         inspected += 1
