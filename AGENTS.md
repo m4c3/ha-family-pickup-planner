@@ -34,7 +34,7 @@
 - Run Python compileall, unittest discover -s tests -v, JSON validation and node --check. CI includes Hassfest/HACS and HA 2026.3.0 import smoke test; these do not prove live HA behavior.
 - Add regression tests for bugs. Test atomic failure, stale writes, concurrent sessions, permissions, native calendar projection, setup/options, holidays, profiles, DST, availability, phone/desktop.
 - Update manifest and CHANGELOG with exact version, tag v<version>, short English release title without version, sections Improvements/Bug fixes/Upgrade notes. Publish only after exact candidate CI succeeds and maintainer approval. Do not move tags.
-- Alpha.9 release candidate uses local storage; verify live acceptance tests after installation. See docs/test-plan.md for acceptance gate.
+- Verify live acceptance tests after installation. See docs/test-plan.md for acceptance gate.
 
 ## Remaining work
 - Morning summary, open-assignment warnings, optional departure, same-day changes, confirmed conflict alerts and local dashboard links implemented; verify live Companion App behavior. No external sync.
@@ -44,7 +44,7 @@
 
 - Alpha.10: weekend default planning week; green thumb on caregiver button only. Optional live Waze estimates for departure notifications only, three-hour window, five-minute cache, explicit opt-in GPS disclosure, no location persistence; calendar-based planning stays unchanged.
 
-- Release numbering: v0.1.1-alpha.1 starts the new numbering convention; increment the patch component and restart at alpha.1 after alpha.9 to avoid Marketplace/HACS ordering issues. Preserve existing published tags.
+- Release numbering: use regular SemVer releases from v0.2.0 onward. Use patch increments for compatible fixes and minor increments for feature or substantial improvement releases; prereleases are optional for risky changes. Preserve all published tags. A normal release is not a claim of exhaustive live testing.
 - Card appearance is per Lovelace card: show_title defaults to false, title is optional/localized, show_logo defaults to true when a title is shown. Preserve unrelated card configuration when emitting config-changed.
 
 - Per-card show_conflict_reasons defaults to true; false hides inline reason details only, retaining conflict summaries and button tooltips.

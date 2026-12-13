@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0
+
+### Improvements
+
+- First regular 0.x release after the alpha series. Consolidates local shared planning, notifications, timezone-independent configuration, date-indexed storage, efficient range preflight, dashboard refresh and post-commit calendar updates.
+- Remove unreachable legacy duplicate-pickup-calendar checks and avoid constructing a temporary class for assignment validation.
+- Refresh installation, configuration, dashboard and storage documentation.
+- Use regular SemVer releases going forward; retain all historical prereleases.
+
+### Upgrade notes
+
+Upgrade through HACS and restart Home Assistant. Existing local plan records, settings and notification history are retained. No storage migration or reinstallation is required. Review the acceptance test plan; automated CI does not establish full live Home Assistant or mobile push delivery coverage.
+
+
 ## 0.1.2-alpha.4
 
 ### Improvements

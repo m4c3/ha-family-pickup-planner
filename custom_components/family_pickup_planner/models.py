@@ -100,11 +100,9 @@ def validate(settings):
             entity(person, "person")
         item.pop("image", None)
         item.update(color=color, person_entity=person)
-    pickups = set()
     for child in children:
         # Legacy external pickup calendar IDs are intentionally discarded.
         child["calendar"] = "local_pickup:" + child["id"]
-        pickups.add(child["calendar"])
         child["pickup_zone"] = entity(child["pickup_zone"], "zone") if child.get("pickup_zone") else None
         if not isinstance(child.get("profiles"), list):
             raise ValidationError("invalid_profile")
@@ -127,11 +125,9 @@ def validate(settings):
                 raise ValidationError("duplicate_name")
             aliases[key] = person["id"]
         if person.get("calendar"):
-            if entity(person["calendar"], "calendar") in pickups:
-                raise ValidationError("duplicate_calendar")
+            entity(person["calendar"], "calendar")
     if data.get("holiday_calendar"):
-        if entity(data["holiday_calendar"], "calendar") in pickups:
-            raise ValidationError("duplicate_calendar")
+        entity(data["holiday_calendar"], "calendar")
     # Prefer the global setting; migrate unanimous legacy route offsets.
     legacy_offsets = [minutes(route["offset"]) for route in routes if "offset" in route]
     legacy_default = legacy_offsets[0] if legacy_offsets and all(v == legacy_offsets[0] for v in legacy_offsets) else 5

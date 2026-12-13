@@ -172,7 +172,7 @@ class Planner:
                 if item.get("intentional_override") and pickup != pickup_time(child, day):
                     payload["description"] += "\n[family_pickup_planner:time_override]"
             changes.append(dict(calendar=child["calendar"], child_id=child["id"], day=day,
-                                payload=payload, expected=item["expected"], protect_absence=True))
+                                payload=payload, expected=item["expected"], protect_absence=True, caregiver_id=person_id))
         # Absence protection is checked in group preflight and again immediately before mutation.
         # Validate the resulting day, including untouched siblings. Never silently
         # change another child's assignment.
@@ -185,7 +185,7 @@ class Planner:
                 if payload is None:
                     continue
                 start = payload["dtstart"]
-                person_id = caregiver_for_event(settings, type("Payload", (), {"description": payload["description"], "summary": payload["summary"]})())
+                person_id = change["caregiver_id"]
             else:
                 events, current = await self.calendar.read_day(child["calendar"], child["id"], day)
                 if any(e is not current for e in events):

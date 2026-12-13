@@ -1,31 +1,17 @@
-# Dashboard development preview
+# Dashboard
 
-After installing and configuring the integration, register the served JavaScript module in Dashboard Resources:
+Storage-mode Lovelace resources are registered automatically with a version query. In YAML mode register /family_pickup_planner/pickup-planner-card.js as a JavaScript module manually with a version query.
 
-```
-/family_pickup_planner/pickup-planner-card.js
-```
-
-Resource type: JavaScript module. Add a manual card:
+Add a card:
 
 ```yaml
 type: custom:family-pickup-planner-card
 ```
 
-The card discovers the single accessible planner. An explicit entry_id is still supported. No copy to www is required. The card includes the locally supplied integration icon. Resource registration remains manual for now.
+The card discovers the single accessible planner; an explicit entry_id is supported. It recommends full width in Sections dashboards. Five day columns appear above 760 px of card width, two from 481 to 760 px and one up to 480 px.
 
-The initial card supports navigation, explicit refresh and automatic refresh every 60 seconds, shared and split selection, verified writes, conflict warnings, existing HA person images, single-day and range absences, and previous-week copying. Range and time inputs use themed in-card HTML dialogs, not browser prompts. Settings are available through native integration options.
+Use previous/next arrows to navigate. Saturday and Sunday default to the following planning week. Choose a caregiver directly; equal pickup times require one shared caregiver. Different times can use separate caregivers. Tap an assigned time to change it. When it differs from the regular time, the regular time is shown beneath it. The day menu can restore the regular time, record or remove an absence, and set a daily travel override. The week menu supports previous-week copying, absence ranges and upcoming absence overview.
 
-Pending: polished dialogs, full visual editor, booking profile editor within the card, persistent daily time/travel overrides for unassigned pickups, and runtime integration testing. Do not use production calendars for the first test.
+Availability indicators are advisory: green thumb means no detected conflict, red means a conflict and orange means uncertain. Caregivers without personal calendars are unchecked. External calendar titles are not exposed. The card refreshes every 60 seconds, skips unchanged redraws and pauses during writes and dialogs. Range absences use one preflight request; stale fingerprints and revisions are still rejected at save.
 
-The minimal card editor requires no settings for a single accessible integration. Periodic refresh pauses during writes and open native dialogs. It does not subscribe to CalDAV push events.
-
-The card recommends full width in Sections dashboards and adjusts its day columns to the actual card width (five above 760 px, two from 481–760 px, one up to 480 px). Existing manually configured grid sizes may need to be reset in the card editor.
-
-The compact weekly layout aligns caregiver buttons at the bottom of day cards; secondary actions live in an ellipsis menu. Existing assigned times are editable by tapping the time. Clear availability uses a checkmark; warnings remain explicit. Absence reasons and notes are optional; an unassigned pickup is distinct from an explicitly cancelled pickup.
-
-Automatic refresh runs every 60 seconds without loading or success banners. Calendar mutations remain serialized; while saving a single day, other days retain their normal appearance but controls are temporarily disabled to avoid stale edits. Errors and partial writes remain visible. Manual week navigation also refreshes the data.
-
-Weekly availability is now fetched in one API call for all visible pickup slots and all caregivers. Buttons show conflict (red), unknown (orange), available (check) or unchecked (neutral) before assignment. These remain advisory. Startup failures retry every 5 seconds for the first 12 attempts, then every minute; normal refresh remains silent. Individual changed profile times may be adopted explicitly through the day menu. Dialogs use action-specific wording and local dates.
-
-At card widths up to 480 px the mobile layout reduces spacing, collapses unused footers and displays caregiver buttons side by side where space permits. Primary touch controls retain 44 px minimum height. Conflict explanations identify affected children and times when pickup times differ. Automatic resource cache invalidation remains a backlog item.
+Optional visual editor settings: show_title (default false), title, show_logo (default true when heading is shown), show_conflict_reasons (default true). Configuration is per card. Native integration settings remain under Devices & services.

@@ -8,6 +8,8 @@ A Home Assistant integration and responsive dashboard card for coordinating chil
 - Childcare absences, previous-week copy and daily travel overrides
 - Advisory availability checks using personal calendars, public holidays and travel sensors
 - Local Home Assistant storage and read-only native calendar projection
+- Optional morning, departure, unassigned-pickup, change and conflict notifications
+- Optional live Waze departure estimates
 - German and English interface
 
 ## Installation
@@ -20,9 +22,9 @@ type: custom:family-pickup-planner-card
 Storage-mode Lovelace resources are registered automatically on startup; in YAML mode manually register /family_pickup_planner/pickup-planner-card.js as a module with a version query.
 
 ## Data and permissions
-The local HA Store is authoritative. External calendars are read-only. The previous external pickup calendar architecture is discontinued; no old pickup events are imported or deleted. Existing configuration is retained. The plan begins empty on transition. Local records are included in HA backups; removing the integration removes local records. Active authenticated Home Assistant users with read permission on the configured holiday calendar can read and edit the shared plan, including daily travel overrides. Native integration configuration remains administrator-only. Personal calendar and sensor read permissions remain enforced. No per-user planner ACL is provided.
+The local HA Store is authoritative. External calendars are read-only. The previous external pickup calendar architecture is discontinued; no old pickup events are imported or deleted. Existing configuration is retained. Only the historical transition from external pickup calendars begins with an empty local plan; normal updates retain existing local records. Local records are included in HA backups; removing the integration removes local records. Active authenticated Home Assistant users with read permission on the configured holiday calendar can read and edit the shared plan, including daily travel overrides. Native integration configuration remains administrator-only. Personal calendar and sensor read permissions remain enforced. No per-user planner ACL is provided.
 
-This project is experimental. See [acceptance test plan](docs/test-plan.md) and [local storage](docs/local-storage.md).
+The project is in regular 0.x releases. Back up Home Assistant before upgrading; do not remove the integration to update. Automated CI does not replace live acceptance testing. See [acceptance test plan](docs/test-plan.md) and [local storage](docs/local-storage.md).
 
 ### Card appearance
 
