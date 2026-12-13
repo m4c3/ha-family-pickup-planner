@@ -71,8 +71,10 @@ class MorningNotifications:
             due_messages = messages(settings, day, now, self.hass.config.language)
             _LOGGER.debug("[NOTIFY] Morning messages due=%d", len(due_messages))
             for key, service, title, body in due_messages:
+                if revision != self.planner.repository.revision:
+                    return
                 await self.send(key, service, title, body, today, settings)
-            if advanced:
+            if advanced and revision == self.planner.repository.revision:
                 await self.advanced(settings, revision, day, now)
 
     async def read_day(self, settings, revision, now):
@@ -140,6 +142,8 @@ class MorningNotifications:
         async def read_calendar(calendar):
             return await self.planner.calendar.backend.events(calendar, *day_bounds(now.date(), self.planner.calendar.tz))
         for person in settings["caregivers"]:
+            if revision != self.planner.repository.revision:
+                return
             pid = person["id"]
             service = person.get("notify_service")
             if not service:
@@ -162,6 +166,8 @@ class MorningNotifications:
             if revision != self.planner.repository.revision:
                 return
             for pickup in sorted(set(rows.values())):
+                if revision != self.planner.repository.revision:
+                    return
                 target = datetime.combine(now.date(), time.fromisoformat(pickup), tzinfo=now.tzinfo)
                 names = ", ".join(children[cid] for cid, value in rows.items() if value == pickup)
                 override = settings.get("travel_overrides", {}).get(today, {}).get(pid)
@@ -181,6 +187,8 @@ class MorningNotifications:
                         if value == pickup:
                             groups.setdefault(child_settings[cid].get("pickup_zone"), []).append(cid)
                     for zone, ids in groups.items():
+                        if revision != self.planner.repository.revision:
+                            return
                         key = f"departure:{pid}:{pickup}" + (f":{zone}" if zone else "")
                         if self.sent.get(key) == today or self.sent.get(f"departure:{pid}:{pickup}") == today:
                             _LOGGER.debug("[NOTIFY] Departure skipped key=%s reason=already_attempted", key)
