@@ -1,24 +1,33 @@
-> Historical alpha documentation. External pickup calendar writing and adoption are obsolete. Current architecture: [local storage](local-storage.md), [acceptance tests](test-plan.md), and repository AGENTS.md. Do not follow old external pickup setup instructions.
+# Planner WebSocket API
 
-# Planner WebSocket API (development)
+Commands use the `family_pickup_planner/` prefix. All require an active authenticated Home Assistant user; access to a configured holiday calendar is required. Native integration settings remain administrator-only. Personal calendar and sensor read permissions are enforced independently. No external calendar writes are supported.
 
-Authenticated commands: family_pickup_planner/week (entry_id, monday ISO date) and family_pickup_planner/assign (entry_id, date, revision, assignments with child_id, caregiver_id or null, expected fingerprint or null, optional HH:MM time).
+## Commands
 
-Server resolves IDs to configured entities; client cannot specify arbitrary calendar entities or raw event payloads. Read permission on all pickup calendars and configured holiday calendar is required; control permission on each target calendar is required for writes. Personal calendars and sensor values are not exposed yet. Settings remain in the native config flow. Assignment cannot overwrite an absence; holidays are blocked. Results report verified, uncertain or not_attempted. Reload before retrying. Week responses show unavailable and unrecognized states rather than treating them as empty.
+Except discovery, every command requires `entry_id`. Mutations additionally require the current settings `revision`.
 
-Known limitations: HA runtime integration and actual CalDAV backend not tested; external concurrency not atomic; settings revision checked before asynchronous operations, not held throughout writes; absence and adoption endpoints not yet exposed; per-day calendar reads need optimization; shared pickup invariants and conflict engine pending. Do not deploy on production.
+| Command | Additional parameters |
+|---|---|
+| discover | None; returns accessible planner entry IDs |
+| week | monday (ISO date) |
+| availability | monday, revision, slots (date/time pairs) |
+| assign | date, revision, assignments |
+| absence_targets | revision, from, to, children |
+| absence | revision, from, to, reason, confirmed, targets; optional note |
+| copy_week | revision, monday, confirmed, targets |
+| travel_override | revision, date, caregiver_id, minutes (null to clear) |
+| absence_overview | from, to |
 
-## Absence endpoint
-`family_pickup_planner/absence` accepts revision, inclusive from/to, reason (null to explicitly remove), optional note, confirmed=true, and targets with child_id, date, expected fingerprint. Setting a range requires all eligible weekdays for each selected child; skips holidays and weekends. Removal only affects explicitly selected existing absence events. Range limited to 366 calendar days and 1000 targets; results include day and child ID. Client must collect current fingerprints first. No atomic external transaction.
+## Mutations and concurrency
 
-## Copy week
-`family_pickup_planner/copy_week`: entry_id, revision, monday, confirmed=true, targets containing date, child_id and expected fingerprint for every row of target week. Source caregivers are resolved from known event titles; target absences and holidays are preserved, target regular times used. Incompatible same-time assignments are skipped and reported. Week rows expose actual_time, caregiver_id and differs_from_profile. This flag indicates a difference, not necessarily a changed profile (may be intentional override). Native person references are returned only if readable; frontend must resolve existing profile picture and fall back to initials.
+Assignments contain child_id, caregiver_id (null to clear), expected fingerprint (null for an empty slot), optional HH:MM time and optional intentional_override. Same-time pickups must share a caregiver. Holidays and existing absences cannot be overwritten by assignment.
 
-## Adoption and shared pickup validation
-The adopt command requires entry_id, revision, date, child_id, uid, expected fingerprint and confirmed=true. Only exact configured caregiver event titles qualify; five-minute, non-recurring events only. Assign checks existing sibling assignments at equal times and rejects differing caregiver names. This is a preflight check, not an atomic transaction against external calendar clients.
+Use absence_targets to obtain current fingerprints for a range. Absence and copy_week targets contain child_id, date and expected fingerprint. Both require confirmed=true. Absence ranges are inclusive, limited to 366 days and 1000 targets; weekends and holidays are skipped. A null reason explicitly removes existing absences. Copying preserves target absences and holidays, uses target profile times and skips incompatible assignments.
 
-Planner mutations hold the settings repository lock for the entire operation, including permission checks and calendar writes. Concurrent configuration edits cannot change the active mappings during a mutation. External calendar clients are not covered by this lock.
+Mutations hold the settings lock, validate revisions and fingerprints, and persist the complete local change group before publishing it. Reload current state after a rejected or uncertain write. External calendars are read-only.
 
 ## Weekly availability
 
-`family_pickup_planner/availability` accepts `entry_id`, `revision`, `monday` and `slots` (up to 1000 `{date,time}` objects within the week). It returns `results` with date, time, caregiver_id, status and warning codes. A readable personal calendar is read once per unique entity per request. Unreadable/failed calendars remain unknown; no personal titles or locations are returned. This is advisory and does not change write authorization.
+`availability` accepts up to 1000 slots within the selected Monday–Friday week, each with ISO date and HH:MM time. Results contain date, time, caregiver_id, status and warning codes. A readable personal calendar is read once per unique entity per request. Unconfigured calendars remain unchecked; unreadable or failed reads remain unknown. No private appointment titles or locations are exposed. Availability is advisory.
+
+See [local storage](local-storage.md), [availability checks](conflicts.md) and [acceptance tests](test-plan.md).
