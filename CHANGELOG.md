@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.1-alpha.8
+
+### Improvements
+
+- Display the actual pickup time prominently with the regular time shown directly beneath it in muted text only when different.
+- Remove the misleading separate individual pickup time label. Keep the actual time editable and retain the action to restore the regular time.
+
+### Bug fixes
+
+- Expose the daily travel override menu to non-admin users, matching the shared planning permissions introduced in alpha.7.
+
+### Upgrade notes
+
+No plan or settings changes are required. Restart Home Assistant and refresh the dashboard to load the updated frontend. Pickup times, availability calculations and notification scheduling are unchanged. Verify the layout on mobile and desktop.
+
 ## 0.1.1-alpha.7
 
 ### Bug fixes
