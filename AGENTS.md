@@ -31,7 +31,7 @@
 
 ## Development and release
 - Work on develop; main only tested releases. Never force-push. Preserve backwards compatibility of local storage and use explicit migrations for future schemas.
-- Run Python compileall, unittest discover -s tests -v, JSON validation and node --check. CI enforces Ruff F rules, ESLint correctness rules, native and frontend translation parity, HACS/Hassfest, HA runtime tests on 2026.3.0 and stable, and combined line/branch coverage of at least 67%. Synthetic backend and browser benchmarks are diagnostic, not wall-clock gates. These checks do not prove live HA behavior.
+- Run Python compileall, unittest discover -s tests -v, JSON validation and node --check. CI enforces Ruff F rules, ESLint correctness rules, native and frontend translation parity, HACS/Hassfest, HA runtime tests on 2026.3.0 and stable, and combined line/branch coverage of at least 72%. Synthetic backend and browser benchmarks are diagnostic, not wall-clock gates. These checks do not prove live HA behavior.
 - Add regression tests for bugs. Test atomic failure, stale writes, concurrent sessions, permissions, native calendar projection, setup/options, holidays, profiles, DST, availability, phone/desktop.
 - Update manifest and CHANGELOG with exact version, tag v<version>, short English release title without version, sections Improvements/Bug fixes/Upgrade notes. Publish only after exact candidate CI succeeds and maintainer approval. Do not move tags.
 - Verify live acceptance tests after installation. See docs/test-plan.md for acceptance gate.
