@@ -13,7 +13,7 @@ const {pathToFileURL}=require("node:url");
   const errors=[];page.on("pageerror",error=>errors.push(String(error)));
   await page.goto(url+query);
   const card=page.locator("family-pickup-planner-card");
-  await card.locator(".day").nth(4).waitFor();
+  await card.locator(".day").nth(4).waitFor({timeout:10000}).catch(async error=>{throw Error(`${error.message}\nBrowser errors: ${errors.join("; ")}\nCard: ${await card.evaluate(el=>el.shadowRoot?.innerText||"no shadow root").catch(()=> "missing")}`)});
   await card.locator(".availability-icon.clear").first().waitFor();
   await card.locator(".regular-time").waitFor();
   await card.locator(".hard-warning").first().waitFor();
