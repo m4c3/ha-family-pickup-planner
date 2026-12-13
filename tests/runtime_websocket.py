@@ -150,3 +150,78 @@ class WebSocketTests(unittest.IsolatedAsyncioTestCase):
         result = self.connection.send_result.call_args.args[1]["results"][0]
         self.assertEqual(result["status"], "unknown")
         self.assertNotIn("private appointment data", str(result))
+
+
+    async def test_absence_targets_reject_invalid_range_before_read(self):
+        self.planner.absence_targets = AsyncMock()
+        await self.invoke(api.ws_absence_targets, revision=1, **{
+            "from": "invalid", "to": "2026-12-08", "children": ["c"]})
+        self.planner.absence_targets.assert_not_awaited()
+        self.connection.send_error.assert_called_once()
+        self.connection.send_result.assert_not_called()
+
+    async def test_absence_targets_reject_revision_change_during_read(self):
+        async def read(*args):
+            self.planner.repository.revision = 2
+            return []
+        self.planner.absence_targets = AsyncMock(side_effect=read)
+        await self.invoke(api.ws_absence_targets, revision=1, **{
+            "from": "2026-12-07", "to": "2026-12-08", "children": ["c"]})
+        self.connection.send_error.assert_called_once_with(42, "stale_settings", "Planner request rejected")
+        self.connection.send_result.assert_not_called()
+
+    async def test_absence_targets_success(self):
+        targets = [{"child_id": "c", "date": "2026-12-07", "expected": None}]
+        self.planner.absence_targets = AsyncMock(return_value=targets)
+        await self.invoke(api.ws_absence_targets, revision=1, **{
+            "from": "2026-12-07", "to": "2026-12-08", "children": ["c"]})
+        self.planner.absence_targets.assert_awaited_once_with(
+            self.settings, date(2026, 12, 7), date(2026, 12, 8), ["c"])
+        self.connection.send_result.assert_called_once_with(42, {"revision": 1, "targets": targets})
+
+    async def test_absence_write_uses_locked_settings(self):
+        @asynccontextmanager
+        async def locked(revision):
+            self.assertEqual(revision, 1)
+            yield self.settings
+        self.planner.repository.locked_snapshot = locked
+        self.planner.absence_range = AsyncMock(return_value=[])
+        targets = [{"child_id": "c", "date": "2026-12-07", "expected": None}]
+        await self.invoke(api.ws_absence, revision=1, **{
+            "from": "2026-12-07", "to": "2026-12-08", "targets": targets,
+            "reason": "Closed", "note": "", "confirmed": True})
+        self.planner.absence_range.assert_awaited_once_with(
+            self.settings, date(2026, 12, 7), date(2026, 12, 8), targets, "Closed", "")
+        self.connection.send_result.assert_called_once_with(42, {"results": []})
+
+    async def test_copy_week_write_failure_is_generic(self):
+        @asynccontextmanager
+        async def locked(revision):
+            yield self.settings
+        self.planner.repository.locked_snapshot = locked
+        self.planner.copy_week = AsyncMock(side_effect=OSError("private storage details"))
+        await self.invoke(api.ws_copy_week, revision=1, confirmed=True, targets=[])
+        self.connection.send_error.assert_called_once_with(42, "write_uncertain", "Reload calendar before retrying")
+
+    async def test_copy_week_success(self):
+        @asynccontextmanager
+        async def locked(revision):
+            yield self.settings
+        self.planner.repository.locked_snapshot = locked
+        result = {"results": []}
+        self.planner.copy_week = AsyncMock(return_value=result)
+        await self.invoke(api.ws_copy_week, revision=1, confirmed=True, targets=[])
+        self.planner.copy_week.assert_awaited_once_with(self.settings, date(2026, 12, 7), [])
+        self.connection.send_result.assert_called_once_with(42, result)
+
+    async def test_absence_overview_rejects_excessive_range(self):
+        await self.invoke(api.ws_absence_overview, **{"from": "2026-01-01", "to": "2028-01-01"})
+        self.connection.send_error.assert_called_once_with(42, "invalid_range", "Planner request rejected")
+        self.connection.send_result.assert_not_called()
+
+    async def test_travel_override_removal_preserves_other_people(self):
+        self.settings["travel_overrides"] = {"2026-12-07": {"p": 17, "q": 25}}
+        self.planner.repository.save = AsyncMock(return_value=2)
+        await self.invoke(api.ws_travel_override, revision=1, date="2026-12-07", caregiver_id="p", minutes=None)
+        self.assertEqual(self.settings["travel_overrides"], {"2026-12-07": {"q": 25}})
+        self.connection.send_result.assert_called_once_with(42, {"revision": 2})
