@@ -49,7 +49,12 @@ jobs:
           name: javascript-quality
           path: eslint-report.json
 
-      - run: TZ=Europe/Berlin node tests/test_planning_week.cjs
+      - name: Frontend date tests across time zones
+        run: |
+          for zone in Europe/Berlin UTC America/Los_Angeles Pacific/Auckland Asia/Kolkata; do
+            echo "Testing $zone"
+            TZ="$zone" node tests/test_planning_week.cjs || exit 1
+          done
       - run: node tests/test_pickup_display.cjs
       - run: node tests/test_dialog_lifecycle.cjs
       - run: node tests/test_frontend_translations.cjs

@@ -81,11 +81,11 @@ class LocalBackend:
                 "description": payload.get("description", ""), "location": payload.get("location", "")}
 
     async def save(self, rows):
-        events = dict(self._events)
+        events = {key: value for key, value in self._events.items() if key in rows}
         changed = {key: value for key, value in rows.items() if value is not self.rows.get(key)}
         decoded = self._decode(changed)
         events.update(decoded)
-        index = dict(self._date_index)
+        index = {key: value for key, value in self._date_index.items() if key in rows}
         index.update(self._index(decoded))
         with measure("local_plan.save", records=sum(len(v) for v in rows.values())):
             result = await self.store.async_save({"rows": rows})

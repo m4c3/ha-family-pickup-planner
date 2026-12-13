@@ -24,11 +24,11 @@ class FamilyPickupPlannerCard extends HTMLElement {
  set hass(value){const first=!this._hass;this._hass=value;if(first&&this._config&&this.isConnected)this.load();}
  connectedCallback(){
   if(this._followDefaultWeek&&this._week!==planningWeek()){this._week=planningWeek();this._data=null;this._checks={};this._availability={};}
-  if(this._config&&this._hass&&!this._data&&!this._busy)this.load();
+  if(this._config&&this._hass&&!this._busy)this.load(!!this._data,!!this._data);
   this._refreshTimer=setInterval(()=>{
    if(!this.isConnected||this._busy||this._refreshing||this._dialogCancel||this.shadowRoot.querySelector("dialog[open]"))return;
    if(this._followDefaultWeek&&this._week!==planningWeek())this.navigate(planningWeek(),true);
-   else if(this._data)this.load(true,true);
+   else if(this._config&&this._hass)this.load(true,true);
   },60000);
  }
  disconnectedCallback(){clearInterval(this._refreshTimer);clearTimeout(this._retryTimer);clearTimeout(this._noticeTimer);this._seq++;this._busy=false;this._refreshing=false;this._dialogCancel?.();}

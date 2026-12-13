@@ -5,6 +5,14 @@ on:
     paths:
       - 'custom_components/family_pickup_planner/frontend/**'
       - 'docs/demo/**'
+      - 'tests/test_browser_interactions.cjs'
+      - 'tools/benchmark_browser.cjs'
+      - '.github/workflows/browser-benchmark.yml'
+  pull_request:
+    paths:
+      - 'custom_components/family_pickup_planner/frontend/**'
+      - 'docs/demo/**'
+      - 'tests/test_browser_interactions.cjs'
       - 'tools/benchmark_browser.cjs'
       - '.github/workflows/browser-benchmark.yml'
   workflow_dispatch:
@@ -21,6 +29,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright@1.52.0
       - run: npx playwright install --with-deps chromium
+      - name: Browser interaction regression tests
+        run: node tests/test_browser_interactions.cjs
       - run: node tools/benchmark_browser.cjs
       - uses: actions/upload-artifact@v7
         with:

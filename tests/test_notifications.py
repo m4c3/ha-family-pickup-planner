@@ -127,3 +127,44 @@ class NotificationTests(unittest.TestCase):
         self.settings["notify_dashboard"] = "https://example.com"
         with self.assertRaises(m.ValidationError):
             m.validate(self.settings)
+
+
+class CalendarSnapshotTests(unittest.IsolatedAsyncioTestCase):
+    async def test_failed_refresh_never_reuses_old_availability(self):
+        cache = n.CalendarSnapshots()
+        now = datetime(2026, 12, 7, 7, 0, tzinfo=timezone.utc)
+        calls = []
+        async def reader(calendar):
+            calls.append(calendar)
+            if len(calls) == 1:
+                return []
+            if len(calls) == 2:
+                raise OSError("calendar unavailable")
+            return ["recovered"]
+        calendar = "calendar.personal"
+        cache.reset_if_changed(now.date(), 1)
+        self.assertEqual(await cache.get(calendar, now, reader), ([], True))
+        self.assertEqual(await cache.get(calendar, now.replace(minute=1), reader), ([], False))
+        self.assertEqual(await cache.get(calendar, now.replace(minute=2), reader), (None, True))
+        self.assertEqual(await cache.get(calendar, now.replace(minute=3), reader), (None, False))
+        self.assertEqual(await cache.get(calendar, now.replace(minute=4), reader), (["recovered"], True))
+        self.assertEqual(len(calls), 3)
+
+    async def test_revision_and_date_invalidate_cache(self):
+        cache = n.CalendarSnapshots()
+        now = datetime(2026, 12, 7, 7, 0, tzinfo=timezone.utc)
+        calls = []
+        async def reader(calendar):
+            calls.append(calendar)
+            return []
+        cache.reset_if_changed(now.date(), 1)
+        await cache.get("calendar.personal", now, reader)
+        cache.reset_if_changed(now.date(), 1)
+        self.assertEqual(await cache.get("calendar.personal", now, reader), ([], False))
+        cache.reset_if_changed(now.date(), 2)
+        self.assertEqual(await cache.get("calendar.personal", now, reader), ([], True))
+        tomorrow = now.replace(day=8)
+        cache.reset_if_changed(tomorrow.date(), 2)
+        self.assertEqual(await cache.get("calendar.personal", tomorrow, reader), ([], True))
+        self.assertEqual(await cache.get(None, tomorrow, reader), (None, False))
+        self.assertEqual(len(calls), 3)

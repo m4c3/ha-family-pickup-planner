@@ -39,3 +39,44 @@ class DateIndexTests(unittest.IsolatedAsyncioTestCase):
         await backend.save({"local_pickup:c":{"long":backend.encode("long",payload)}})
         query = datetime(2026, 12, 5, tzinfo=timezone.utc)
         self.assertEqual(len(backend.local_events("local_pickup:c", query, query + timedelta(days=1))), 1)
+
+
+    async def test_removed_calendar_does_not_leave_cached_events(self):
+        store = FakeStore()
+        backend = local.LocalBackend(store, FakeBackend())
+        await backend.load()
+        day = date(2026, 12, 7)
+        start, end = adapter.day_bounds(day, timezone.utc)
+        rows = {}
+        for child in ("c", "b"):
+            payload = adapter.pickup_payload(child, day, "Parent", "15:00", timezone.utc, "p")
+            rows["local_pickup:" + child] = {child: backend.encode(child, payload)}
+        await backend.save(rows)
+        retained = {"local_pickup:b": rows["local_pickup:b"]}
+        store.fail = True
+        with self.assertRaises(OSError):
+            await backend.save(retained)
+        self.assertEqual(len(backend.local_events("local_pickup:c", start, end)), 1)
+        store.fail = False
+        await backend.save(retained)
+        self.assertEqual(backend.local_events("local_pickup:c", start, end), [])
+        self.assertNotIn("local_pickup:c", backend._events)
+        self.assertNotIn("local_pickup:c", backend._date_index)
+        self.assertEqual(len(backend.local_events("local_pickup:b", start, end)), 1)
+        restored = local.LocalBackend(store, FakeBackend())
+        await restored.load()
+        for calendar in rows:
+            self.assertEqual(backend.local_events(calendar, start, end),
+                             restored.local_events(calendar, start, end))
+
+    async def test_clear_all_calendars(self):
+        backend = local.LocalBackend(FakeStore(), FakeBackend())
+        await backend.load()
+        day = date(2026, 12, 7)
+        start, end = adapter.day_bounds(day, timezone.utc)
+        payload = adapter.absence_payload("c", day, "Closed")
+        await backend.save({"local_pickup:c": {"a": backend.encode("a", payload)}})
+        await backend.save({})
+        self.assertEqual(backend.local_events("local_pickup:c", start, end), [])
+        self.assertEqual(backend._events, {})
+        self.assertEqual(backend._date_index, {})
