@@ -1,5 +1,7 @@
 """Exercise decorated HA API handlers with controlled dependencies."""
 import inspect
+from contextlib import asynccontextmanager
+from datetime import date, timezone
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
@@ -64,3 +66,45 @@ class WebSocketTests(unittest.IsolatedAsyncioTestCase):
     async def test_stale_availability_revision(self):
         await self.invoke(api.ws_availability, revision=2, slots=[])
         self.connection.send_error.assert_called_once_with(42, "stale_settings", "Planner request rejected")
+
+    async def test_availability_batches_shared_calendars(self):
+        self.settings["caregivers"] = [{"id": key, "name": key, "calendar": "calendar.shared"} for key in ("p", "q")]
+        self.settings["routes"] = []
+        self.connection.user.permissions.check_entity.return_value = True
+        events = AsyncMock(return_value=[])
+        self.planner.calendar = SimpleNamespace(tz=timezone.utc, backend=SimpleNamespace(events=events))
+        await self.invoke(api.ws_availability, revision=1, slots=[
+            {"date": "2026-12-07", "time": "15:00"},
+            {"date": "2026-12-08", "time": "15:00"}])
+        events.assert_awaited_once()
+        result = self.connection.send_result.call_args.args[1]["results"]
+        self.assertEqual(len(result), 4)
+        self.assertTrue(all(row["status"] == "clear" for row in result))
+
+    async def test_denied_calendar_not_read(self):
+        self.settings["caregivers"][0]["calendar"] = "calendar.private"
+        self.settings["routes"] = []
+        events = AsyncMock()
+        self.planner.calendar = SimpleNamespace(tz=timezone.utc, backend=SimpleNamespace(events=events))
+        await self.invoke(api.ws_availability, revision=1, slots=[{"date": "2026-12-07", "time": "15:00"}])
+        events.assert_not_awaited()
+        self.assertEqual(self.connection.send_result.call_args.args[1]["results"][0]["status"], "unknown")
+
+    async def test_assignment_uses_locked_settings(self):
+        @asynccontextmanager
+        async def locked(revision):
+            self.assertEqual(revision, 1)
+            yield self.settings
+        self.planner.repository.locked_snapshot = locked
+        self.planner.assign = AsyncMock(return_value=[{"status": "verified"}])
+        assignments = [{"child_id": "c", "caregiver_id": "p", "expected": None}]
+        await self.invoke(api.ws_assign, revision=1, date="2026-12-07", assignments=assignments)
+        self.planner.assign.assert_awaited_once_with(self.settings, date(2026, 12, 7), assignments)
+        self.connection.send_result.assert_called_once_with(42, {"results": [{"status": "verified"}]})
+
+    async def test_travel_override_saved_with_revision(self):
+        self.planner.repository.save = AsyncMock(return_value=2)
+        await self.invoke(api.ws_travel_override, revision=1, date="2026-12-07", caregiver_id="p", minutes=17)
+        self.planner.repository.save.assert_awaited_once_with(self.settings, 1)
+        self.assertEqual(self.settings["travel_overrides"]["2026-12-07"]["p"], 17)
+        self.connection.send_result.assert_called_once_with(42, {"revision": 2})
