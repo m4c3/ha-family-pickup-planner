@@ -81,3 +81,40 @@ class ConfigTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.form.draft["caregivers"][0]["notify_departure"])
         self.assertEqual(self.form.draft["open_notify_time"], "08:00")
         self.assertEqual(self.form.draft["notify_dashboard"], "/lovelace/pickup")
+
+
+    async def test_edit_profile_effective_date_moves_original(self):
+        child = self.form.draft["children"][0]
+        child["profiles"] = [profile("2026-12-07", {"monday": "15:00"})]
+        self.form.profile_child, self.form.profile_date = "c", "2026-12-07"
+        result = await self.form.async_step_profile_details({"from": "2026-12-14", "monday": "16:00"})
+        self.assertEqual(result["type"], "menu")
+        self.assertEqual(child["profiles"], [profile("2026-12-14", {"monday": "16:00"})])
+
+    async def test_edit_profile_cannot_overwrite_another_effective_date(self):
+        child = self.form.draft["children"][0]
+        child["profiles"] = [profile(day, {"monday": "15:00"}) for day in ("2026-12-07", "2026-12-14")]
+        before = deepcopy(self.form.draft)
+        self.form.profile_child, self.form.profile_date = "c", "2026-12-07"
+        result = await self.form.async_step_profile_details({"from": "2026-12-14", "monday": "16:00"})
+        self.assertEqual(result["errors"], {"base": "invalid_profile_date"})
+        self.assertEqual(self.form.draft, before)
+
+    async def test_delete_profile_preserves_other_profiles(self):
+        child = self.form.draft["children"][0]
+        child["profiles"] = [profile(day, {"monday": "15:00"}) for day in ("2026-12-07", "2026-12-14")]
+        self.form.profile_child, self.form.profile_date = "c", "2026-12-07"
+        result = await self.form.async_step_profile_details({"delete_profile": True})
+        self.assertEqual(result["type"], "menu")
+        self.assertEqual([p["from"] for p in child["profiles"]], ["2026-12-14"])
+
+    async def test_rename_caregiver_retains_alias_and_notification_settings(self):
+        person = self.form.draft["caregivers"][0]
+        person.update(notify_service="notify.mobile_app_test", notify_departure=True)
+        self.form.group, self.form.selected = "caregivers", "p"
+        await self.form.async_step_caregiver_details({"name": "Renamed"})
+        updated = self.form.draft["caregivers"][0]
+        self.assertEqual(updated["id"], "p")
+        self.assertIn("Parent", updated["aliases"])
+        self.assertEqual(updated["notify_service"], "notify.mobile_app_test")
+        self.assertTrue(updated["notify_departure"])
