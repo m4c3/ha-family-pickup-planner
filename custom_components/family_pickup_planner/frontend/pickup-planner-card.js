@@ -146,18 +146,29 @@ class FamilyPickupPlannerCard extends HTMLElement {
   }
   const open=this.btn(this.t("open"),()=>this.assign(day,rows,null));open.classList.add("open");const isOpen=rows.every(r=>r.status==="open");open.setAttribute("aria-pressed",String(isOpen));if(isOpen)open.classList.add("selected");g.append(open);return g;
  }
- dialog(title,build,validate=()=>true,actionLabel=this.t("apply")){
+ openDialog(title,build){
   if(this._dialogCancel)return Promise.resolve(null);
   return new Promise(resolve=>{
-   const d=this.node("dialog"),form=this.node("form"),body=this.node("div",null,"dialog-body");
-   form.method="dialog";const heading=this.node("h2",title);heading.id="pickup-dialog-title";d.setAttribute("aria-labelledby",heading.id);
-   const head=this.node("div",null,"dialog-heading"),close=this.node("button","×","dialog-close");close.type="button";close.setAttribute("aria-label",this.t("close"));head.append(heading,close);form.append(head,body);const read=build(body);const error=this.node("p",null,"warning");error.hidden=true;error.setAttribute("role","alert");form.append(error);
+   const d=this.node("dialog"),heading=this.node("h2",title),head=this.node("div",null,"dialog-heading"),close=this.node("button","×","dialog-close");
+   heading.id="pickup-dialog-title";d.setAttribute("aria-labelledby",heading.id);
+   close.type="button";close.setAttribute("aria-label",this.t("close"));head.append(heading,close);
+   let finished=false;
+   const finish=value=>{if(finished)return;finished=true;this._dialogCancel=null;if(d.open)d.close();d.remove();resolve(value);};
+   this._dialogCancel=()=>finish(null);close.onclick=()=>finish(null);
+   d.addEventListener("cancel",e=>{e.preventDefault();finish(null)});
+   try{build(d,head,finish);this.shadowRoot.append(d);d.showModal();}
+   catch(e){finish(null);}
+  });
+ }
+ dialog(title,build,validate=()=>true,actionLabel=this.t("apply")){
+  return this.openDialog(title,(d,head,finish)=>{
+   const form=this.node("form"),body=this.node("div",null,"dialog-body");
+   form.method="dialog";form.append(head,body);const read=build(body);
+   const error=this.node("p",null,"warning");error.hidden=true;error.setAttribute("role","alert");form.append(error);
    const actions=this.node("div",null,"dialog-actions"),cancel=this.node("button",this.t("cancel")),ok=this.node("button",actionLabel,"primary");
    cancel.type="button";ok.type="submit";actions.append(cancel,ok);form.append(actions);d.append(form);
-   const finish=value=>{this._dialogCancel=null;d.close();d.remove();resolve(value);};
-   this._dialogCancel=()=>finish(null);cancel.onclick=()=>finish(null);close.onclick=()=>finish(null);d.addEventListener("cancel",e=>{e.preventDefault();finish(null)});
+   cancel.onclick=()=>finish(null);
    form.addEventListener("submit",e=>{e.preventDefault();const value=read();const valid=validate(value);if(valid!==true){error.textContent=valid;error.hidden=false;return;}finish(value)});
-   this.shadowRoot.append(d);try{d.showModal()}catch(e){finish(null)}
   });
  }
  confirm(message,description="",actionLabel=this.t("apply")){return this.dialog(message,body=>{if(description)body.append(this.node("p",description));return ()=>true;},()=>true,actionLabel)}
@@ -209,18 +220,14 @@ class FamilyPickupPlannerCard extends HTMLElement {
  actionMenu(label,items,menuIcon=false){
   const button=this.btn("⋯",async()=>{
    if(this._dialogCancel||this._busy)return;
-   const choice=await new Promise(resolve=>{
-    const d=this.node("dialog"),heading=this.node("h2",label),head=this.node("div",null,"dialog-heading"),close=this.node("button","×","dialog-close"),body=this.node("div",null,"action-list");
-    heading.id="pickup-action-title";d.setAttribute("aria-labelledby",heading.id);close.type="button";close.setAttribute("aria-label",this.t("close"));head.append(heading,close);d.append(head,body);
-    const finish=value=>{this._dialogCancel=null;d.close();d.remove();resolve(value);};
-    this._dialogCancel=()=>finish(null);close.onclick=()=>finish(null);d.addEventListener("cancel",e=>{e.preventDefault();finish(null)});
+   const choice=await this.openDialog(label,(d,head,finish)=>{
+    const body=this.node("div",null,"action-list");d.append(head,body);
     for(const [i,item] of items.entries()){
      const action=this.node("button",null,"action-item");action.type="button";
      if(item[2]){const icon=document.createElement("ha-icon");icon.setAttribute("icon",item[2]);icon.setAttribute("aria-hidden","true");action.append(icon);}
      action.append(this.node("span",item[0]));const arrow=document.createElement("ha-icon");arrow.setAttribute("icon","mdi:chevron-right");arrow.setAttribute("aria-hidden","true");arrow.classList.add("action-arrow");action.append(arrow);
      action.onclick=()=>finish(i);body.append(action);
     }
-    this.shadowRoot.append(d);try{d.showModal()}catch(e){finish(null)}
    });
    if(choice!==null)await items[choice]?.[1]();
   });

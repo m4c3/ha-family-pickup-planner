@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1
+
+### Improvements
+
+- Share the dashboard dialog lifecycle between forms and action menus, preserving their existing presentation and validation.
+- Prevent duplicate completion, recover cleanly from dialog construction failures and consistently release the dialog lock on cancellation.
+- Add frontend regression tests for cancellation, Escape, concurrent dialogs and failure recovery.
+
+### Upgrade notes
+
+No configuration or storage migration is required. Restart Home Assistant and refresh the dashboard. Verify actual browser focus and mobile dialog behavior.
+
+
 ## 0.2.0
 
 ### Improvements
