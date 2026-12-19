@@ -246,6 +246,44 @@ class WebSocketTests(unittest.IsolatedAsyncioTestCase):
         self.connection.send_error.assert_called_once_with(42, "stale_settings", "Planner request rejected")
         self.connection.send_result.assert_not_called()
 
+    async def test_week_retries_with_fresh_settings_after_concurrent_save(self):
+        self.planner.repository.snapshot = lambda: (self.planner.repository.revision, self.settings)
+        calls = []
+        async def read(settings, monday):
+            calls.append(self.planner.repository.revision)
+            if len(calls) == 1:
+                self.planner.repository.revision = 2
+            return []
+        self.planner.week.side_effect = read
+        await self.invoke(api.ws_week)
+        self.assertEqual(calls, [1, 2])
+        self.connection.send_error.assert_not_called()
+        self.assertEqual(self.connection.send_result.call_args.args[1]["revision"], 2)
+
+    async def test_week_gives_up_after_repeated_concurrent_saves(self):
+        self.planner.repository.snapshot = lambda: (self.planner.repository.revision, self.settings)
+        async def read(*args):
+            self.planner.repository.revision += 1
+            return []
+        self.planner.week.side_effect = read
+        await self.invoke(api.ws_week)
+        self.assertEqual(self.planner.week.await_count, api.STALE_READ_ATTEMPTS)
+        self.connection.send_error.assert_called_once_with(42, "stale_settings", "Planner request rejected")
+        self.connection.send_result.assert_not_called()
+
+    async def test_absence_overview_retries_with_fresh_settings_after_concurrent_save(self):
+        self.settings["children"][0]["calendar"] = "calendar.child"
+        self.planner.repository.snapshot = lambda: (self.planner.repository.revision, self.settings)
+        async def read(*args):
+            if self.planner.repository.revision == 1:
+                self.planner.repository.revision = 2
+            return []
+        events = AsyncMock(side_effect=read)
+        self.planner.calendar = SimpleNamespace(tz=timezone.utc, backend=SimpleNamespace(events=events))
+        await self.invoke(api.ws_absence_overview, **{"from": "2026-12-07", "to": "2026-12-08"})
+        self.assertEqual(events.await_count, 2)
+        self.connection.send_result.assert_called_once_with(42, {"revision": 2, "results": [], "unavailable": []})
+
     async def test_absence_overview_reports_unavailable_child(self):
         self.settings["children"][0]["calendar"] = "calendar.child"
         self.planner.calendar = SimpleNamespace(tz=timezone.utc, backend=SimpleNamespace(events=AsyncMock(side_effect=OSError("private details"))))

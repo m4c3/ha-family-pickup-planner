@@ -28,6 +28,19 @@ def context(hass, msg):
     revision, settings = planner.repository.snapshot()
     return planner, revision, settings
 
+STALE_READ_ATTEMPTS = 3
+
+
+async def consistent_read(hass, connection, msg, read):
+    """Repeat a read with a fresh settings snapshot when settings change meanwhile."""
+    for _ in range(STALE_READ_ATTEMPTS):
+        planner, revision, settings = context(hass, msg)
+        authorize(connection, settings)
+        result = await read(planner, settings)
+        if planner.repository.revision == revision:
+            return revision, settings, result
+    raise CalendarConflict("stale_settings")
+
 
 def authorize(connection, settings):
     """Shared local planning is available to authenticated HA users with holiday read access."""
@@ -59,11 +72,9 @@ def register(hass):
 async def ws_week(hass, connection, msg):
     with measure("websocket.week"):
         try:
-            planner, revision, settings = context(hass, msg)
-            authorize(connection, settings)
-            days = await planner.week(settings, parse_day(msg["monday"]))
-            if planner.repository.revision != revision:
-                raise CalendarConflict("stale_settings")
+            monday = parse_day(msg["monday"])
+            revision, settings, days = await consistent_read(
+                hass, connection, msg, lambda planner, settings: planner.week(settings, monday))
             connection.send_result(msg["id"], {"revision": revision, "days": days,
                 "children": [public_person(connection, c) for c in settings["children"]],
                 "caregivers": [public_person(connection, c) for c in settings["caregivers"]]})
@@ -343,27 +354,29 @@ async def ws_travel_override(hass, connection, msg):
 async def ws_absence_overview(hass, connection, msg):
     try:
         from .calendar_adapter import find_owned
-        planner, revision, settings = context(hass, msg)
-        authorize(connection, settings)
+        authorize(connection, context(hass, msg)[2])
         start, end = date.fromisoformat(msg["from"]), date.fromisoformat(msg["to"])
         if not start <= end or (end-start).days > 365:
             raise CalendarConflict("invalid_range")
-        tz = planner.calendar.tz
-        results, unavailable = [], []
-        for child in settings["children"]:
-            try:
-                events = await planner.calendar.backend.events(child["calendar"], day_bounds(start, tz)[0], day_bounds(end + timedelta(days=1), tz)[0])
-                for event in events:
-                    if isinstance(event.start, datetime) or not start <= event.start <= end or event.start.weekday() >= 5:
-                        continue
-                    same_day = [e for e in events if overlaps_day(e, *day_bounds(event.start, tz))]
-                    if len(same_day) == 1 and find_owned(same_day, child["id"], event.start) == event:
-                        results.append({"child_id": child["id"], "date": event.start.isoformat(), "summary": event.summary,
-                                        "fingerprint": event.fingerprint()})
-            except Exception:
-                unavailable.append(child["id"])
-        if planner.repository.revision != revision:
-            raise CalendarConflict("stale_settings")
+
+        async def read(planner, settings):
+            tz = planner.calendar.tz
+            results, unavailable = [], []
+            for child in settings["children"]:
+                try:
+                    events = await planner.calendar.backend.events(child["calendar"], day_bounds(start, tz)[0], day_bounds(end + timedelta(days=1), tz)[0])
+                    for event in events:
+                        if isinstance(event.start, datetime) or not start <= event.start <= end or event.start.weekday() >= 5:
+                            continue
+                        same_day = [e for e in events if overlaps_day(e, *day_bounds(event.start, tz))]
+                        if len(same_day) == 1 and find_owned(same_day, child["id"], event.start) == event:
+                            results.append({"child_id": child["id"], "date": event.start.isoformat(), "summary": event.summary,
+                                            "fingerprint": event.fingerprint()})
+                except Exception:
+                    unavailable.append(child["id"])
+            return results, unavailable
+
+        revision, settings, (results, unavailable) = await consistent_read(hass, connection, msg, read)
         connection.send_result(msg["id"], {"revision": revision, "results": results, "unavailable": unavailable})
     except (CalendarConflict, ValidationError, ValueError) as err:
         connection.send_error(msg["id"], str(err), "Planner request rejected")
