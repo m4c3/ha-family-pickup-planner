@@ -65,7 +65,7 @@ class FamilyPickupPlannerCard extends HTMLElement {
    redraw=true;this._data=null;this._checks={};this._availability={};this._refreshError=true;
    const code=e.code||e.message||"";
    this._retryCount++;
-   const transient=["unknown_command","planner_unavailable","calendar_unavailable","read_failed","connection_lost","disconnected"].some(x=>String(code).includes(x));
+   const transient=["unknown_command","planner_unavailable","calendar_unavailable","read_failed","stale_settings","connection_lost","disconnected"].some(x=>String(code).includes(x));
    if(transient&&this._retryCount<=12&&!this._writeError)this._notice=this.t("starting");
    else if(!this._writeError)this._notice=this.t("connectionFailed")+" ("+code+")";
    if(this.isConnected)this._retryTimer=setTimeout(()=>{if(this.isConnected&&!this._busy&&!this._refreshing&&!this._dialogCancel)this.load(true,true);},this._retryCount<=12?5000:60000);
